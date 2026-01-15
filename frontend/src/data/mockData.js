@@ -8,7 +8,7 @@ export const datasets = [
     type: 'Dashboard',
     dataOwner: 'Direktorat Keuangan',
     confidentialityLevel: 'C2',
-    lastUpdated: '2025-01-15'
+    lastUpdated: '15 Jan 2025'
   },
   {
     id: 'ds-002',
@@ -17,7 +17,7 @@ export const datasets = [
     type: 'Table',
     dataOwner: 'Divisi Wealth Management',
     confidentialityLevel: 'C4',
-    lastUpdated: '2025-01-14'
+    lastUpdated: '14 Jan 2025'
   },
   {
     id: 'ds-003',
@@ -26,7 +26,7 @@ export const datasets = [
     type: 'Dashboard',
     dataOwner: 'Direktorat Keuangan',
     confidentialityLevel: 'C3',
-    lastUpdated: '2025-01-13'
+    lastUpdated: '13 Jan 2025'
   },
   {
     id: 'ds-004',
@@ -35,7 +35,7 @@ export const datasets = [
     type: 'Table',
     dataOwner: 'Divisi Kartu Kredit',
     confidentialityLevel: 'C3',
-    lastUpdated: '2025-01-15'
+    lastUpdated: '15 Jan 2025'
   },
   {
     id: 'ds-005',
@@ -44,7 +44,7 @@ export const datasets = [
     type: 'Table',
     dataOwner: 'Divisi Risk Management',
     confidentialityLevel: 'C4',
-    lastUpdated: '2025-01-12'
+    lastUpdated: '12 Jan 2025'
   },
   {
     id: 'ds-006',
@@ -53,7 +53,7 @@ export const datasets = [
     type: 'Dashboard',
     dataOwner: 'Direktorat Operasional',
     confidentialityLevel: 'C2',
-    lastUpdated: '2025-01-15'
+    lastUpdated: '15 Jan 2025'
   },
   {
     id: 'ds-007',
@@ -62,7 +62,7 @@ export const datasets = [
     type: 'Table',
     dataOwner: 'Divisi Digital Banking',
     confidentialityLevel: 'C2',
-    lastUpdated: '2025-01-14'
+    lastUpdated: '14 Jan 2025'
   },
   {
     id: 'ds-008',
@@ -71,7 +71,7 @@ export const datasets = [
     type: 'Dashboard',
     dataOwner: 'Divisi Customer Experience',
     confidentialityLevel: 'C2',
-    lastUpdated: '2025-01-11'
+    lastUpdated: '11 Jan 2025'
   },
   {
     id: 'ds-009',
@@ -80,7 +80,7 @@ export const datasets = [
     type: 'Table',
     dataOwner: 'Divisi Corporate Banking',
     confidentialityLevel: 'C4',
-    lastUpdated: '2025-01-15'
+    lastUpdated: '15 Jan 2025'
   },
   {
     id: 'ds-010',
@@ -89,7 +89,7 @@ export const datasets = [
     type: 'Table',
     dataOwner: 'Divisi Treasury',
     confidentialityLevel: 'C3',
-    lastUpdated: '2025-01-13'
+    lastUpdated: '13 Jan 2025'
   },
   {
     id: 'ds-011',
@@ -98,7 +98,7 @@ export const datasets = [
     type: 'Table',
     dataOwner: 'Divisi Compliance',
     confidentialityLevel: 'C4',
-    lastUpdated: '2025-01-14'
+    lastUpdated: '14 Jan 2025'
   },
   {
     id: 'ds-012',
@@ -107,7 +107,7 @@ export const datasets = [
     type: 'Dashboard',
     dataOwner: 'Divisi Treasury',
     confidentialityLevel: 'C3',
-    lastUpdated: '2025-01-15'
+    lastUpdated: '15 Jan 2025'
   }
 ];
 
