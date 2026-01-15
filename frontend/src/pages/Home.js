@@ -1,6 +1,7 @@
 import React from 'react';
 import Layout from '../components/Layout';
 import TypewriterSearch from '../components/TypewriterSearch';
+import { datasets, dataElements, getUniqueDataDomainsCount } from '../data/mockData';
 
 const Home = () => {
   return (
