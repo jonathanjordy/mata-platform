@@ -1,0 +1,110 @@
+{
+  "design_system": {
+    "typography": {
+      "font_family": {
+        "primary": "Manrope, sans-serif",
+        "secondary": "Inter, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-5xl font-bold tracking-tight",
+        "h2": "text-3xl font-semibold tracking-tight",
+        "h3": "text-2xl font-semibold",
+        "body": "text-base leading-relaxed",
+        "small": "text-sm font-medium text-muted-foreground"
+      }
+    },
+    "colors": {
+      "palette": {
+        "background": "#FFFFFF",
+        "foreground": "#1A1A1A",
+        "primary": "#1A1A1A",
+        "primary_foreground": "#FFFFFF",
+        "accent": "#A7D129",
+        "accent_foreground": "#1A1A1A",
+        "muted": "#F5F5F5",
+        "muted_foreground": "#737373",
+        "border": "#E5E5E5"
+      },
+      "usage": {
+        "primary_button": "bg-[#A7D129] text-[#1A1A1A] hover:bg-[#96BD24]",
+        "secondary_button": "bg-white border border-gray-200 text-[#1A1A1A] hover:bg-gray-50",
+        "active_state": "text-[#A7D129] or border-[#A7D129]",
+        "badges": {
+          "dataset": "bg-blue-50 text-blue-700 border-blue-200",
+          "data_element": "bg-purple-50 text-purple-700 border-purple-200",
+          "confidentiality_c1": "bg-green-50 text-green-700 border-green-200",
+          "confidentiality_c2": "bg-yellow-50 text-yellow-700 border-yellow-200",
+          "confidentiality_c3": "bg-orange-50 text-orange-700 border-orange-200",
+          "confidentiality_c4": "bg-red-50 text-red-700 border-red-200"
+        }
+      }
+    },
+    "spacing": {
+      "container_padding": "p-8 md:p-12",
+      "section_gap": "gap-8",
+      "item_gap": "gap-4"
+    },
+    "visual_enhancers": {
+      "shadows": "shadow-[0_2px_8px_rgba(0,0,0,0.04)]",
+      "borders": "border border-gray-100",
+      "radius": "rounded-lg"
+    }
+  },
+  "components": {
+    "navigation": {
+      "type": "Hamburger Menu (Global)",
+      "position": "Top Left",
+      "style": "Minimalist icon trigger",
+      "content": ["Metadata Repository", "Data Marketplace", "Admin Panel"]
+    },
+    "hero_search": {
+      "style": "Centered, Minimalist",
+      "animation": "Typewriter effect in placeholder",
+      "terms": ["dashboard keuangan", "data nasabah", "laporan arus kas"]
+    },
+    "cards": {
+      "style": "Flat, white background, subtle border, no heavy shadow",
+      "hover": "hover:border-[#A7D129] transition-colors duration-200"
+    },
+    "tables": {
+      "style": "Clean rows, generous padding, minimal vertical lines",
+      "header": "text-xs uppercase tracking-wider text-gray-500 font-semibold"
+    }
+  },
+  "pages": {
+    "homepage": {
+      "layout": "Flex Column, Centered",
+      "elements": ["Logo (Placeholder)", "Tagline", "Search Bar"]
+    },
+    "search_results": {
+      "layout": "Vertical List (Google-style)",
+      "elements": ["Filter Sidebar (optional/minimal)", "Result Cards"]
+    },
+    "metadata_repository": {
+      "layout": "Tabbed Interface",
+      "tabs": ["Datasets", "Data Elements"],
+      "elements": ["Search", "Sort/Filter Controls", "Data Table"]
+    },
+    "admin_panel": {
+      "layout": "Sidebar + Content Area (ChatGPT style)",
+      "elements": ["RBAC Control", "Account Control", "User Profile"]
+    }
+  },
+  "instructions_to_main_agent": [
+    "Use 'Manrope' font from Google Fonts via import in index.css.",
+    "Implement the typewriter effect using a custom React hook or simple interval logic.",
+    "Ensure the Lime Green (#A7D129) is used for 'Active' states and primary actions only. Do not overuse it.",
+    "The 'Hamburger Menu' should open a sidebar drawer (Sheet component from Shadcn).",
+    "Mock data should be realistic financial/banking terms (e.g., 'Customer_Credit_Score', 'Daily_Transaction_Log').",
+    "For the Admin Panel, use a layout similar to ChatGPT: a dark or gray sidebar on the left, and a centered content area.",
+    "Use 'lucide-react' for all icons.",
+    "Ensure all interactive elements have data-testid attributes."
+  ],
+  "universal_guidelines": [
+    "Do not use gradients for backgrounds. Keep it pure white.",
+    "Use generous whitespace. Avoid cramping elements.",
+    "Inputs should have a height of at least 48px (h-12) for a comfortable click area.",
+    "Focus states must be clear (ring-2 ring-[#A7D129])."
+  ]
+}
