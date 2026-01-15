@@ -114,123 +114,123 @@ export const datasets = [
 export const dataElements = [
   {
     id: 'de-001',
-    name: 'customer_id',
+    name: 'Customer ID',
     definition: 'Unique identifier untuk setiap nasabah dalam sistem core banking',
     dataType: 'String',
     dataDomain: 'Customer',
     dataOwner: 'Divisi Customer Data',
     confidentialityLevel: 'C3',
-    lastUpdated: '2025-01-10'
+    lastUpdated: '10 Jan 2025'
   },
   {
     id: 'de-002',
-    name: 'account_balance',
+    name: 'Account Balance',
     definition: 'Saldo rekening terkini dalam mata uang rupiah',
     dataType: 'Decimal',
     dataDomain: 'Operations',
     dataOwner: 'Direktorat Operasional',
     confidentialityLevel: 'C4',
-    lastUpdated: '2025-01-15'
+    lastUpdated: '15 Jan 2025'
   },
   {
     id: 'de-003',
-    name: 'transaction_timestamp',
+    name: 'Transaction Timestamp',
     definition: 'Timestamp eksak saat transaksi diproses oleh sistem',
     dataType: 'DateTime',
     dataDomain: 'Operations',
     dataOwner: 'Divisi IT Operations',
     confidentialityLevel: 'C1',
-    lastUpdated: '2025-01-12'
+    lastUpdated: '12 Jan 2025'
   },
   {
     id: 'de-004',
-    name: 'credit_score',
+    name: 'Credit Score',
     definition: 'Skor kredit nasabah berdasarkan model internal bank (range 300-850)',
     dataType: 'Integer',
     dataDomain: 'Risk',
     dataOwner: 'Divisi Risk Management',
     confidentialityLevel: 'C4',
-    lastUpdated: '2025-01-14'
+    lastUpdated: '14 Jan 2025'
   },
   {
     id: 'de-005',
-    name: 'branch_code',
+    name: 'Branch Code',
     definition: 'Kode unik untuk identifikasi cabang bank (4 digit)',
     dataType: 'String',
     dataDomain: 'Operations',
     dataOwner: 'Direktorat Operasional',
     confidentialityLevel: 'C1',
-    lastUpdated: '2025-01-10'
+    lastUpdated: '10 Jan 2025'
   },
   {
     id: 'de-006',
-    name: 'email_address',
+    name: 'Email Address',
     definition: 'Alamat email utama nasabah untuk komunikasi dan notifikasi',
     dataType: 'String',
     dataDomain: 'Customer',
     dataOwner: 'Divisi Customer Data',
     confidentialityLevel: 'C3',
-    lastUpdated: '2025-01-13'
+    lastUpdated: '13 Jan 2025'
   },
   {
     id: 'de-007',
-    name: 'loan_amount',
+    name: 'Loan Amount',
     definition: 'Jumlah pinjaman yang disetujui dalam rupiah',
     dataType: 'Decimal',
     dataDomain: 'Credit',
     dataOwner: 'Divisi Kredit',
     confidentialityLevel: 'C4',
-    lastUpdated: '2025-01-15'
+    lastUpdated: '15 Jan 2025'
   },
   {
     id: 'de-008',
-    name: 'product_type',
+    name: 'Product Type',
     definition: 'Jenis produk banking (savings, checking, loan, credit_card, etc.)',
     dataType: 'String',
     dataDomain: 'Product',
     dataOwner: 'Divisi Product Management',
     confidentialityLevel: 'C1',
-    lastUpdated: '2025-01-11'
+    lastUpdated: '11 Jan 2025'
   },
   {
     id: 'de-009',
-    name: 'kyc_status',
+    name: 'KYC Status',
     definition: 'Status verifikasi KYC nasabah (verified, pending, expired)',
     dataType: 'String',
     dataDomain: 'Compliance',
     dataOwner: 'Divisi Compliance',
     confidentialityLevel: 'C3',
-    lastUpdated: '2025-01-14'
+    lastUpdated: '14 Jan 2025'
   },
   {
     id: 'de-010',
-    name: 'monthly_income',
+    name: 'Monthly Income',
     definition: 'Pendapatan bulanan nasabah yang dilaporkan saat aplikasi',
     dataType: 'Decimal',
     dataDomain: 'Customer',
     dataOwner: 'Divisi Customer Data',
     confidentialityLevel: 'C4',
-    lastUpdated: '2025-01-13'
+    lastUpdated: '13 Jan 2025'
   },
   {
     id: 'de-011',
-    name: 'risk_rating',
+    name: 'Risk Rating',
     definition: 'Rating risiko nasabah (low, medium, high)',
     dataType: 'String',
     dataDomain: 'Risk',
     dataOwner: 'Divisi Risk Management',
     confidentialityLevel: 'C3',
-    lastUpdated: '2025-01-15'
+    lastUpdated: '15 Jan 2025'
   },
   {
     id: 'de-012',
-    name: 'mobile_number',
+    name: 'Mobile Number',
     definition: 'Nomor telepon mobile nasabah untuk OTP dan notifikasi',
     dataType: 'String',
     dataDomain: 'Customer',
     dataOwner: 'Divisi Customer Data',
     confidentialityLevel: 'C3',
-    lastUpdated: '2025-01-12'
+    lastUpdated: '12 Jan 2025'
   }
 ];
 
