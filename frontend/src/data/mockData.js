@@ -239,3 +239,9 @@ export const searchData = [
   ...datasets.map(item => ({ ...item, itemType: 'Dataset' })),
   ...dataElements.map(item => ({ ...item, itemType: 'Data Element' }))
 ];
+
+// Statistics
+export const getUniqueDataDomainsCount = () => {
+  const uniqueDomains = [...new Set(dataElements.map(item => item.dataDomain))];
+  return uniqueDomains.length;
+};
