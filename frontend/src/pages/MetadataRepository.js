@@ -82,6 +82,33 @@ const MetadataRepository = () => {
 
             {/* Controls */}
             <div className="flex items-center gap-3">
+              {/* Items per page selector */}
+              <div className="relative">
+                <button
+                  onClick={() => setShowItemsDropdown(!showItemsDropdown)}
+                  className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium text-gray-600"
+                  data-testid="items-per-page-button"
+                >
+                  {itemsPerPage} per page
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+                {showItemsDropdown && (
+                  <div className="absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-10" data-testid="items-per-page-dropdown">
+                    {[8, 16, 24, 50].map((value) => (
+                      <button
+                        key={value}
+                        onClick={() => handleItemsPerPageChange(value)}
+                        className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-50 transition-colors ${
+                          itemsPerPage === value ? 'text-[#A7D129] font-medium' : 'text-gray-600'
+                        }`}
+                        data-testid={`items-option-${value}`}
+                      >
+                        {value} items
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <button
                 className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
                 data-testid="sort-button"
