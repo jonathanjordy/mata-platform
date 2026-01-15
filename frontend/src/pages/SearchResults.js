@@ -86,9 +86,9 @@ const SearchResults = () => {
                           {item.itemType}
                         </span>
                       </div>
-                      <p className="text-gray-600 leading-relaxed mb-3">
-                        {item.definition}
-                      </p>
+                      <div className="mb-3">
+                        <DefinitionCell definition={item.definition} maxLength={120} />
+                      </div>
                       <div className="flex items-center gap-4 text-sm text-gray-500">
                         <span>{item.dataOwner}</span>
                         <span>•</span>
