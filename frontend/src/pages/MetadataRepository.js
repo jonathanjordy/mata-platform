@@ -40,6 +40,12 @@ const MetadataRepository = () => {
     setSearchParams({ tab });
   };
 
+  const handleItemsPerPageChange = (value) => {
+    setItemsPerPage(value);
+    setCurrentPage(1);
+    setShowItemsDropdown(false);
+  };
+
   const getConfidentialityBadge = (level) => {
     const number = level.slice(-1);
     return `badge badge-c${number}`;
