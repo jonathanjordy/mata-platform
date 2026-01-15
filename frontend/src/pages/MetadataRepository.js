@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
-import { Search, ArrowUpDown, Filter } from 'lucide-react';
+import DefinitionCell from '../components/DefinitionCell';
+import { Search, ArrowUpDown, Filter, ChevronDown } from 'lucide-react';
 import { datasets, dataElements } from '../data/mockData';
 
 const MetadataRepository = () => {
@@ -9,7 +10,8 @@ const MetadataRepository = () => {
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'datasets');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 8;
+  const [itemsPerPage, setItemsPerPage] = useState(8);
+  const [showItemsDropdown, setShowItemsDropdown] = useState(false);
 
   const data = activeTab === 'datasets' ? datasets : dataElements;
   
