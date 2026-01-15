@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import TypewriterSearch from '../components/TypewriterSearch';
+import DefinitionCell from '../components/DefinitionCell';
 import { searchData } from '../data/mockData';
 import { Database, FileText } from 'lucide-react';
 
