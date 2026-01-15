@@ -245,9 +245,3 @@ export const getUniqueDataDomainsCount = () => {
   const uniqueDomains = [...new Set(dataElements.map(item => item.dataDomain))];
   return uniqueDomains.length;
 };
-
-// Statistics
-export const getUniqueDataDomainsCount = () => {
-  const uniqueDomains = [...new Set(dataElements.map(item => item.dataDomain))];
-  return uniqueDomains.length;
-};
