@@ -1,34 +1,111 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
-}
-
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
-}
-
-.App-link {
-    color: #61dafb;
-}
-
-@keyframes App-logo-spin {
+/* Animations */
+@keyframes fadeIn {
     from {
-        transform: rotate(0deg);
+        opacity: 0;
+        transform: translateY(10px);
     }
     to {
-        transform: rotate(360deg);
+        opacity: 1;
+        transform: translateY(0);
     }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Typewriter Cursor */
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+.typewriter-cursor {
+    animation: blink 1s step-end infinite;
+}
+
+/* Hover Effects */
+.hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Badge Styles */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 9999px;
+    border: 1px solid;
+}
+
+.badge-dataset {
+    background: rgb(239 246 255);
+    color: rgb(29 78 216);
+    border-color: rgb(191 219 254);
+}
+
+.badge-data-element {
+    background: rgb(250 245 255);
+    color: rgb(126 34 206);
+    border-color: rgb(233 213 255);
+}
+
+.badge-c1 {
+    background: rgb(240 253 244);
+    color: rgb(21 128 61);
+    border-color: rgb(187 247 208);
+}
+
+.badge-c2 {
+    background: rgb(254 252 232);
+    color: rgb(161 98 7);
+    border-color: rgb(254 240 138);
+}
+
+.badge-c3 {
+    background: rgb(255 247 237);
+    color: rgb(194 65 12);
+    border-color: rgb(254 215 170);
+}
+
+.badge-c4 {
+    background: rgb(254 242 242);
+    color: rgb(185 28 28);
+    border-color: rgb(254 202 202);
+}
+
+/* Pill Navigation */
+.pill-nav {
+    display: inline-flex;
+    padding: 0.25rem;
+    background: #F5F5F5;
+    border-radius: 9999px;
+}
+
+.pill-nav button {
+    padding: 0.5rem 1.5rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.pill-nav button.active {
+    background: #A7D129;
+    color: #1A1A1A;
+}
+
+.pill-nav button:not(.active) {
+    color: #737373;
+}
+
+.pill-nav button:not(.active):hover {
+    background: #FFFFFF;
 }

@@ -1,0 +1,241 @@
+// Mock data for GAMMA application
+
+export const datasets = [
+  {
+    id: 'ds-001',
+    name: 'Dashboard Keuangan Harian',
+    definition: 'Dashboard komprehensif yang menampilkan metrik keuangan harian termasuk pendapatan, pengeluaran, dan arus kas untuk semua cabang',
+    type: 'Dashboard',
+    dataOwner: 'Direktorat Keuangan',
+    confidentialityLevel: 'C2',
+    lastUpdated: '2025-01-15'
+  },
+  {
+    id: 'ds-002',
+    name: 'Data Nasabah Prioritas',
+    definition: 'Database lengkap nasabah prioritas dengan informasi profil, riwayat transaksi, dan preferensi layanan banking',
+    type: 'Table',
+    dataOwner: 'Divisi Wealth Management',
+    confidentialityLevel: 'C4',
+    lastUpdated: '2025-01-14'
+  },
+  {
+    id: 'ds-003',
+    name: 'Laporan Arus Kas Bulanan',
+    definition: 'Laporan arus kas konsolidasi bulanan mencakup semua unit bisnis dan segmen operasional bank',
+    type: 'Dashboard',
+    dataOwner: 'Direktorat Keuangan',
+    confidentialityLevel: 'C3',
+    lastUpdated: '2025-01-13'
+  },
+  {
+    id: 'ds-004',
+    name: 'Transaksi Kartu Kredit Real-time',
+    definition: 'Stream data real-time untuk semua transaksi kartu kredit dengan deteksi fraud terintegrasi',
+    type: 'Table',
+    dataOwner: 'Divisi Kartu Kredit',
+    confidentialityLevel: 'C3',
+    lastUpdated: '2025-01-15'
+  },
+  {
+    id: 'ds-005',
+    name: 'Skor Kredit Nasabah',
+    definition: 'Model penilaian kredit dan scoring untuk semua aplikasi pinjaman dengan data historis 5 tahun',
+    type: 'Table',
+    dataOwner: 'Divisi Risk Management',
+    confidentialityLevel: 'C4',
+    lastUpdated: '2025-01-12'
+  },
+  {
+    id: 'ds-006',
+    name: 'Performa Cabang Regional',
+    definition: 'Dashboard analitik performa semua cabang per region dengan KPI operasional dan finansial',
+    type: 'Dashboard',
+    dataOwner: 'Direktorat Operasional',
+    confidentialityLevel: 'C2',
+    lastUpdated: '2025-01-15'
+  },
+  {
+    id: 'ds-007',
+    name: 'Log Transaksi Digital Banking',
+    definition: 'Log komprehensif semua transaksi melalui mobile banking dan internet banking',
+    type: 'Table',
+    dataOwner: 'Divisi Digital Banking',
+    confidentialityLevel: 'C2',
+    lastUpdated: '2025-01-14'
+  },
+  {
+    id: 'ds-008',
+    name: 'Analisis Churn Nasabah',
+    definition: 'Model prediktif dan data historis untuk analisis churn rate nasabah dengan faktor-faktor penyebab',
+    type: 'Dashboard',
+    dataOwner: 'Divisi Customer Experience',
+    confidentialityLevel: 'C2',
+    lastUpdated: '2025-01-11'
+  },
+  {
+    id: 'ds-009',
+    name: 'Rekening Giro Korporat',
+    definition: 'Data lengkap rekening giro untuk nasabah korporat dengan transaksi dan saldo real-time',
+    type: 'Table',
+    dataOwner: 'Divisi Corporate Banking',
+    confidentialityLevel: 'C4',
+    lastUpdated: '2025-01-15'
+  },
+  {
+    id: 'ds-010',
+    name: 'Deposit & Investasi Portfolio',
+    definition: 'Database portfolio investasi dan deposito nasabah dengan valuasi dan performance tracking',
+    type: 'Table',
+    dataOwner: 'Divisi Treasury',
+    confidentialityLevel: 'C3',
+    lastUpdated: '2025-01-13'
+  },
+  {
+    id: 'ds-011',
+    name: 'KYC Verification Records',
+    definition: 'Records verifikasi KYC (Know Your Customer) untuk semua nasabah baru dan update berkala',
+    type: 'Table',
+    dataOwner: 'Divisi Compliance',
+    confidentialityLevel: 'C4',
+    lastUpdated: '2025-01-14'
+  },
+  {
+    id: 'ds-012',
+    name: 'Laporan Likuiditas Harian',
+    definition: 'Dashboard monitoring likuiditas bank secara real-time dengan rasio dan threshold regulatory',
+    type: 'Dashboard',
+    dataOwner: 'Divisi Treasury',
+    confidentialityLevel: 'C3',
+    lastUpdated: '2025-01-15'
+  }
+];
+
+export const dataElements = [
+  {
+    id: 'de-001',
+    name: 'customer_id',
+    definition: 'Unique identifier untuk setiap nasabah dalam sistem core banking',
+    dataType: 'String',
+    dataDomain: 'Customer',
+    dataOwner: 'Divisi Customer Data',
+    confidentialityLevel: 'C3',
+    lastUpdated: '2025-01-10'
+  },
+  {
+    id: 'de-002',
+    name: 'account_balance',
+    definition: 'Saldo rekening terkini dalam mata uang rupiah',
+    dataType: 'Decimal',
+    dataDomain: 'Operations',
+    dataOwner: 'Direktorat Operasional',
+    confidentialityLevel: 'C4',
+    lastUpdated: '2025-01-15'
+  },
+  {
+    id: 'de-003',
+    name: 'transaction_timestamp',
+    definition: 'Timestamp eksak saat transaksi diproses oleh sistem',
+    dataType: 'DateTime',
+    dataDomain: 'Operations',
+    dataOwner: 'Divisi IT Operations',
+    confidentialityLevel: 'C1',
+    lastUpdated: '2025-01-12'
+  },
+  {
+    id: 'de-004',
+    name: 'credit_score',
+    definition: 'Skor kredit nasabah berdasarkan model internal bank (range 300-850)',
+    dataType: 'Integer',
+    dataDomain: 'Risk',
+    dataOwner: 'Divisi Risk Management',
+    confidentialityLevel: 'C4',
+    lastUpdated: '2025-01-14'
+  },
+  {
+    id: 'de-005',
+    name: 'branch_code',
+    definition: 'Kode unik untuk identifikasi cabang bank (4 digit)',
+    dataType: 'String',
+    dataDomain: 'Operations',
+    dataOwner: 'Direktorat Operasional',
+    confidentialityLevel: 'C1',
+    lastUpdated: '2025-01-10'
+  },
+  {
+    id: 'de-006',
+    name: 'email_address',
+    definition: 'Alamat email utama nasabah untuk komunikasi dan notifikasi',
+    dataType: 'String',
+    dataDomain: 'Customer',
+    dataOwner: 'Divisi Customer Data',
+    confidentialityLevel: 'C3',
+    lastUpdated: '2025-01-13'
+  },
+  {
+    id: 'de-007',
+    name: 'loan_amount',
+    definition: 'Jumlah pinjaman yang disetujui dalam rupiah',
+    dataType: 'Decimal',
+    dataDomain: 'Credit',
+    dataOwner: 'Divisi Kredit',
+    confidentialityLevel: 'C4',
+    lastUpdated: '2025-01-15'
+  },
+  {
+    id: 'de-008',
+    name: 'product_type',
+    definition: 'Jenis produk banking (savings, checking, loan, credit_card, etc.)',
+    dataType: 'String',
+    dataDomain: 'Product',
+    dataOwner: 'Divisi Product Management',
+    confidentialityLevel: 'C1',
+    lastUpdated: '2025-01-11'
+  },
+  {
+    id: 'de-009',
+    name: 'kyc_status',
+    definition: 'Status verifikasi KYC nasabah (verified, pending, expired)',
+    dataType: 'String',
+    dataDomain: 'Compliance',
+    dataOwner: 'Divisi Compliance',
+    confidentialityLevel: 'C3',
+    lastUpdated: '2025-01-14'
+  },
+  {
+    id: 'de-010',
+    name: 'monthly_income',
+    definition: 'Pendapatan bulanan nasabah yang dilaporkan saat aplikasi',
+    dataType: 'Decimal',
+    dataDomain: 'Customer',
+    dataOwner: 'Divisi Customer Data',
+    confidentialityLevel: 'C4',
+    lastUpdated: '2025-01-13'
+  },
+  {
+    id: 'de-011',
+    name: 'risk_rating',
+    definition: 'Rating risiko nasabah (low, medium, high)',
+    dataType: 'String',
+    dataDomain: 'Risk',
+    dataOwner: 'Divisi Risk Management',
+    confidentialityLevel: 'C3',
+    lastUpdated: '2025-01-15'
+  },
+  {
+    id: 'de-012',
+    name: 'mobile_number',
+    definition: 'Nomor telepon mobile nasabah untuk OTP dan notifikasi',
+    dataType: 'String',
+    dataDomain: 'Customer',
+    dataOwner: 'Divisi Customer Data',
+    confidentialityLevel: 'C3',
+    lastUpdated: '2025-01-12'
+  }
+];
+
+// Combined search data
+export const searchData = [
+  ...datasets.map(item => ({ ...item, itemType: 'Dataset' })),
+  ...dataElements.map(item => ({ ...item, itemType: 'Data Element' }))
+];
