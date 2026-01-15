@@ -18,17 +18,17 @@ const Layout = ({ children }) => {
   return (
     <div className="min-h-screen bg-white">
       {/* Header with Hamburger Menu */}
-      <header className="fixed top-0 left-0 right-0 bg-white border-b border-gray-100 z-50">
+      <header className="fixed top-0 left-0 right-0 bg-[#1A1A1A] border-b border-gray-800 z-50">
         <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
                 <button
                   data-testid="hamburger-menu-button"
-                  className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
+                  className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
                   aria-label="Open menu"
                 >
-                  <Menu className="w-6 h-6 text-[#1A1A1A]" />
+                  <Menu className="w-6 h-6 text-white" />
                 </button>
               </SheetTrigger>
               <SheetContent side="left" className="w-80 bg-white p-0">
@@ -66,7 +66,7 @@ const Layout = ({ children }) => {
               </SheetContent>
             </Sheet>
             <Link to="/" data-testid="header-logo-link">
-              <h1 className="text-xl font-bold text-[#1A1A1A]">GAMMA</h1>
+              <h1 className="text-xl font-bold text-white">GAMMA</h1>
             </Link>
           </div>
         </div>
