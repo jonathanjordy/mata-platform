@@ -1,0 +1,44 @@
+import React, { useState } from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+
+const DefinitionCell = ({ definition, maxLength = 60 }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const isTruncated = definition.length > maxLength;
+  const displayText = isTruncated ? definition.substring(0, maxLength) + '...' : definition;
+
+  if (!isTruncated) {
+    return <div className="text-sm text-gray-600">{definition}</div>;
+  }
+
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger asChild>
+        <div 
+          className="text-sm text-gray-600 cursor-pointer hover:text-[#1A1A1A] transition-colors"
+          data-testid="definition-cell-trigger"
+        >
+          {displayText}
+        </div>
+      </PopoverTrigger>
+      <PopoverContent 
+        className="w-96 p-4 bg-white border border-gray-200 shadow-lg rounded-lg"
+        data-testid="definition-popover"
+      >
+        <div className="space-y-3">
+          <div className="text-sm text-gray-700 leading-relaxed">
+            {definition}
+          </div>
+          <button
+            onClick={() => setIsOpen(false)}
+            className="text-xs text-[#A7D129] hover:text-[#96BD24] font-medium transition-colors"
+            data-testid="close-definition-button"
+          >
+            Close
+          </button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
+export default DefinitionCell;
