@@ -174,7 +174,7 @@ const MetadataRepository = () => {
                         <div className="font-medium text-[#1A1A1A]">{item.name}</div>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="text-sm text-gray-600 max-w-xs truncate">{item.definition}</div>
+                        <DefinitionCell definition={item.definition} maxLength={60} />
                       </td>
                       {activeTab === 'datasets' ? (
                         <td className="px-6 py-4">
