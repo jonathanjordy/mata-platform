@@ -33,16 +33,16 @@ const Home = () => {
           {/* Quick Stats */}
           <div className="pt-8 grid grid-cols-3 gap-8 max-w-xl mx-auto">
             <div className="text-center" data-testid="stat-datasets">
-              <div className="text-3xl font-bold text-[#1A1A1A]">12</div>
+              <div className="text-3xl font-bold text-[#1A1A1A]">{datasets.length}</div>
               <div className="text-sm text-gray-600 mt-1">Datasets</div>
             </div>
             <div className="text-center" data-testid="stat-elements">
-              <div className="text-3xl font-bold text-[#1A1A1A]">12</div>
+              <div className="text-3xl font-bold text-[#1A1A1A]">{dataElements.length}</div>
               <div className="text-sm text-gray-600 mt-1">Data Elements</div>
             </div>
             <div className="text-center" data-testid="stat-sources">
-              <div className="text-3xl font-bold text-[#1A1A1A]">8</div>
-              <div className="text-sm text-gray-600 mt-1">Data Sources</div>
+              <div className="text-3xl font-bold text-[#1A1A1A]">{getUniqueDataDomainsCount()}</div>
+              <div className="text-sm text-gray-600 mt-1">Data Domains</div>
             </div>
           </div>
         </div>
