@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
+import Breadcrumbs from '../components/Breadcrumbs';
 import { ArrowLeft, Edit, Archive, Search, CheckCircle, XCircle } from 'lucide-react';
 import { dataElements, datasets, dataElementRelationships, dataElementOperationalMetadata, dataElementGovernance } from '../data/mockData';
 
