@@ -65,7 +65,6 @@ const TypewriterSearch = ({ onSearch, size = 'large' }) => {
           data-testid="search-input"
           className={`w-full ${sizeClasses[size]} pl-12 pr-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent transition-all`}
         />
-        <span className="absolute left-[calc(3rem+${placeholder.length}ch)] top-1/2 transform -translate-y-1/2 text-gray-400 typewriter-cursor">|</span>
       </div>
     </form>
   );
