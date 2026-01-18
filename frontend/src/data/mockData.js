@@ -462,3 +462,249 @@ export const getUniqueDataDomainsCount = () => {
   const uniqueDomains = [...new Set(dataElements.map(item => item.dataDomain))];
   return uniqueDomains.length;
 };
+
+// Data Element Entity Relationships
+export const dataElementRelationships = {
+  'de-001': [
+    { entityId: 'ds-002', entityName: 'Data Nasabah Prioritas', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'ds-007', entityName: 'Log Transaksi Digital Banking', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'ds-009', entityName: 'Rekening Giro Korporat', entityType: 'Dataset', relationshipType: 'Is Part Of' }
+  ],
+  'de-002': [
+    { entityId: 'ds-001', entityName: 'Dashboard Keuangan Harian', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'ds-009', entityName: 'Rekening Giro Korporat', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'de-007', entityName: 'Loan Amount', entityType: 'Data Element', relationshipType: 'Is Derived From' }
+  ],
+  'de-003': [
+    { entityId: 'ds-001', entityName: 'Dashboard Keuangan Harian', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'ds-004', entityName: 'Transaksi Kartu Kredit Real-time', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'ds-007', entityName: 'Log Transaksi Digital Banking', entityType: 'Dataset', relationshipType: 'Is Part Of' }
+  ],
+  'de-004': [
+    { entityId: 'ds-005', entityName: 'Skor Kredit Nasabah', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'de-011', entityName: 'Risk Rating', entityType: 'Data Element', relationshipType: 'Contains' },
+    { entityId: 'de-010', entityName: 'Monthly Income', entityType: 'Data Element', relationshipType: 'Is Derived From' }
+  ],
+  'de-005': [
+    { entityId: 'ds-001', entityName: 'Dashboard Keuangan Harian', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'ds-006', entityName: 'Performa Cabang Regional', entityType: 'Dataset', relationshipType: 'Is Part Of' }
+  ],
+  'de-006': [
+    { entityId: 'ds-002', entityName: 'Data Nasabah Prioritas', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'ds-007', entityName: 'Log Transaksi Digital Banking', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'de-001', entityName: 'Customer ID', entityType: 'Data Element', relationshipType: 'References' }
+  ],
+  'de-007': [
+    { entityId: 'ds-004', entityName: 'Transaksi Kartu Kredit Real-time', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'ds-005', entityName: 'Skor Kredit Nasabah', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'de-002', entityName: 'Account Balance', entityType: 'Data Element', relationshipType: 'Is Derived From' }
+  ],
+  'de-008': [
+    { entityId: 'ds-002', entityName: 'Data Nasabah Prioritas', entityType: 'Dataset', relationshipType: 'Is Part Of' }
+  ],
+  'de-009': [
+    { entityId: 'ds-011', entityName: 'KYC Verification Records', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'de-001', entityName: 'Customer ID', entityType: 'Data Element', relationshipType: 'References' }
+  ],
+  'de-010': [
+    { entityId: 'ds-002', entityName: 'Data Nasabah Prioritas', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'ds-010', entityName: 'Deposit & Investasi Portfolio', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'de-004', entityName: 'Credit Score', entityType: 'Data Element', relationshipType: 'Contains' }
+  ],
+  'de-011': [
+    { entityId: 'ds-008', entityName: 'Analisis Churn Nasabah', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'de-004', entityName: 'Credit Score', entityType: 'Data Element', relationshipType: 'Is Derived From' }
+  ],
+  'de-012': [
+    { entityId: 'ds-002', entityName: 'Data Nasabah Prioritas', entityType: 'Dataset', relationshipType: 'Is Part Of' },
+    { entityId: 'de-001', entityName: 'Customer ID', entityType: 'Data Element', relationshipType: 'References' }
+  ]
+};
+
+// Data Element Operational Metadata
+export const dataElementOperationalMetadata = {
+  'de-001': {
+    backupCriteria: 'Daily incremental backup at 2:00 AM WIB. Full backup every Sunday at 1:00 AM WIB. Critical customer identifiers stored in multiple geographic locations.',
+    restoreCriteria: 'Recovery Time Objective (RTO): 4 hours. Recovery Point Objective (RPO): 1 hour. Restore from nearest backup location based on data center availability.',
+    logsCriteria: 'All access and modifications logged with timestamp, user ID, and action type. Logs retained for 5 years. Suspicious access patterns trigger automated alerts.',
+    slaRules: 'Availability: 99.95%. Read latency: <50ms (p95). Write latency: <100ms (p95). Data consistency: Strong consistency required across all replicas.'
+  },
+  'de-002': {
+    backupCriteria: 'Real-time replication to secondary datacenter. Point-in-time recovery enabled with 5-minute granularity. Transaction log backup every 15 minutes.',
+    restoreCriteria: 'RTO: 2 hours for critical financial data. RPO: 5 minutes. Requires dual approval from Data Custodian and Risk Manager for restoration.',
+    logsCriteria: 'All balance changes logged with complete audit trail including before/after values, transaction reference, and approver details. Retained for 10 years.',
+    slaRules: 'Availability: 99.99%. Balance calculation accuracy: 100%. Real-time sync latency: <1 second. Data validation checks run every hour.'
+  },
+  'de-003': {
+    backupCriteria: 'Continuous archival to cold storage after 90 days. Hot storage maintains last 90 days for query performance. Compressed archives retained for 7 years.',
+    restoreCriteria: 'RTO: 24 hours for archived data. RPO: Real-time for active transactions. Restore from cold storage requires business justification and approval.',
+    logsCriteria: 'Transaction timestamps are immutable. Any system clock adjustments logged separately. Timestamp drift monitored and alerted if exceeds 100ms.',
+    slaRules: 'Timestamp accuracy: ±10ms from NTP source. Write latency: <20ms (p99). Clock synchronization check every 5 minutes. 99.99% uptime requirement.'
+  },
+  'de-004': {
+    backupCriteria: 'Weekly backup after score recalculation. Historical scores archived monthly. Scoring model parameters backed up with version control.',
+    restoreCriteria: 'RTO: 24 hours. RPO: 1 week. Restoration requires validation that scoring model version matches backup date. Manual verification required.',
+    logsCriteria: 'Score changes logged with calculation inputs, model version, and timestamp. Logs include data quality checks. Audit trail retained for 10 years.',
+    slaRules: 'Score calculation completion: 98% within 4 hours of month-end. Model accuracy: >95% validation against external bureau. Monthly model drift monitoring required.'
+  },
+  'de-005': {
+    backupCriteria: 'Master data backup daily at 3:00 AM WIB. Changes to branch codes require change management approval. Historical mappings preserved indefinitely.',
+    restoreCriteria: 'RTO: 8 hours. RPO: 24 hours. Restore requires verification that branch operations are not impacted. Coordination with branch network team mandatory.',
+    logsCriteria: 'All branch code assignments and changes logged. Includes approval chain, effective date, and reason for change. Logs never deleted (permanent retention).',
+    slaRules: 'Data accuracy: 100% - no tolerance for incorrect branch codes. Lookup latency: <10ms. Changes synchronized to all systems within 1 hour.'
+  },
+  'de-006': {
+    backupCriteria: 'Daily backup with encryption at rest. Email addresses hashed in backup for privacy. Backup retention aligned with data retention policy (3 years post-closure).',
+    restoreCriteria: 'RTO: 12 hours. RPO: 24 hours. Restoration requires customer consent verification. Data protection officer approval required for bulk restore operations.',
+    logsCriteria: 'Email validation attempts logged. Failed deliveries tracked. Customer updates to email logged with timestamp and verification method (OTP/branch/call center).',
+    slaRules: 'Email validation: <5 seconds. Delivery notification tracking: 99.5%. Bounce rate monitoring: alerts if >2%. Spam filter compliance: 99.9%.'
+  },
+  'de-007': {
+    backupCriteria: 'Real-time replication for approved loans. Transaction log backup every 10 minutes. Approved amounts immutable after disbursement (append-only architecture).',
+    restoreCriteria: 'RTO: 4 hours. RPO: 10 minutes. Restore requires credit risk manager approval. Historical loan amounts cannot be modified, only annotated.',
+    logsCriteria: 'Loan approval workflow fully logged including credit committee decision, approval limits, and conditions. Logs retained for 10 years per lending regulations.',
+    slaRules: 'Data availability: 99.95%. Loan amount accuracy: 100%. Disbursement processing: <2 hours after final approval. Audit trail completeness: 100%.'
+  },
+  'de-008': {
+    backupCriteria: 'Master data backup daily. Product type taxonomy changes require product committee approval. Version history maintained for product evolution tracking.',
+    restoreCriteria: 'RTO: 8 hours. RPO: 24 hours. Restore from versioned master data. Impact analysis required if product types changed since backup date.',
+    logsCriteria: 'Product type assignments logged. Changes to product taxonomy logged with business justification. Cross-reference validation with product catalog.',
+    slaRules: 'Referential integrity: 100% - all product types must exist in master catalog. Lookup latency: <10ms. New product type availability: <1 hour after approval.'
+  },
+  'de-009': {
+    backupCriteria: 'Daily encrypted backup. KYC verification documents backed up separately in secure vault. Status changes backed up in real-time to audit database.',
+    restoreCriteria: 'RTO: 8 hours. RPO: 1 hour. Restore requires compliance officer approval. KYC status restoration must include verification document validation.',
+    logsCriteria: 'All KYC status changes logged with verifier identity, documents checked, and verification method. Expired status transitions automated and logged. 10-year retention.',
+    slaRules: 'Status update latency: <5 minutes after verification. Expiry check frequency: Daily at 1:00 AM. Renewal notification: 30 days before expiry. Accuracy: 100%.'
+  },
+  'de-010': {
+    backupCriteria: 'Daily encrypted backup. Income documents backed up with reference linking. Backup retention follows credit assessment record retention (7 years).',
+    restoreCriteria: 'RTO: 24 hours. RPO: 24 hours. Restore requires verification that supporting documents match restored values. Privacy officer notification required.',
+    logsCriteria: 'Income updates logged with source (self-reported, verified, updated). Document verification status logged. Customer consent for income verification logged.',
+    slaRules: 'Verification processing: <48 hours. Data accuracy target: 95% match with supporting documents. Re-verification cycle: Every 2 years for active customers.'
+  },
+  'de-011': {
+    backupCriteria: 'Weekly backup after risk rating batch job. Rating model parameters backed up with version control. Historical ratings archived monthly for trend analysis.',
+    restoreCriteria: 'RTO: 24 hours. RPO: 7 days. Restore requires risk model version validation. Rating recalculation may be required if model version differs.',
+    logsCriteria: 'Rating changes logged with input factors, model version, and calculation timestamp. Manual overrides logged with risk manager approval and justification.',
+    slaRules: 'Rating calculation: Weekly batch completion <6 hours. Model drift monitoring: Monthly. Alert on >10% rating distribution change. Historical trend analysis: Quarterly.'
+  },
+  'de-012': {
+    backupCriteria: 'Daily encrypted backup. Mobile numbers hashed in backup. SMS delivery logs backed up for 6 months. Backup retention follows contact data policy (3 years).',
+    restoreCriteria: 'RTO: 12 hours. RPO: 24 hours. Restore requires customer verification via alternate channel. Data protection officer approval for bulk operations.',
+    logsCriteria: 'OTP generation and validation logged. SMS delivery status logged. Number verification attempts logged. Customer updates logged with verification method.',
+    slaRules: 'OTP delivery: 95% within 30 seconds. Number validation: <5 seconds. Carrier failure handling: Automatic retry with backup carrier. Bounce rate monitoring: <1%.'
+  }
+};
+
+// Data Element Governance Information
+export const dataElementGovernance = {
+  'de-001': {
+    dataSteward: 'Ani Wijaya',
+    submittedDate: '3 Jan 2025',
+    metadataSpecialist: 'Ahmad Fauzi',
+    approvedDate: '5 Jan 2025',
+    dataCustodian: 'Rudi Hartono',
+    dataOwnerDivision: 'Divisi Customer Data',
+    dataProducerDivision: 'Divisi IT Core Banking'
+  },
+  'de-002': {
+    dataSteward: 'Budi Santoso',
+    submittedDate: '4 Jan 2025',
+    metadataSpecialist: 'Siti Rahayu',
+    approvedDate: '6 Jan 2025',
+    dataCustodian: 'Eko Prasetyo',
+    dataOwnerDivision: 'Direktorat Operasional',
+    dataProducerDivision: 'Divisi Core Banking Operations'
+  },
+  'de-003': {
+    dataSteward: 'Dewi Lestari',
+    submittedDate: '2 Jan 2025',
+    metadataSpecialist: 'Ahmad Fauzi',
+    approvedDate: '4 Jan 2025',
+    dataCustodian: 'Joko Widodo',
+    dataOwnerDivision: 'Divisi IT Operations',
+    dataProducerDivision: 'Divisi Transaction Processing'
+  },
+  'de-004': {
+    dataSteward: 'Eko Prasetyo',
+    submittedDate: '5 Jan 2025',
+    metadataSpecialist: 'Rudi Hartono',
+    approvedDate: '7 Jan 2025',
+    dataCustodian: 'Kartika Sari',
+    dataOwnerDivision: 'Divisi Risk Management',
+    dataProducerDivision: 'Divisi Credit Risk Analytics'
+  },
+  'de-005': {
+    dataSteward: 'Fitri Handayani',
+    submittedDate: '3 Jan 2025',
+    metadataSpecialist: 'Siti Rahayu',
+    approvedDate: '5 Jan 2025',
+    dataCustodian: 'Hendra Gunawan',
+    dataOwnerDivision: 'Direktorat Operasional',
+    dataProducerDivision: 'Divisi Branch Network'
+  },
+  'de-006': {
+    dataSteward: 'Ani Wijaya',
+    submittedDate: '4 Jan 2025',
+    metadataSpecialist: 'Ahmad Fauzi',
+    approvedDate: '6 Jan 2025',
+    dataCustodian: 'Indah Permata',
+    dataOwnerDivision: 'Divisi Customer Data',
+    dataProducerDivision: 'Divisi Customer Onboarding'
+  },
+  'de-007': {
+    dataSteward: 'Hendra Gunawan',
+    submittedDate: '5 Jan 2025',
+    metadataSpecialist: 'Rudi Hartono',
+    approvedDate: '7 Jan 2025',
+    dataCustodian: 'Budi Santoso',
+    dataOwnerDivision: 'Divisi Kredit',
+    dataProducerDivision: 'Divisi Loan Origination'
+  },
+  'de-008': {
+    dataSteward: 'Indah Permata',
+    submittedDate: '2 Jan 2025',
+    metadataSpecialist: 'Siti Rahayu',
+    approvedDate: '4 Jan 2025',
+    dataCustodian: 'Dewi Lestari',
+    dataOwnerDivision: 'Divisi Product Management',
+    dataProducerDivision: 'Divisi Product Development'
+  },
+  'de-009': {
+    dataSteward: 'Kartika Sari',
+    submittedDate: '4 Jan 2025',
+    metadataSpecialist: 'Ahmad Fauzi',
+    approvedDate: '6 Jan 2025',
+    dataCustodian: 'Ani Wijaya',
+    dataOwnerDivision: 'Divisi Compliance',
+    dataProducerDivision: 'Divisi KYC Operations'
+  },
+  'de-010': {
+    dataSteward: 'Ani Wijaya',
+    submittedDate: '3 Jan 2025',
+    metadataSpecialist: 'Rudi Hartono',
+    approvedDate: '5 Jan 2025',
+    dataCustodian: 'Eko Prasetyo',
+    dataOwnerDivision: 'Divisi Customer Data',
+    dataProducerDivision: 'Divisi Credit Assessment'
+  },
+  'de-011': {
+    dataSteward: 'Eko Prasetyo',
+    submittedDate: '5 Jan 2025',
+    metadataSpecialist: 'Siti Rahayu',
+    approvedDate: '7 Jan 2025',
+    dataCustodian: 'Joko Widodo',
+    dataOwnerDivision: 'Divisi Risk Management',
+    dataProducerDivision: 'Divisi Risk Analytics'
+  },
+  'de-012': {
+    dataSteward: 'Ani Wijaya',
+    submittedDate: '3 Jan 2025',
+    metadataSpecialist: 'Ahmad Fauzi',
+    approvedDate: '5 Jan 2025',
+    dataCustodian: 'Fitri Handayani',
+    dataOwnerDivision: 'Divisi Customer Data',
+    dataProducerDivision: 'Divisi Customer Service'
+  }
+};
