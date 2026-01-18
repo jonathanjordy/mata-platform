@@ -242,6 +242,8 @@ const DatasetDetail = () => {
                   </div>
                 </div>
 
+                <div className="border-t border-gray-300"></div>
+
                 {/* Block 2 - Approval Info */}
                 <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
                   <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -262,6 +264,8 @@ const DatasetDetail = () => {
                     </div>
                   </div>
                 </div>
+
+                <div className="border-t border-gray-300"></div>
 
                 {/* Block 3 - Confidentiality */}
                 <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
