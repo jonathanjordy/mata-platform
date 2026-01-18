@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import TypewriterSearch from '../components/TypewriterSearch';
 import DefinitionCell from '../components/DefinitionCell';
@@ -9,6 +9,7 @@ import { Database, FileText } from 'lucide-react';
 const SearchResults = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [results, setResults] = useState([]);
+  const navigate = useNavigate();
   const query = searchParams.get('q') || '';
 
   useEffect(() => {
