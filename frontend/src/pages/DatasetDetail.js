@@ -178,7 +178,13 @@ const DatasetDetail = () => {
                             <tr
                               key={element.id}
                               className="hover:bg-gray-50 transition-colors cursor-pointer"
-                              onClick={() => navigate(`/repository/element/${element.id}`)}
+                              onClick={() => navigate(`/repository/element/${element.id}`, {
+                                state: { 
+                                  from: 'dataset',
+                                  datasetId: dataset.id,
+                                  datasetName: dataset.name
+                                }
+                              })}
                               data-testid={`linked-element-${element.id}`}
                             >
                               <td className="px-6 py-4">
