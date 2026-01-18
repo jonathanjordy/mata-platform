@@ -6,6 +6,8 @@ import SearchResults from './pages/SearchResults';
 import MetadataRepository from './pages/MetadataRepository';
 import DataMarketplace from './pages/DataMarketplace';
 import AdminPanel from './pages/AdminPanel';
+import DatasetDetail from './pages/DatasetDetail';
+import DataElementDetail from './pages/DataElementDetail';
 
 function App() {
   return (
@@ -15,6 +17,8 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/search" element={<SearchResults />} />
           <Route path="/repository" element={<MetadataRepository />} />
+          <Route path="/repository/dataset/:id" element={<DatasetDetail />} />
+          <Route path="/repository/element/:id" element={<DataElementDetail />} />
           <Route path="/marketplace" element={<DataMarketplace />} />
           <Route path="/admin" element={<AdminPanel />} />
         </Routes>
