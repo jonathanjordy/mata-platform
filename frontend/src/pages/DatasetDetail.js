@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import DefinitionCell from '../components/DefinitionCell';
+import Breadcrumbs from '../components/Breadcrumbs';
 import { ArrowLeft, Edit, Archive, Search } from 'lucide-react';
 import { datasets, dataElements, datasetLinkedElements, datasetGovernance, datasetAliases } from '../data/mockData';
 
