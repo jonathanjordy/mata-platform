@@ -66,7 +66,15 @@ const DatasetDetail = () => {
           />
 
           {/* Header Actions */}
-          <div className="flex items-center justify-end mb-8" data-testid="header-actions">
+          <div className="flex items-center justify-between mb-8" data-testid="header-actions">
+            <button
+              onClick={() => navigate('/repository?tab=datasets')}
+              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all"
+              data-testid="back-button"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Metadata Repository
+            </button>
             <div className="flex items-center gap-3">
               <button
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
