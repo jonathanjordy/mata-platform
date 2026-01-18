@@ -170,7 +170,18 @@ const MetadataRepository = () => {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {paginatedData.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50 transition-colors" data-testid={`table-row-${item.id}`}>
+                    <tr
+                      key={item.id}
+                      className="hover:bg-gray-50 transition-colors cursor-pointer"
+                      onClick={() => {
+                        if (activeTab === 'datasets') {
+                          navigate(`/repository/dataset/${item.id}`);
+                        } else {
+                          navigate(`/repository/element/${item.id}`);
+                        }
+                      }}
+                      data-testid={`table-row-${item.id}`}
+                    >
                       <td className="px-6 py-4">
                         <div className="font-medium text-[#1A1A1A]">{item.name}</div>
                       </td>
