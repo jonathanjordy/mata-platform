@@ -1,5 +1,125 @@
 // Mock data for GAMMA application
 
+// Linked data elements for datasets
+export const datasetLinkedElements = {
+  'ds-001': ['de-002', 'de-003', 'de-005'],
+  'ds-002': ['de-001', 'de-006', 'de-010'],
+  'ds-003': ['de-002', 'de-003'],
+  'ds-004': ['de-003', 'de-007'],
+  'ds-005': ['de-004', 'de-007'],
+  'ds-006': ['de-005', 'de-002'],
+  'ds-007': ['de-003', 'de-001', 'de-006'],
+  'ds-008': ['de-001', 'de-011'],
+  'ds-009': ['de-001', 'de-002', 'de-010'],
+  'ds-010': ['de-010', 'de-007'],
+  'ds-011': ['de-001', 'de-006', 'de-009'],
+  'ds-012': ['de-002', 'de-005']
+};
+
+// Dataset governance info
+export const datasetGovernance = {
+  'ds-001': {
+    dataSteward: 'Budi Santoso',
+    submittedDate: '5 Jan 2025',
+    dataOwnerName: 'Direktorat Keuangan',
+    metadataSpecialist: 'Siti Rahayu',
+    approvedDate: '8 Jan 2025'
+  },
+  'ds-002': {
+    dataSteward: 'Ani Wijaya',
+    submittedDate: '3 Jan 2025',
+    dataOwnerName: 'Divisi Wealth Management',
+    metadataSpecialist: 'Ahmad Fauzi',
+    approvedDate: '6 Jan 2025'
+  },
+  'ds-003': {
+    dataSteward: 'Budi Santoso',
+    submittedDate: '2 Jan 2025',
+    dataOwnerName: 'Direktorat Keuangan',
+    metadataSpecialist: 'Siti Rahayu',
+    approvedDate: '5 Jan 2025'
+  },
+  'ds-004': {
+    dataSteward: 'Dewi Lestari',
+    submittedDate: '4 Jan 2025',
+    dataOwnerName: 'Divisi Kartu Kredit',
+    metadataSpecialist: 'Rudi Hartono',
+    approvedDate: '7 Jan 2025'
+  },
+  'ds-005': {
+    dataSteward: 'Eko Prasetyo',
+    submittedDate: '1 Jan 2025',
+    dataOwnerName: 'Divisi Risk Management',
+    metadataSpecialist: 'Ahmad Fauzi',
+    approvedDate: '4 Jan 2025'
+  },
+  'ds-006': {
+    dataSteward: 'Fitri Handayani',
+    submittedDate: '4 Jan 2025',
+    dataOwnerName: 'Direktorat Operasional',
+    metadataSpecialist: 'Siti Rahayu',
+    approvedDate: '7 Jan 2025'
+  },
+  'ds-007': {
+    dataSteward: 'Hendra Gunawan',
+    submittedDate: '3 Jan 2025',
+    dataOwnerName: 'Divisi Digital Banking',
+    metadataSpecialist: 'Rudi Hartono',
+    approvedDate: '6 Jan 2025'
+  },
+  'ds-008': {
+    dataSteward: 'Indah Permata',
+    submittedDate: '30 Dec 2024',
+    dataOwnerName: 'Divisi Customer Experience',
+    metadataSpecialist: 'Ahmad Fauzi',
+    approvedDate: '3 Jan 2025'
+  },
+  'ds-009': {
+    dataSteward: 'Joko Widodo',
+    submittedDate: '4 Jan 2025',
+    dataOwnerName: 'Divisi Corporate Banking',
+    metadataSpecialist: 'Siti Rahayu',
+    approvedDate: '7 Jan 2025'
+  },
+  'ds-010': {
+    dataSteward: 'Ani Wijaya',
+    submittedDate: '2 Jan 2025',
+    dataOwnerName: 'Divisi Treasury',
+    metadataSpecialist: 'Rudi Hartono',
+    approvedDate: '5 Jan 2025'
+  },
+  'ds-011': {
+    dataSteward: 'Kartika Sari',
+    submittedDate: '3 Jan 2025',
+    dataOwnerName: 'Divisi Compliance',
+    metadataSpecialist: 'Ahmad Fauzi',
+    approvedDate: '6 Jan 2025'
+  },
+  'ds-012': {
+    dataSteward: 'Budi Santoso',
+    submittedDate: '4 Jan 2025',
+    dataOwnerName: 'Divisi Treasury',
+    metadataSpecialist: 'Siti Rahayu',
+    approvedDate: '7 Jan 2025'
+  }
+};
+
+// Dataset aliases
+export const datasetAliases = {
+  'ds-001': ['Daily_Finance_Dashboard', 'DFD', 'Fin_Daily'],
+  'ds-002': ['Priority_Customers', 'VIP_Data', 'HighValue_Clients'],
+  'ds-003': ['Monthly_Cashflow', 'MCF_Report', 'Cash_Flow'],
+  'ds-004': ['CC_Transactions', 'CreditCard_Stream', 'RealTime_CC'],
+  'ds-005': ['Credit_Scoring', 'Customer_Score', 'Risk_Score'],
+  'ds-006': ['Branch_Performance', 'Regional_KPI', 'Branch_Analytics'],
+  'ds-007': ['Digital_TX_Log', 'Online_Banking_Log', 'DigitalBanking_Logs'],
+  'ds-008': ['Churn_Analysis', 'Customer_Retention', 'Attrition_Data'],
+  'ds-009': ['Corporate_Accounts', 'Corp_Giro', 'Business_Accounts'],
+  'ds-010': ['Investment_Portfolio', 'Deposit_Data', 'Treasury_Portfolio'],
+  'ds-011': ['KYC_Records', 'Customer_Verification', 'Compliance_KYC'],
+  'ds-012': ['Liquidity_Dashboard', 'Daily_Liquidity', 'Bank_Liquidity']
+};
+
 export const datasets = [
   {
     id: 'ds-001',
