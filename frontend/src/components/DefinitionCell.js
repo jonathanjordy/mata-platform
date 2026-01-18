@@ -16,20 +16,28 @@ const DefinitionCell = ({ definition, maxLength = 60 }) => {
         <div 
           className="text-sm text-gray-600 cursor-pointer hover:text-[#1A1A1A] transition-colors"
           data-testid="definition-cell-trigger"
+          onClick={(e) => {
+            e.stopPropagation(); // Prevent row click
+            setIsOpen(true);
+          }}
         >
           {displayText}
         </div>
       </PopoverTrigger>
       <PopoverContent 
-        className="w-96 p-4 bg-white border border-gray-200 shadow-lg rounded-lg"
+        className="w-96 p-4 bg-white border border-gray-200 shadow-lg rounded-lg z-50"
         data-testid="definition-popover"
+        onClick={(e) => e.stopPropagation()} // Prevent row click when interacting with popover
       >
         <div className="space-y-3">
           <div className="text-sm text-gray-700 leading-relaxed">
             {definition}
           </div>
           <button
-            onClick={() => setIsOpen(false)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsOpen(false);
+            }}
             className="text-xs text-[#A7D129] hover:text-[#96BD24] font-medium transition-colors"
             data-testid="close-definition-button"
           >
