@@ -268,7 +268,10 @@ const DataElementDetail = () => {
                                 if (rel.entityType === 'Dataset') {
                                   navigate(`/repository/dataset/${rel.entityId}`);
                                 } else {
-                                  navigate(`/repository/element/${rel.entityId}`);
+                                  // Preserve breadcrumb when navigating to another element from this element
+                                  navigate(`/repository/element/${rel.entityId}`, {
+                                    state: fromState // Pass along the original navigation state
+                                  });
                                 }
                               }}
                               data-testid={`relationship-${index}`}
