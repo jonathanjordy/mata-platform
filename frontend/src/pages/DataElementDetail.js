@@ -81,13 +81,7 @@ const DataElementDetail = () => {
       <div className="min-h-screen bg-[#FAFAFA]" data-testid="data-element-detail-page">
         <div className="max-w-7xl mx-auto px-6 py-8">
           {/* Breadcrumbs */}
-          <Breadcrumbs
-            items={[
-              { label: 'Metadata Repository', href: '/repository?tab=elements' },
-              { label: 'Data Elements', href: '/repository?tab=elements' },
-              { label: dataElement.name }
-            ]}
-          />
+          <Breadcrumbs items={buildBreadcrumbs()} />
 
           {/* Header Actions */}
           <div className="flex items-center justify-end mb-8" data-testid="header-actions">
