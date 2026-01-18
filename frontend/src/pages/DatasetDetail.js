@@ -53,7 +53,7 @@ const DatasetDetail = () => {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-white" data-testid="dataset-detail-page">
+      <div className="min-h-screen bg-[#FAFAFA]" data-testid="dataset-detail-page">
         <div className="max-w-7xl mx-auto px-6 py-8">
           {/* Header Actions */}
           <div className="flex items-center justify-between mb-8" data-testid="header-actions">
@@ -67,14 +67,14 @@ const DatasetDetail = () => {
             </button>
             <div className="flex items-center gap-3">
               <button
-                className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
                 data-testid="edit-button"
               >
                 <Edit className="w-4 h-4" />
                 Edit Dataset
               </button>
               <button
-                className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
                 data-testid="archive-button"
               >
                 <Archive className="w-4 h-4" />
@@ -84,16 +84,16 @@ const DatasetDetail = () => {
           </div>
 
           {/* Two Column Layout */}
-          <div className="grid grid-cols-12 gap-8">
+          <div className="grid grid-cols-12 gap-6">
             {/* Left Column - Main Content (70%) */}
-            <div className="col-span-8 space-y-8">
+            <div className="col-span-8 space-y-6">
               {/* Section 1: Dataset Information */}
-              <div className="space-y-6" data-testid="dataset-info">
-                <h1 className="text-4xl font-bold text-[#1A1A1A]">{dataset.name}</h1>
+              <div className="bg-white rounded-lg border border-gray-200 p-8" data-testid="dataset-info">
+                <h1 className="text-3xl font-bold text-[#1A1A1A] mb-8">{dataset.name}</h1>
                 
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <div>
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-2">
+                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-3">
                       Definition
                     </label>
                     <p className="text-base text-gray-700 leading-relaxed">{dataset.definition}</p>
@@ -101,14 +101,14 @@ const DatasetDetail = () => {
 
                   {aliases.length > 0 && (
                     <div>
-                      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-2">
+                      <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-3">
                         Aliases
                       </label>
                       <div className="flex flex-wrap gap-2">
                         {aliases.map((alias, index) => (
                           <span
                             key={index}
-                            className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full font-mono"
+                            className="px-4 py-2 bg-gray-50 text-gray-700 text-sm rounded-lg font-mono border border-gray-200"
                             data-testid={`alias-${index}`}
                           >
                             {alias}
@@ -119,42 +119,39 @@ const DatasetDetail = () => {
                   )}
 
                   <div>
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-2">
+                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-3">
                       Data Type
                     </label>
-                    <span className="badge badge-dataset">{dataset.type}</span>
+                    <span className="badge badge-dataset text-base px-4 py-2">{dataset.type}</span>
                   </div>
                 </div>
-
-                {/* Separator */}
-                <div className="border-t border-gray-200 my-8"></div>
               </div>
 
               {/* Section 2: Linked Data Elements */}
-              <div className="space-y-4" data-testid="linked-elements">
-                <div className="flex items-center justify-between">
+              <div className="bg-white rounded-lg border border-gray-200 p-8" data-testid="linked-elements">
+                <div className="flex items-center justify-between mb-6">
                   <h2 className="text-2xl font-semibold text-[#1A1A1A]">Linked Data Elements</h2>
-                  <span className="text-sm text-gray-600">{linkedElements.length} elements</span>
+                  <span className="text-sm text-gray-500">{linkedElements.length} elements</span>
                 </div>
 
                 {/* Local Search */}
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <div className="relative mb-6">
+                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search linked elements..."
                     data-testid="linked-elements-search"
-                    className="w-full h-12 pl-10 pr-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent"
+                    className="w-full h-12 pl-12 pr-4 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent focus:bg-white transition-colors"
                   />
                 </div>
 
                 {/* Sub-Table */}
-                <div className="bg-white border border-gray-100 rounded-lg overflow-hidden">
+                <div className="border border-gray-200 rounded-lg overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full">
-                      <thead className="bg-gray-50 border-b border-gray-100">
+                      <thead className="bg-gray-50 border-b border-gray-200">
                         <tr>
                           <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             Data Element Title
@@ -173,7 +170,7 @@ const DatasetDetail = () => {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-100">
+                      <tbody className="bg-white divide-y divide-gray-100">
                         {filteredElements.length > 0 ? (
                           filteredElements.map((element) => (
                             <tr
@@ -201,7 +198,7 @@ const DatasetDetail = () => {
                           ))
                         ) : (
                           <tr>
-                            <td colSpan="5" className="px-6 py-8 text-center text-gray-500">
+                            <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
                               No data elements found
                             </td>
                           </tr>
@@ -215,57 +212,53 @@ const DatasetDetail = () => {
 
             {/* Right Column - Governance Sidebar (30%) */}
             <div className="col-span-4">
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 space-y-6 sticky top-24" data-testid="governance-sidebar">
+              <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-6 sticky top-24" data-testid="governance-sidebar">
                 <h3 className="text-lg font-semibold text-[#1A1A1A]">Governance Information</h3>
 
                 {/* Block 1 - Submission Info */}
-                <div className="space-y-3">
+                <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
                   <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                     Submission Info
                   </h4>
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <div>
-                      <div className="text-xs text-gray-500">Data Steward</div>
+                      <div className="text-xs text-gray-500 mb-1">Data Steward</div>
                       <div className="text-sm font-medium text-gray-900">{governance.dataSteward}</div>
                     </div>
                     <div>
-                      <div className="text-xs text-gray-500">Submitted Date</div>
+                      <div className="text-xs text-gray-500 mb-1">Submitted Date</div>
                       <div className="text-sm font-medium text-gray-900">{governance.submittedDate}</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="border-t border-gray-300"></div>
-
                 {/* Block 2 - Approval Info */}
-                <div className="space-y-3">
+                <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
                   <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                     Approval Info
                   </h4>
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <div>
-                      <div className="text-xs text-gray-500">Data Owner</div>
+                      <div className="text-xs text-gray-500 mb-1">Data Owner</div>
                       <div className="text-sm font-medium text-gray-900">{governance.dataOwnerName}</div>
                     </div>
                     <div>
-                      <div className="text-xs text-gray-500">Metadata Specialist</div>
+                      <div className="text-xs text-gray-500 mb-1">Metadata Specialist</div>
                       <div className="text-sm font-medium text-gray-900">{governance.metadataSpecialist}</div>
                     </div>
                     <div>
-                      <div className="text-xs text-gray-500">Approved Date</div>
+                      <div className="text-xs text-gray-500 mb-1">Approved Date</div>
                       <div className="text-sm font-medium text-gray-900">{governance.approvedDate}</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="border-t border-gray-300"></div>
-
                 {/* Block 3 - Confidentiality */}
-                <div className="space-y-3">
+                <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
                   <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                     Confidentiality Level
                   </h4>
-                  <div className="flex items-center justify-center py-4">
+                  <div className="flex items-center justify-center py-3">
                     <span className={`${getConfidentialityBadge(dataset.confidentialityLevel)} text-lg px-6 py-3`}>
                       {dataset.confidentialityLevel}
                     </span>
