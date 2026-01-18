@@ -325,11 +325,15 @@ const DataElementDetail = () => {
 
             {/* Right Column - Governance Sidebar (30%) */}
             <div className="col-span-4">
-              <div className="space-y-6 sticky top-24">
+              <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-6 sticky top-24" data-testid="governance-sidebar">
+                <h3 className="text-lg font-semibold text-[#1A1A1A]">Governance Information</h3>
+
                 {/* Block 1 - Submission Info */}
-                <div className="bg-white rounded-lg border border-gray-200 p-6" data-testid="submission-info">
-                  <h3 className="text-lg font-semibold text-[#1A1A1A] mb-4">Submission Information</h3>
-                  <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
+                <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
+                  <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    Submission Info
+                  </h4>
+                  <div className="space-y-3">
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Data Steward</div>
                       <div className="text-sm font-medium text-gray-900">{governance.dataSteward}</div>
@@ -341,10 +345,14 @@ const DataElementDetail = () => {
                   </div>
                 </div>
 
-                {/* Block 2 - Approval Info (without Data Owner) */}
-                <div className="bg-white rounded-lg border border-gray-200 p-6" data-testid="approval-info">
-                  <h3 className="text-lg font-semibold text-[#1A1A1A] mb-4">Approval Information</h3>
-                  <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
+                <div className="border-t border-gray-300"></div>
+
+                {/* Block 2 - Approval Info */}
+                <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
+                  <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    Approval Info
+                  </h4>
+                  <div className="space-y-3">
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Metadata Specialist</div>
                       <div className="text-sm font-medium text-gray-900">{governance.metadataSpecialist}</div>
@@ -356,10 +364,14 @@ const DataElementDetail = () => {
                   </div>
                 </div>
 
-                {/* Block 3 - Governance Information */}
-                <div className="bg-white rounded-lg border border-gray-200 p-6" data-testid="governance-info">
-                  <h3 className="text-lg font-semibold text-[#1A1A1A] mb-4">Governance Information</h3>
-                  <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
+                <div className="border-t border-gray-300"></div>
+
+                {/* Block 3 - Officer Information */}
+                <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
+                  <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    Officer Information
+                  </h4>
+                  <div className="space-y-3">
                     <div>
                       <div className="text-xs text-gray-500 mb-1">Data Steward</div>
                       <div className="text-sm font-medium text-gray-900">{governance.dataSteward}</div>
@@ -379,15 +391,17 @@ const DataElementDetail = () => {
                   </div>
                 </div>
 
+                <div className="border-t border-gray-300"></div>
+
                 {/* Block 4 - Confidentiality */}
-                <div className="bg-white rounded-lg border border-gray-200 p-6" data-testid="confidentiality-level">
-                  <h3 className="text-lg font-semibold text-[#1A1A1A] mb-4">Confidentiality Level</h3>
-                  <div className="bg-gray-50 rounded-lg p-5 border border-gray-100">
-                    <div className="flex items-center justify-center py-3">
-                      <span className={`${getConfidentialityBadge(dataElement.confidentialityLevel)} text-lg px-6 py-3`}>
-                        {dataElement.confidentialityLevel}
-                      </span>
-                    </div>
+                <div className="bg-gray-50 rounded-lg p-5 space-y-4 border border-gray-100">
+                  <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    Confidentiality Level
+                  </h4>
+                  <div className="flex items-center justify-center py-3">
+                    <span className={`${getConfidentialityBadge(dataElement.confidentialityLevel)} text-lg px-6 py-3`}>
+                      {dataElement.confidentialityLevel}
+                    </span>
                   </div>
                 </div>
               </div>
