@@ -67,7 +67,14 @@ const SearchResults = () => {
                 <div
                   key={item.id}
                   data-testid={`result-card-${item.id}`}
-                  className="bg-white border border-gray-100 rounded-lg p-6 hover:border-[#A7D129] transition-all hover-lift"
+                  onClick={() => {
+                    if (item.itemType === 'Dataset') {
+                      navigate(`/repository/dataset/${item.id}`);
+                    } else {
+                      navigate(`/repository/element/${item.id}`);
+                    }
+                  }}
+                  className="bg-white border border-gray-100 rounded-lg p-6 hover:border-[#A7D129] transition-all hover-lift cursor-pointer"
                 >
                   <div className="flex items-start gap-4">
                     <div className="p-2 bg-gray-50 rounded-lg">
@@ -75,13 +82,9 @@ const SearchResults = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 mb-2">
-                        <Link
-                          to={item.itemType === 'Dataset' ? `/repository?tab=datasets&id=${item.id}` : `/repository?tab=elements&id=${item.id}`}
-                          className="text-xl font-semibold text-[#1A1A1A] hover:text-[#A7D129] transition-colors"
-                          data-testid={`result-link-${item.id}`}
-                        >
+                        <h3 className="text-xl font-semibold text-[#1A1A1A] hover:text-[#A7D129] transition-colors">
                           {item.name}
-                        </Link>
+                        </h3>
                         <span className={`badge ${getTypeBadgeClass(item.itemType)}`}>
                           {item.itemType}
                         </span>
