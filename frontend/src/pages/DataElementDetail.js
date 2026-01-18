@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import Layout from '../components/Layout';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { ArrowLeft, Edit, Archive, Search, CheckCircle, XCircle } from 'lucide-react';
@@ -8,12 +8,40 @@ import { dataElements, datasets, dataElementRelationships, dataElementOperationa
 const DataElementDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
 
   const dataElement = dataElements.find(de => de.id === id);
   const relationships = dataElementRelationships[id] || [];
   const operationalMetadata = dataElementOperationalMetadata[id];
   const governance = dataElementGovernance[id];
+
+  // Get navigation state
+  const fromState = location.state;
+  
+  // Build dynamic breadcrumbs based on where user came from
+  const buildBreadcrumbs = () => {
+    const baseCrumbs = [
+      { label: 'Metadata Repository', href: '/repository?tab=elements' }
+    ];
+
+    if (fromState?.from === 'dataset') {
+      // User came from a dataset detail page
+      return [
+        ...baseCrumbs,
+        { label: 'Datasets', href: '/repository?tab=datasets' },
+        { label: fromState.datasetName, href: `/repository/dataset/${fromState.datasetId}` },
+        { label: dataElement.name }
+      ];
+    } else {
+      // User came from data elements list
+      return [
+        ...baseCrumbs,
+        { label: 'Data Elements', href: '/repository?tab=elements' },
+        { label: dataElement.name }
+      ];
+    }
+  };
 
   // Filter relationships by search
   const filteredRelationships = relationships.filter(item => {
