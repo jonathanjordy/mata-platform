@@ -775,10 +775,10 @@ const MetadataSubmission = () => {
                     </div>
                   </div>
 
-                  {/* Section C: Governance */}
+                  {/* Section: Governance */}
                   <div>
                     <h4 className="text-lg font-semibold text-[#1A1A1A] mb-4 pb-2 border-b border-gray-200">
-                      C. Governance
+                      Governance
                     </h4>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
