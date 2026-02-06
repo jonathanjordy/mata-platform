@@ -730,10 +730,10 @@ const MetadataSubmission = () => {
                     </div>
                   </div>
 
-                  {/* Section B: Operational Metadata */}
+                  {/* Section: Operational Metadata */}
                   <div>
                     <h4 className="text-lg font-semibold text-[#1A1A1A] mb-4 pb-2 border-b border-gray-200">
-                      B. Operational Metadata
+                      Operational Metadata
                     </h4>
                     <div className="space-y-4">
                       <div>
