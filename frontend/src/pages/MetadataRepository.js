@@ -81,8 +81,33 @@ const MetadataRepository = () => {
               </button>
             </div>
 
-            {/* Controls */}
-            <div className="flex items-center gap-3">
+            {/* Add Metadata Button */}
+            <button
+              onClick={() => navigate('/metadata-submission')}
+              className="flex items-center gap-2 px-6 py-3 bg-[#A7D129] text-[#1A1A1A] font-semibold rounded-lg hover:bg-[#96BD24] transition-colors"
+              data-testid="add-metadata-button"
+            >
+              <span className="text-lg">+</span>
+              Add Metadata
+            </button>
+          </div>
+
+          {/* Search and Controls */}
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex-1 max-w-md">
+              {/* Search Bar */}
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={`Search ${activeTab}...`}
+                  data-testid="repository-search-input"
+                  className="w-full h-12 pl-10 pr-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent"
+                />
+              </div>
+            </div>
               {/* Items per page selector */}
               <div className="relative">
                 <button
