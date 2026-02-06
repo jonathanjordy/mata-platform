@@ -223,7 +223,8 @@ const ApprovalManagement = () => {
             </div>
           </div>
 
-          {/* Submissions List */}
+          {/* Outgoing Submissions List */}
+          {activeTab === 'outgoing' && (
           <div className="space-y-4">
             {filteredSubmissions.length > 0 ? (
               filteredSubmissions.map((submission) => (
