@@ -170,6 +170,7 @@ const ApprovalManagement = () => {
 
                     {/* Column 2: Submission Type */}
                     <div className="col-span-1">
+                      <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Submission Type</div>
                       <span
                         className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getTypeBadgeClass(submission.type)}`}
                       >
