@@ -164,6 +164,12 @@ const ApprovalManagement = () => {
     submission.checker.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const filteredIncoming = incomingApprovals.filter(item =>
+    item.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.dataSteward.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.division.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <Layout>
       <div className="min-h-screen bg-white" data-testid="approval-management-page">
