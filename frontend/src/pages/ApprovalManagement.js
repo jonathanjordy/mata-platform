@@ -308,24 +308,7 @@ const ApprovalManagement = () => {
                       </span>
                     </div>
 
-                    {/* Column 6: Dept. Head */}
-                    <div className="col-span-2">
-                      <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Dept. Head</div>
-                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
-                        submission.deptHead.status === 'approved'
-                          ? 'bg-green-100 text-green-700 border-green-200'
-                          : 'bg-gray-50 text-gray-700 border-gray-200'
-                      }`}>
-                        {submission.deptHead.name}
-                        {submission.deptHead.status === 'pending' ? (
-                          <Clock className="w-3 h-3 text-gray-400" />
-                        ) : (
-                          <Check className="w-3 h-3 text-green-700" />
-                        )}
-                      </span>
-                    </div>
-
-                    {/* Column 7: Action */}
+                    {/* Column 6: Action */}
                     <div className="col-span-1 flex justify-end">
                       <button
                         className="flex items-center gap-2 px-4 py-2 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors text-sm font-medium border border-gray-200"
