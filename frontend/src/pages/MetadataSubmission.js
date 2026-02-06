@@ -172,61 +172,71 @@ const MetadataSubmission = () => {
         <div className="max-w-6xl mx-auto px-6 py-8">
           {/* Header */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-[#1A1A1A] mb-6">Metadata Submission Form</h1>
-            
-            {/* Progress Stepper */}
             <div className="flex items-center justify-between mb-8">
-              {stages.map((stage, index) => (
-                <React.Fragment key={stage.number}>
-                  <div className="flex items-center">
-                    <div
-                      className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${
-                        currentStage >= stage.number
-                          ? 'bg-[#A7D129] border-[#A7D129] text-white'
-                          : 'bg-white border-gray-300 text-gray-400'
-                      }`}
-                    >
-                      {stage.number}
-                    </div>
-                    <span
-                      className={`ml-3 text-sm ${
-                        currentStage >= stage.number
-                          ? 'font-bold text-[#1A1A1A]'
-                          : 'text-gray-400'
-                      }`}
-                    >
-                      {stage.label}
-                    </span>
-                  </div>
-                  {index < stages.length - 1 && (
-                    <div className={`flex-1 h-0.5 mx-4 ${
-                      currentStage > stage.number ? 'bg-[#A7D129]' : 'bg-gray-300'
-                    }`} />
-                  )}
-                </React.Fragment>
-              ))}
+              <h1 className="text-3xl font-bold text-[#1A1A1A]">Metadata Submission Form</h1>
+              
+              {/* Navigation Buttons */}
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handlePrevious}
+                  disabled={currentStage === 1}
+                  className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  data-testid="previous-button"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Previous
+                </button>
+                <button
+                  onClick={handleNext}
+                  disabled={currentStage === 3}
+                  className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  data-testid="next-button"
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-
-            {/* Navigation Buttons */}
-            <div className="flex items-center justify-end gap-3">
-              <button
-                onClick={handlePrevious}
-                disabled={currentStage === 1}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                data-testid="previous-button"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                Previous
-              </button>
-              <button
-                onClick={handleNext}
-                disabled={currentStage === 3}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                data-testid="next-button"
-              >
-                Next
-                <ChevronRight className="w-4 h-4" />
-              </button>
+            
+            {/* Stylish Progress Stepper */}
+            <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
+              <div className="flex items-center justify-between">
+                {stages.map((stage, index) => (
+                  <React.Fragment key={stage.number}>
+                    <div className="flex flex-col items-center flex-1">
+                      <div className="flex items-center w-full">
+                        <div className="flex flex-col items-center">
+                          <div
+                            className={`flex items-center justify-center w-12 h-12 rounded-full border-2 font-semibold text-sm transition-all ${
+                              currentStage >= stage.number
+                                ? 'bg-[#A7D129] border-[#A7D129] text-white shadow-md'
+                                : 'bg-white border-gray-300 text-gray-400'
+                            }`}
+                          >
+                            {stage.number}
+                          </div>
+                          <span
+                            className={`mt-3 text-sm text-center transition-all ${
+                              currentStage >= stage.number
+                                ? 'font-semibold text-[#1A1A1A]'
+                                : 'text-gray-400'
+                            }`}
+                          >
+                            {stage.label}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    {index < stages.length - 1 && (
+                      <div className="flex-1 flex items-center px-4" style={{ marginBottom: '32px' }}>
+                        <div className={`h-1 w-full rounded-full transition-all ${
+                          currentStage > stage.number ? 'bg-[#A7D129]' : 'bg-gray-200'
+                        }`} />
+                      </div>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
             </div>
           </div>
 
