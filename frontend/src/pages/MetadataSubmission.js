@@ -567,10 +567,10 @@ const MetadataSubmission = () => {
                 </div>
               ) : (
                 <div className="space-y-8" data-testid="create-new-content">
-                  {/* Section A: Data Element Info */}
+                  {/* Section: Data Element Info */}
                   <div>
                     <h4 className="text-lg font-semibold text-[#1A1A1A] mb-4 pb-2 border-b border-gray-200">
-                      A. Data Element Info
+                      Data Element Info
                     </h4>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="col-span-2">
