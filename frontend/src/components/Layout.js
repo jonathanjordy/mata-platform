@@ -10,6 +10,7 @@ const Layout = ({ children }) => {
   const navItems = [
     { name: 'Metadata Repository', path: '/repository' },
     { name: 'Data Marketplace', path: '/marketplace' },
+    { name: 'Approval Management', path: '/approval-management' },
     { name: 'Admin Panel', path: '/admin' }
   ];
 
