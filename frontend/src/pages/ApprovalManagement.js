@@ -79,6 +79,71 @@ const ApprovalManagement = () => {
     }
   ];
 
+  // Mock data for incoming approvals
+  const incomingApprovals = [
+    {
+      id: 'DG-IN-200',
+      date: '2 July 2023',
+      status: 'Waiting for Approval',
+      dataSteward: 'Budi Santoso',
+      division: 'Direktorat Keuangan',
+      type: 'Submission'
+    },
+    {
+      id: 'DG-IN-201',
+      date: '4 July 2023',
+      status: 'Approved',
+      dataSteward: 'Ani Wijaya',
+      division: 'Divisi Wealth Management',
+      type: 'Deletion'
+    },
+    {
+      id: 'DG-IN-202',
+      date: '6 July 2023',
+      status: 'Rejected',
+      dataSteward: 'Dewi Lestari',
+      division: 'Divisi Kartu Kredit',
+      type: 'Archival'
+    },
+    {
+      id: 'DG-IN-203',
+      date: '9 July 2023',
+      status: 'Waiting for Approval',
+      dataSteward: 'Eko Prasetyo',
+      division: 'Divisi Operasional',
+      type: 'Submission'
+    },
+    {
+      id: 'DG-IN-204',
+      date: '11 July 2023',
+      status: 'Approved',
+      dataSteward: 'Siti Rahayu',
+      division: 'Direktorat Keuangan',
+      type: 'Unarchival'
+    },
+    {
+      id: 'DG-IN-205',
+      date: '14 July 2023',
+      status: 'Rejected',
+      dataSteward: 'Ahmad Fauzi',
+      division: 'Divisi IT',
+      type: 'Deletion'
+    }
+  ];
+
+  const getStatusBadgeClass = (status) => {
+    switch (status) {
+      case 'Waiting for Approval':
+        return 'bg-blue-100 text-blue-700 border-blue-200';
+      case 'Approved':
+        return 'bg-green-100 text-green-700 border-green-200';
+      case 'Rejected':
+        return 'bg-red-100 text-red-700 border-red-200';
+      default:
+        return 'bg-gray-100 text-gray-700 border-gray-200';
+    }
+  };
+
   const getTypeBadgeClass = (type) => {
     switch (type) {
       case 'Deletion':
