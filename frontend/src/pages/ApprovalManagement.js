@@ -372,7 +372,7 @@ const ApprovalManagement = () => {
                       </div>
 
                       {/* Column 3: Data Steward */}
-                      <div className="col-span-2">
+                      <div className="col-span-3">
                         <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Data Steward</div>
                         <span className="text-sm text-[#1A1A1A]">{item.dataSteward}</span>
                       </div>
@@ -383,12 +383,15 @@ const ApprovalManagement = () => {
                         <span className="text-sm text-[#1A1A1A]">{item.division}</span>
                       </div>
 
-                      {/* Column 5: Submission Type */}
-                      <div className="col-span-2">
-                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Submission Type</div>
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getTypeBadgeClass(item.type)}`}>
-                          {item.type}
-                        </span>
+                      {/* Column 5: Action */}
+                      <div className="col-span-1 flex justify-end">
+                        <button
+                          className="flex items-center gap-2 px-4 py-2 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors text-sm font-medium border border-gray-200"
+                          data-testid={`view-button-${item.id}`}
+                        >
+                          View
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
                   </div>
