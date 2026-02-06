@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import DefinitionCell from '../components/DefinitionCell';
-import { Search, ArrowUpDown, Filter, ChevronDown } from 'lucide-react';
+import { Search, ArrowUpDown, Filter, ChevronDown, Plus } from 'lucide-react';
 import { datasets, dataElements } from '../data/mockData';
 
 const MetadataRepository = () => {
