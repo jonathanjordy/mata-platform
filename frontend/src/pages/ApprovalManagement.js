@@ -233,15 +233,15 @@ const ApprovalManagement = () => {
                   className="bg-white border border-gray-200 rounded-lg p-6 hover:border-[#A7D129] transition-all hover:shadow-sm"
                   data-testid={`submission-card-${submission.id}`}
                 >
-                  <div className="grid grid-cols-12 gap-4 items-center">
-                    {/* Column 1: ID and Date */}
-                    <div className="col-span-2">
+                  <div className="flex items-center gap-6">
+                    {/* ID and Date */}
+                    <div className="w-40 shrink-0">
                       <div className="font-bold text-[#1A1A1A] mb-1">{submission.id}</div>
                       <div className="text-xs text-gray-500">Submitted on {submission.date}</div>
                     </div>
 
-                    {/* Column 2: Submission Type */}
-                    <div className="col-span-1">
+                    {/* Submission Type */}
+                    <div className="w-28 shrink-0">
                       <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Submission Type</div>
                       <span
                         className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getTypeBadgeClass(submission.type)}`}
@@ -250,10 +250,10 @@ const ApprovalManagement = () => {
                       </span>
                     </div>
 
-                    {/* Column 3: Checker */}
-                    <div className="col-span-2">
-                      <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Checker</div>
-                      <div className="flex items-center gap-2">
+                    {/* Approval Group: Checker, Data Owner, Metadata Specialist */}
+                    <div className="flex items-center gap-4">
+                      <div>
+                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Checker</div>
                         <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
                           submission.checker.status === 'approved'
                             ? 'bg-green-100 text-green-700 border-green-200'
@@ -265,51 +265,49 @@ const ApprovalManagement = () => {
                           )}
                         </span>
                       </div>
-                    </div>
 
-                    {/* Column 4: Data Owner */}
-                    <div className="col-span-2">
-                      <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Data Owner</div>
-                      <div className="flex flex-wrap gap-1">
-                        {submission.dataOwners.map((owner, index) => (
-                          <span
-                            key={index}
-                            className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
-                              owner.status === 'approved'
-                                ? 'bg-green-100 text-green-700 border-green-200'
-                                : 'bg-gray-50 text-gray-700 border-gray-200'
-                            }`}
-                          >
-                            {owner.name}
-                            {owner.status === 'pending' ? (
-                              <Clock className="w-3 h-3 text-gray-400" />
-                            ) : (
-                              <Check className="w-3 h-3 text-green-700" />
-                            )}
-                          </span>
-                        ))}
+                      <div>
+                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Data Owner</div>
+                        <div className="flex flex-wrap gap-1">
+                          {submission.dataOwners.map((owner, index) => (
+                            <span
+                              key={index}
+                              className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
+                                owner.status === 'approved'
+                                  ? 'bg-green-100 text-green-700 border-green-200'
+                                  : 'bg-gray-50 text-gray-700 border-gray-200'
+                              }`}
+                            >
+                              {owner.name}
+                              {owner.status === 'pending' ? (
+                                <Clock className="w-3 h-3 text-gray-400" />
+                              ) : (
+                                <Check className="w-3 h-3 text-green-700" />
+                              )}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Metadata Specialist</div>
+                        <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
+                          submission.metadataSpecialist.status === 'approved'
+                            ? 'bg-green-100 text-green-700 border-green-200'
+                            : 'bg-gray-50 text-gray-700 border-gray-200'
+                        }`}>
+                          {submission.metadataSpecialist.name}
+                          {submission.metadataSpecialist.status === 'pending' ? (
+                            <Clock className="w-3 h-3 text-gray-400" />
+                          ) : (
+                            <Check className="w-3 h-3 text-green-700" />
+                          )}
+                        </span>
                       </div>
                     </div>
 
-                    {/* Column 5: Metadata Specialist */}
-                    <div className="col-span-3">
-                      <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Metadata Specialist</div>
-                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
-                        submission.metadataSpecialist.status === 'approved'
-                          ? 'bg-green-100 text-green-700 border-green-200'
-                          : 'bg-gray-50 text-gray-700 border-gray-200'
-                      }`}>
-                        {submission.metadataSpecialist.name}
-                        {submission.metadataSpecialist.status === 'pending' ? (
-                          <Clock className="w-3 h-3 text-gray-400" />
-                        ) : (
-                          <Check className="w-3 h-3 text-green-700" />
-                        )}
-                      </span>
-                    </div>
-
-                    {/* Column 6: Action */}
-                    <div className="col-span-1 flex justify-end">
+                    {/* Action - pushed to far right */}
+                    <div className="ml-auto shrink-0">
                       <button
                         className="flex items-center gap-2 px-4 py-2 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors text-sm font-medium border border-gray-200"
                         data-testid={`view-button-${submission.id}`}
