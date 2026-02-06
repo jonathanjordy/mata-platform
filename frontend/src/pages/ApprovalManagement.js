@@ -180,6 +180,7 @@ const ApprovalManagement = () => {
 
                     {/* Column 3: Checker */}
                     <div className="col-span-2">
+                      <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Checker</div>
                       <div className="flex items-center gap-2">
                         <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
                           submission.checker.status === 'approved'
