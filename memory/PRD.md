@@ -27,7 +27,9 @@ Build a web application called "GAMMA," an enterprise metadata management and da
 - Dynamic Breadcrumbs component
 - Definition hover popups (DefinitionCell)
 - Multi-step Add Metadata wizard with element picker modal
-- Approval Management with inline row labels (Dec 2025 update)
+- Approval Management with inline row labels (Dec 2025)
+  - Outgoing Submission tab: full approval workflow cards with checker/owner/specialist/head status
+  - Incoming Approval tab: informational cards with color-coded status (Waiting/Approved/Rejected), Data Steward, Division, Submission Type (Dec 2025)
 - Search Results page
 - Admin Panel placeholder
 - Black header, Lime Green accent design system
