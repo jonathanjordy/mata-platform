@@ -197,6 +197,7 @@ const ApprovalManagement = () => {
 
                     {/* Column 4: Data Owner */}
                     <div className="col-span-2">
+                      <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Data Owner</div>
                       <div className="flex flex-wrap gap-1">
                         {submission.dataOwners.map((owner, index) => (
                           <span
