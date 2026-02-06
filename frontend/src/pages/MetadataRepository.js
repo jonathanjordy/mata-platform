@@ -56,11 +56,20 @@ const MetadataRepository = () => {
     <Layout>
       <div className="min-h-screen bg-white" data-testid="metadata-repository-page">
         <div className="max-w-7xl mx-auto px-6 py-8">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">Metadata Repository</h1>
-            <p className="text-gray-600">Browse and manage your enterprise data catalog</p>
+          {/* Header with Add Metadata Button */}
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-3xl font-bold text-[#1A1A1A]">Metadata Repository</h1>
+            <button
+              onClick={() => navigate('/metadata-submission')}
+              className="flex items-center gap-2 px-4 py-2 bg-[#A7D129] text-[#1A1A1A] font-medium rounded-lg hover:bg-[#96BD24] transition-colors"
+              data-testid="add-metadata-button"
+            >
+              <Plus className="w-4 h-4" />
+              Add Metadata
+            </button>
           </div>
+
+          <p className="text-gray-600 mb-8">Browse and manage your enterprise data catalog</p>
 
           {/* Pill Tab Navigation */}
           <div className="flex items-center justify-between mb-6">
@@ -81,33 +90,8 @@ const MetadataRepository = () => {
               </button>
             </div>
 
-            {/* Add Metadata Button */}
-            <button
-              onClick={() => navigate('/metadata-submission')}
-              className="flex items-center gap-2 px-6 py-3 bg-[#A7D129] text-[#1A1A1A] font-semibold rounded-lg hover:bg-[#96BD24] transition-colors"
-              data-testid="add-metadata-button"
-            >
-              <span className="text-lg">+</span>
-              Add Metadata
-            </button>
-          </div>
-
-          {/* Search and Controls */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex-1 max-w-md">
-              {/* Search Bar */}
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`Search ${activeTab}...`}
-                  data-testid="repository-search-input"
-                  className="w-full h-12 pl-10 pr-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent"
-                />
-              </div>
-            </div>
+            {/* Controls */}
+            <div className="flex items-center gap-3">
               {/* Items per page selector */}
               <div className="relative">
                 <button
@@ -150,8 +134,20 @@ const MetadataRepository = () => {
             </div>
           </div>
 
-            {/* Controls */}
-            <div className="flex items-center gap-3">
+          {/* Search Bar */}
+          <div className="mb-6">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={`Search ${activeTab}...`}
+                data-testid="repository-search-input"
+                className="w-full h-12 pl-10 pr-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent"
+              />
+            </div>
+          </div>
 
           {/* Table */}
           <div className="bg-white border border-gray-100 rounded-lg overflow-hidden" data-testid="data-table">
