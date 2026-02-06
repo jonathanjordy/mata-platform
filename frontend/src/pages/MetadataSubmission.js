@@ -327,7 +327,7 @@ const MetadataSubmission = () => {
                     className="flex items-center gap-2 px-4 py-2 bg-[#A7D129] text-[#1A1A1A] font-medium rounded-lg hover:bg-[#96BD24] transition-colors"
                     data-testid="add-data-element-button"
                   >
-                    <Plus className="w-5 h-5" />
+                    <Plus className="w-4 h-4" />
                     Add Data Element
                   </button>
                 </div>
