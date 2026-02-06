@@ -150,20 +150,8 @@ const MetadataRepository = () => {
             </div>
           </div>
 
-          {/* Search Bar */}
-          <div className="mb-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Search ${activeTab}...`}
-                data-testid="repository-search-input"
-                className="w-full h-12 pl-10 pr-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent"
-              />
-            </div>
-          </div>
+            {/* Controls */}
+            <div className="flex items-center gap-3">
 
           {/* Table */}
           <div className="bg-white border border-gray-100 rounded-lg overflow-hidden" data-testid="data-table">
