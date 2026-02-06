@@ -221,6 +221,7 @@ const ApprovalManagement = () => {
 
                     {/* Column 5: Metadata Specialist */}
                     <div className="col-span-2">
+                      <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Metadata Specialist</div>
                       <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
                         submission.metadataSpecialist.status === 'approved'
                           ? 'bg-green-100 text-green-700 border-green-200'
