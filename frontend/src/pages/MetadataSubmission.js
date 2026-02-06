@@ -823,7 +823,7 @@ const MetadataSubmission = () => {
                   <div className="flex justify-end pt-4">
                     <button
                       onClick={handleCreateAndAdd}
-                      className="px-6 py-3 bg-[#A7D129] text-[#1A1A1A] font-semibold rounded-lg hover:bg-[#96BD24] transition-colors"
+                      className="px-6 py-2 bg-[#A7D129] text-[#1A1A1A] font-medium rounded-lg hover:bg-[#96BD24] transition-colors"
                       data-testid="create-and-add-button"
                     >
                       Create & Add
