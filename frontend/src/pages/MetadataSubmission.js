@@ -446,7 +446,7 @@ const MetadataSubmission = () => {
           <div className="flex justify-end">
             <button
               onClick={currentStage === 3 ? handleSubmit : handleNext}
-              className="px-8 py-3 bg-[#A7D129] text-[#1A1A1A] font-semibold rounded-lg hover:bg-[#96BD24] transition-colors"
+              className="px-6 py-2 bg-[#A7D129] text-[#1A1A1A] font-medium rounded-lg hover:bg-[#96BD24] transition-colors"
               data-testid="save-continue-button"
             >
               {currentStage === 3 ? 'Submit' : 'Save & Continue'}
