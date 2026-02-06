@@ -221,10 +221,14 @@ const ApprovalManagement = () => {
                     {/* Column 3: Checker */}
                     <div className="col-span-2">
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-50 text-gray-700 rounded-lg text-sm border border-gray-200">
+                        <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
+                          submission.checker.status === 'approved'
+                            ? 'bg-green-100 text-green-700 border-green-200'
+                            : 'bg-gray-50 text-gray-700 border-gray-200'
+                        }`}>
                           {submission.checker.name}
                           {submission.checker.status === 'approved' && (
-                            <Check className="w-3 h-3 text-green-600" />
+                            <Check className="w-3 h-3 text-green-700" />
                           )}
                         </span>
                       </div>
@@ -236,13 +240,17 @@ const ApprovalManagement = () => {
                         {submission.dataOwners.map((owner, index) => (
                           <span
                             key={index}
-                            className="inline-flex items-center gap-1 px-3 py-1 bg-gray-50 text-gray-700 rounded-lg text-sm border border-gray-200"
+                            className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
+                              owner.status === 'approved'
+                                ? 'bg-green-100 text-green-700 border-green-200'
+                                : 'bg-gray-50 text-gray-700 border-gray-200'
+                            }`}
                           >
                             {owner.name}
                             {owner.status === 'pending' ? (
                               <Clock className="w-3 h-3 text-gray-400" />
                             ) : (
-                              <Check className="w-3 h-3 text-green-600" />
+                              <Check className="w-3 h-3 text-green-700" />
                             )}
                           </span>
                         ))}
@@ -251,24 +259,32 @@ const ApprovalManagement = () => {
 
                     {/* Column 5: Metadata Specialist */}
                     <div className="col-span-2">
-                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-50 text-gray-700 rounded-lg text-sm border border-gray-200">
+                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
+                        submission.metadataSpecialist.status === 'approved'
+                          ? 'bg-green-100 text-green-700 border-green-200'
+                          : 'bg-gray-50 text-gray-700 border-gray-200'
+                      }`}>
                         {submission.metadataSpecialist.name}
                         {submission.metadataSpecialist.status === 'pending' ? (
                           <Clock className="w-3 h-3 text-gray-400" />
                         ) : (
-                          <Check className="w-3 h-3 text-green-600" />
+                          <Check className="w-3 h-3 text-green-700" />
                         )}
                       </span>
                     </div>
 
                     {/* Column 6: Dept. Head */}
                     <div className="col-span-2">
-                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-gray-50 text-gray-700 rounded-lg text-sm border border-gray-200">
+                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
+                        submission.deptHead.status === 'approved'
+                          ? 'bg-green-100 text-green-700 border-green-200'
+                          : 'bg-gray-50 text-gray-700 border-gray-200'
+                      }`}>
                         {submission.deptHead.name}
                         {submission.deptHead.status === 'pending' ? (
                           <Clock className="w-3 h-3 text-gray-400" />
                         ) : (
-                          <Check className="w-3 h-3 text-green-600" />
+                          <Check className="w-3 h-3 text-green-700" />
                         )}
                       </span>
                     </div>
