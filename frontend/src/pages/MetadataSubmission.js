@@ -212,7 +212,7 @@ const MetadataSubmission = () => {
               <button
                 onClick={handlePrevious}
                 disabled={currentStage === 1}
-                className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 data-testid="previous-button"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -221,7 +221,7 @@ const MetadataSubmission = () => {
               <button
                 onClick={handleNext}
                 disabled={currentStage === 3}
-                className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 data-testid="next-button"
               >
                 Next
