@@ -9,6 +9,7 @@ import AdminPanel from './pages/AdminPanel';
 import DatasetDetail from './pages/DatasetDetail';
 import DataElementDetail from './pages/DataElementDetail';
 import MetadataSubmission from './pages/MetadataSubmission';
+import ApprovalManagement from './pages/ApprovalManagement';
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
           <Route path="/repository/dataset/:id" element={<DatasetDetail />} />
           <Route path="/repository/element/:id" element={<DataElementDetail />} />
           <Route path="/metadata-submission" element={<MetadataSubmission />} />
+          <Route path="/approval-management" element={<ApprovalManagement />} />
           <Route path="/marketplace" element={<DataMarketplace />} />
           <Route path="/admin" element={<AdminPanel />} />
         </Routes>
