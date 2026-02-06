@@ -344,14 +344,60 @@ const ApprovalManagement = () => {
               </div>
             )}
           </div>
+          )}
 
           {/* Incoming Approval Tab Content */}
           {activeTab === 'incoming' && (
-            <div className="mt-8 text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
-              <p className="text-gray-600 mb-2">Incoming Approval View</p>
-              <p className="text-sm text-gray-500">
-                This section will show approvals awaiting your review
-              </p>
+            <div className="space-y-4">
+              {filteredIncoming.length > 0 ? (
+                filteredIncoming.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-white border border-gray-200 rounded-lg p-6 hover:border-[#A7D129] transition-all hover:shadow-sm"
+                    data-testid={`incoming-card-${item.id}`}
+                  >
+                    <div className="grid grid-cols-12 gap-4 items-center">
+                      {/* Column 1: ID and Date */}
+                      <div className="col-span-2">
+                        <div className="font-bold text-[#1A1A1A] mb-1">{item.id}</div>
+                        <div className="text-xs text-gray-500">Submitted on {item.date}</div>
+                      </div>
+
+                      {/* Column 2: Status */}
+                      <div className="col-span-3">
+                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Status</div>
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getStatusBadgeClass(item.status)}`}>
+                          {item.status}
+                        </span>
+                      </div>
+
+                      {/* Column 3: Data Steward */}
+                      <div className="col-span-2">
+                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Data Steward</div>
+                        <span className="text-sm text-[#1A1A1A]">{item.dataSteward}</span>
+                      </div>
+
+                      {/* Column 4: Division */}
+                      <div className="col-span-3">
+                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Division</div>
+                        <span className="text-sm text-[#1A1A1A]">{item.division}</span>
+                      </div>
+
+                      {/* Column 5: Submission Type */}
+                      <div className="col-span-2">
+                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Submission Type</div>
+                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getTypeBadgeClass(item.type)}`}>
+                          {item.type}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-12 text-gray-500">
+                  No incoming approvals found
+                </div>
+              )}
             </div>
           )}
         </div>
