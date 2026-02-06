@@ -480,10 +480,10 @@ const MetadataSubmission = () => {
               <div className="inline-flex p-1 bg-gray-100 rounded-lg">
                 <button
                   onClick={() => setModalMode('existing')}
-                  className={`px-6 py-2 rounded-md text-sm font-medium transition-colors ${
+                  className={`px-6 py-2 rounded-md text-sm font-medium transition-all ${
                     modalMode === 'existing'
-                      ? 'bg-white text-[#1A1A1A] shadow-sm'
-                      : 'text-gray-600'
+                      ? 'bg-[#A7D129] text-[#1A1A1A] shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
                   }`}
                   data-testid="pick-existing-tab"
                 >
@@ -491,10 +491,10 @@ const MetadataSubmission = () => {
                 </button>
                 <button
                   onClick={() => setModalMode('new')}
-                  className={`px-6 py-2 rounded-md text-sm font-medium transition-colors ${
+                  className={`px-6 py-2 rounded-md text-sm font-medium transition-all ${
                     modalMode === 'new'
-                      ? 'bg-white text-[#1A1A1A] shadow-sm'
-                      : 'text-gray-600'
+                      ? 'bg-[#A7D129] text-[#1A1A1A] shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
                   }`}
                   data-testid="create-new-tab"
                 >
