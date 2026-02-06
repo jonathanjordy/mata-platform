@@ -152,47 +152,6 @@ const ApprovalManagement = () => {
             </div>
           </div>
 
-          {/* Column Headers */}
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
-            <div className="grid grid-cols-12 gap-4">
-              <div className="col-span-2">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  ID & Date
-                </span>
-              </div>
-              <div className="col-span-1">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Submission Type
-                </span>
-              </div>
-              <div className="col-span-2">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Checker
-                </span>
-              </div>
-              <div className="col-span-2">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Data Owner
-                </span>
-              </div>
-              <div className="col-span-2">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Metadata Specialist
-                </span>
-              </div>
-              <div className="col-span-2">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Dept. Head
-                </span>
-              </div>
-              <div className="col-span-1 flex justify-end">
-                <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Action
-                </span>
-              </div>
-            </div>
-          </div>
-
           {/* Submissions List */}
           <div className="space-y-4">
             {filteredSubmissions.length > 0 ? (
