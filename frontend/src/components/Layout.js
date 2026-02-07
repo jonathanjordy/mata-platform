@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, Search, Database, ShoppingCart, CheckSquare, Settings, Shield, Compass } from 'lucide-react';
-import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
+import { Menu, X, Compass, Shield, Settings } from 'lucide-react';
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from './ui/sheet';
 
 const navGroups = [
   {
