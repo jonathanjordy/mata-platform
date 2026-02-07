@@ -165,6 +165,7 @@ const DataCatalog = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
+  const navigate = useNavigate();
 
   const typeCounts = useMemo(() => {
     const counts = { All: catalogData.length };
