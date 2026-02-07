@@ -71,15 +71,17 @@ const TableDetail = () => {
     <Layout>
       <div className="min-h-screen bg-gray-50/50" data-testid="table-detail-page">
         <div className="max-w-7xl mx-auto px-6 py-8">
-          {/* Back Link */}
-          <Link
-            to="/catalog"
-            className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#1A1A1A] transition-colors mb-4"
-            data-testid="back-to-catalog"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Catalog
-          </Link>
+          {/* Back Button */}
+          <div className="mb-6">
+            <Link
+              to="/catalog"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all"
+              data-testid="back-to-catalog"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Data Catalog
+            </Link>
+          </div>
 
           {/* Header */}
           <div className="mb-1">
