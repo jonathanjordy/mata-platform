@@ -282,8 +282,8 @@ const DataCatalog = () => {
                         data-testid={`asset-type-${key.toLowerCase().replace(/\s+/g, '-')}`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <Icon className="w-4 h-4" />
-                          <span>{label}</span>
+                          <Icon className="w-4 h-4 shrink-0" />
+                          <span className="text-left">{label}</span>
                         </div>
                         <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                           selectedType === key
