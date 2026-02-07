@@ -28,6 +28,7 @@ function App() {
           <Route path="/approval-management" element={<ApprovalManagement />} />
           <Route path="/marketplace" element={<DataMarketplace />} />
           <Route path="/catalog" element={<DataCatalog />} />
+          <Route path="/catalog/table/:id" element={<TableDetail />} />
           <Route path="/catalog-management" element={<CatalogManagement />} />
           <Route path="/admin" element={<AdminPanel />} />
         </Routes>
