@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { Search, Filter, Table2, Database, Server, Workflow, Box, ChevronRight, ChevronLeft } from 'lucide-react';
 
