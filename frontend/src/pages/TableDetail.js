@@ -286,12 +286,60 @@ const TableDetail = () => {
             </div>
           )}
 
-          {['Data Sample', 'Data Quality', 'Lineage', 'General Information'].includes(activeTab) && (
+          {['Data Sample', 'Data Quality', 'Lineage'].includes(activeTab) && (
             <div className="bg-white border border-gray-200 rounded-xl p-16 text-center" data-testid="coming-soon-placeholder">
               <h3 className="text-xl font-bold text-[#1A1A1A] mb-2">Coming Soon</h3>
               <p className="text-sm text-gray-400">{activeTab} will be available in a future update.</p>
             </div>
           )}
+
+          {activeTab === 'General Information' && (() => {
+            const db = dbLogos[detail.dbType] || { label: detail.dbType, color: 'bg-gray-100 text-gray-700 border-gray-200', logo: '' };
+            return (
+              <div data-testid="general-info-tab-content">
+                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                  <table className="w-full" data-testid="general-info-table">
+                    <tbody>
+                      <tr className="border-b border-gray-100">
+                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider w-48 align-top">Table Name</td>
+                        <td className="px-6 py-5 text-sm font-medium text-[#1A1A1A] font-mono">{detail.name}</td>
+                      </tr>
+                      <tr className="border-b border-gray-100">
+                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider w-48 align-top">Schema</td>
+                        <td className="px-6 py-5 text-sm text-[#1A1A1A] font-mono">{detail.schema}</td>
+                      </tr>
+                      <tr className="border-b border-gray-100">
+                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider w-48 align-top">Database</td>
+                        <td className="px-6 py-5">
+                          <div className="flex items-center gap-3">
+                            {db.logo && <img src={db.logo} alt={db.label} className="w-8 h-8" />}
+                            <div>
+                              <p className="text-sm font-medium text-[#1A1A1A]">{detail.database}</p>
+                              <span className={`inline-flex items-center mt-1 px-2 py-0.5 rounded text-[11px] font-medium border ${db.color}`}>{db.label}</span>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr className="border-b border-gray-100">
+                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider w-48 align-top">Database IP</td>
+                        <td className="px-6 py-5 text-sm text-[#1A1A1A] font-mono">{detail.dbIp}</td>
+                      </tr>
+                      <tr className="border-b border-gray-100">
+                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider w-48 align-top">Last Scanned</td>
+                        <td className="px-6 py-5 text-sm text-[#1A1A1A]">{detail.lastScanned}</td>
+                      </tr>
+                      <tr>
+                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-400 uppercase tracking-wider w-48 align-top">Last Scanned By</td>
+                        <td className="px-6 py-5">
+                          <span className="inline-flex items-center px-2.5 py-1 bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700">{detail.lastScannedBy}</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
     </Layout>
