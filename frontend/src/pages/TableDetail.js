@@ -277,12 +277,6 @@ const TableDetail = () => {
                   </div>
                 </>
               )}
-
-              {profileToggle === 'column' && (
-                <div className="bg-white border border-gray-200 rounded-xl p-12 text-center">
-                  <p className="text-gray-400 text-sm">Column profile view coming soon.</p>
-                </div>
-              )}
             </div>
           )}
 
