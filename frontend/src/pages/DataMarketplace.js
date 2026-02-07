@@ -110,6 +110,8 @@ const DataMarketplace = () => {
   const [showSortMenu, setShowSortMenu] = useState(false);
   const [cart, setCart] = useState([]);
 
+  const [showCart, setShowCart] = useState(false);
+
   const toggleCart = (id) => {
     setCart(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
   };
