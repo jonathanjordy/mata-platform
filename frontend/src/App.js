@@ -11,6 +11,7 @@ import DataElementDetail from './pages/DataElementDetail';
 import MetadataSubmission from './pages/MetadataSubmission';
 import ApprovalManagement from './pages/ApprovalManagement';
 import DataCatalog from './pages/DataCatalog';
+import TableDetail from './pages/TableDetail';
 import CatalogManagement from './pages/CatalogManagement';
 
 function App() {
