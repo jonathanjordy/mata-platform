@@ -146,17 +146,61 @@ const DataMarketplace = () => {
               <h1 className="text-3xl font-bold text-[#1A1A1A] mb-2">Data Marketplace</h1>
               <p className="text-gray-500">Discover and request datasets from across the organization</p>
             </div>
-            <button
-              className="relative p-3 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-              data-testid="cart-button"
-            >
-              <ShoppingCart className="w-5 h-5 text-[#1A1A1A]" />
-              {cart.length > 0 && (
-                <span className="absolute -top-2 -right-2 w-5 h-5 bg-[#A7D129] text-[#1A1A1A] text-xs font-bold rounded-full flex items-center justify-center" data-testid="cart-badge">
-                  {cart.length}
-                </span>
+            <div className="relative">
+              <button
+                onClick={() => setShowCart(!showCart)}
+                className="relative p-3 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                data-testid="cart-button"
+              >
+                <ShoppingCart className="w-5 h-5 text-[#1A1A1A]" />
+                {cart.length > 0 && (
+                  <span className="absolute -top-2 -right-2 w-5 h-5 bg-[#A7D129] text-[#1A1A1A] text-xs font-bold rounded-full flex items-center justify-center" data-testid="cart-badge">
+                    {cart.length}
+                  </span>
+                )}
+              </button>
+              {showCart && (
+                <div className="absolute right-0 top-14 w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-20" data-testid="cart-popup">
+                  <div className="p-4 border-b border-gray-100">
+                    <h4 className="text-sm font-semibold text-[#1A1A1A]">Your Cart ({cart.length})</h4>
+                  </div>
+                  <div className="max-h-64 overflow-y-auto">
+                    {cart.length === 0 ? (
+                      <div className="p-6 text-center text-sm text-gray-400">Your cart is empty</div>
+                    ) : (
+                      cart.map(id => {
+                        const item = marketplaceData.find(d => d.id === id);
+                        return (
+                          <div key={id} className="flex items-center justify-between px-4 py-3 border-b border-gray-50 last:border-0">
+                            <div className="min-w-0 flex-1 mr-3">
+                              <p className="text-sm font-medium text-[#1A1A1A] truncate">{item.title}</p>
+                              <p className="text-xs text-gray-400">{item.owner}</p>
+                            </div>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); toggleCart(id); }}
+                              className="text-xs text-red-500 hover:text-red-700 font-medium shrink-0"
+                              data-testid={`remove-cart-${id}`}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                  {cart.length > 0 && (
+                    <div className="p-4 border-t border-gray-100">
+                      <button
+                        className="w-full py-2.5 bg-[#A7D129] text-[#1A1A1A] rounded-lg text-sm font-semibold hover:bg-[#96BD24] transition-colors"
+                        data-testid="proceed-request-button"
+                      >
+                        Proceed with Data Request
+                      </button>
+                    </div>
+                  )}
+                </div>
               )}
-            </button>
+            </div>
           </div>
 
           {/* Controls */}
