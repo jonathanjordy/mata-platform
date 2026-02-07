@@ -55,7 +55,7 @@ const Layout = ({ children }) => {
               <SheetContent side="left" className="w-80 bg-[#FAFAFA] p-0 border-r border-gray-200 [&>button:first-child]:hidden">
                 <div className="flex flex-col h-full">
                   {/* Sidebar Header */}
-                  <div className="p-6 bg-[#1A1A1A]">
+                  <div className="p-6 bg-[#1A1A1A] flex items-start justify-between">
                     <Link
                       to="/"
                       onClick={() => setIsOpen(false)}
@@ -64,6 +64,14 @@ const Layout = ({ children }) => {
                       <h2 className="text-2xl font-bold text-white tracking-tight">GAMMA</h2>
                       <p className="text-xs text-gray-400 mt-1">Enterprise Data Platform</p>
                     </Link>
+                    <SheetClose asChild>
+                      <button
+                        className="p-1 text-gray-400 hover:text-white transition-colors"
+                        data-testid="sidebar-close-button"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </SheetClose>
                   </div>
 
                   {/* Navigation Groups */}
