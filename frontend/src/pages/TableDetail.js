@@ -210,6 +210,12 @@ const TableDetail = () => {
               </div>
 
               {profileToggle === 'table' && (
+                <div className="bg-white border border-gray-200 rounded-xl p-12 text-center">
+                  <p className="text-gray-400 text-sm">Table profile view coming soon.</p>
+                </div>
+              )}
+
+              {profileToggle === 'column' && (
                 <>
                   {/* Summary Cards */}
                   <div className="grid grid-cols-6 gap-4 mb-8" data-testid="profiling-summary-cards">
