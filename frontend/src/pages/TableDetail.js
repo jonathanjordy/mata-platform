@@ -58,7 +58,7 @@ const TableDetail = () => {
   const { id } = useParams();
   const [activeTab, setActiveTab] = useState('Attribute');
   const [attrSearch, setAttrSearch] = useState('');
-  const [profileToggle, setProfileToggle] = useState('table');
+  const [profileToggle, setProfileToggle] = useState('column');
 
   const detail = tableDetailData[id] || { name: id, source: 'unknown' };
 
