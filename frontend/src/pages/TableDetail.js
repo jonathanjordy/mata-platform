@@ -4,16 +4,22 @@ import Layout from '../components/Layout';
 import { ArrowLeft, Search, Settings, Link2 } from 'lucide-react';
 
 const tableDetailData = {
-  'cat-001': { name: 'customer_account', source: 'core-banking-db / production / public' },
-  'cat-002': { name: 'transaction_history', source: 'core-banking-db / production / public' },
-  'cat-004': { name: 'loan_portfolio', source: 'loan-system-db / production / loan' },
-  'cat-005': { name: 'daily_treasury_position', source: 'dw-enterprise / warehouse / finance' },
-  'cat-007': { name: 'fraud_alert_signals', source: 'fraud-detection / realtime / alerts' },
-  'cat-012': { name: 'regulatory_capital', source: 'dw-enterprise / warehouse / finance' },
-  'cat-013': { name: 'customer_due_diligence', source: 'kyc-platform / compliance / screening' },
-  'cat-017': { name: 'collateral_registry', source: 'loan-system-db / production / loan' },
-  'cat-018': { name: 'employee_master', source: 'core-banking-db / production / hr' },
-  'cat-020': { name: 'campaign_performance', source: 'dw-enterprise / warehouse / marketing' },
+  'cat-001': { name: 'customer_account', source: 'core-banking-db / production / public', schema: 'public', database: 'core-banking-db', dbType: 'postgresql', dbIp: '10.120.5.21:5432', lastScanned: '07 Feb 2025, 02:15 AM', lastScannedBy: 'scheduler-svc' },
+  'cat-002': { name: 'transaction_history', source: 'core-banking-db / production / public', schema: 'public', database: 'core-banking-db', dbType: 'postgresql', dbIp: '10.120.5.21:5432', lastScanned: '07 Feb 2025, 02:15 AM', lastScannedBy: 'scheduler-svc' },
+  'cat-004': { name: 'loan_portfolio', source: 'loan-system-db / production / loan', schema: 'loan', database: 'loan-system-db', dbType: 'mssql', dbIp: '10.120.8.44:1433', lastScanned: '06 Feb 2025, 11:30 PM', lastScannedBy: 'admin.dba' },
+  'cat-005': { name: 'daily_treasury_position', source: 'dw-enterprise / warehouse / finance', schema: 'finance', database: 'dw-enterprise', dbType: 'postgresql', dbIp: '10.120.6.10:5432', lastScanned: '07 Feb 2025, 01:00 AM', lastScannedBy: 'scheduler-svc' },
+  'cat-007': { name: 'fraud_alert_signals', source: 'fraud-detection / realtime / alerts', schema: 'alerts', database: 'fraud-detection', dbType: 'postgresql', dbIp: '10.120.9.15:5432', lastScanned: '07 Feb 2025, 03:45 AM', lastScannedBy: 'scheduler-svc' },
+  'cat-012': { name: 'regulatory_capital', source: 'dw-enterprise / warehouse / finance', schema: 'finance', database: 'dw-enterprise', dbType: 'postgresql', dbIp: '10.120.6.10:5432', lastScanned: '07 Feb 2025, 01:00 AM', lastScannedBy: 'scheduler-svc' },
+  'cat-013': { name: 'customer_due_diligence', source: 'kyc-platform / compliance / screening', schema: 'screening', database: 'kyc-platform', dbType: 'oracle', dbIp: '10.120.7.30:1521', lastScanned: '05 Feb 2025, 09:00 PM', lastScannedBy: 'admin.dba' },
+  'cat-017': { name: 'collateral_registry', source: 'loan-system-db / production / loan', schema: 'loan', database: 'loan-system-db', dbType: 'mssql', dbIp: '10.120.8.44:1433', lastScanned: '06 Feb 2025, 11:30 PM', lastScannedBy: 'admin.dba' },
+  'cat-018': { name: 'employee_master', source: 'core-banking-db / production / hr', schema: 'hr', database: 'core-banking-db', dbType: 'postgresql', dbIp: '10.120.5.21:5432', lastScanned: '07 Feb 2025, 02:15 AM', lastScannedBy: 'scheduler-svc' },
+  'cat-020': { name: 'campaign_performance', source: 'dw-enterprise / warehouse / marketing', schema: 'marketing', database: 'dw-enterprise', dbType: 'postgresql', dbIp: '10.120.6.10:5432', lastScanned: '07 Feb 2025, 01:00 AM', lastScannedBy: 'scheduler-svc' },
+};
+
+const dbLogos = {
+  postgresql: { label: 'PostgreSQL', color: 'bg-blue-100 text-blue-800 border-blue-200', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg' },
+  mssql: { label: 'Microsoft SQL Server', color: 'bg-red-50 text-red-700 border-red-200', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/microsoftsqlserver/microsoftsqlserver-plain.svg' },
+  oracle: { label: 'Oracle Database', color: 'bg-orange-50 text-orange-700 border-orange-200', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/oracle/oracle-original.svg' },
 };
 
 const attributeData = [
