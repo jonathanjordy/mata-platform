@@ -83,6 +83,51 @@ const marketplaceData = [
     owner: 'Fraud Ops',
     confidentiality: 'C4-Restricted',
     requests: 186
+  },
+  {
+    id: 'mp-010',
+    title: 'Interbank Settlement Ledger',
+    type: 'Table',
+    description: 'Daily settlement records for interbank transfers including RTGS, SKN, and BI-FAST payment rails with reconciliation status and exception flags.',
+    owner: 'Payment Ops',
+    confidentiality: 'C3-Confidential',
+    requests: 94
+  },
+  {
+    id: 'mp-011',
+    title: 'Customer Churn Prediction',
+    type: 'Dataset',
+    description: 'Machine learning feature set for predicting customer attrition across savings, current account, and time deposit products with 90-day lookahead windows.',
+    owner: 'Data Science',
+    confidentiality: 'C2-Internal',
+    requests: 221
+  },
+  {
+    id: 'mp-012',
+    title: 'Regulatory Capital Report',
+    type: 'Report',
+    description: 'Basel III/IV regulatory capital adequacy reports covering CET1 ratios, risk-weighted assets, leverage ratios, and liquidity coverage metrics submitted to OJK.',
+    owner: 'Finance',
+    confidentiality: 'C4-Restricted',
+    requests: 57
+  },
+  {
+    id: 'mp-013',
+    title: 'ATM Network Telemetry',
+    type: 'Table',
+    description: 'Operational telemetry from the entire ATM fleet including uptime metrics, cash levels, transaction volumes, error codes, and maintenance schedules.',
+    owner: 'Channel Ops',
+    confidentiality: 'C2-Internal',
+    requests: 163
+  },
+  {
+    id: 'mp-014',
+    title: 'Mortgage Portfolio Analytics',
+    type: 'Report',
+    description: 'Detailed analytics on the mortgage book including LTV distributions, prepayment curves, geographic concentration risk, and collateral valuation trends.',
+    owner: 'Consumer Lending',
+    confidentiality: 'C3-Confidential',
+    requests: 112
   }
 ];
 
