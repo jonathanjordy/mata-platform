@@ -52,7 +52,7 @@ const Layout = ({ children }) => {
                   <Menu className="w-6 h-6 text-white" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-80 bg-[#FAFAFA] p-0 border-r border-gray-200 [&>button]:top-6 [&>button]:right-5 [&>button]:text-white [&>button]:opacity-100 [&>button]:hover:text-[#A7D129] [&>button]:ring-0 [&>button]:ring-offset-0 [&>button]:focus:ring-0 [&>button]:focus:ring-offset-0">
+              <SheetContent side="left" className="w-80 bg-[#FAFAFA] p-0 border-r border-gray-200 [&>button]:top-6 [&>button]:right-5 [&>button]:text-white [&>button]:opacity-100 [&>button]:hover:text-[#A7D129] [&>button]:border-0 [&>button]:bg-transparent [&>button]:outline-none [&>button]:shadow-none [&>button]:ring-0 [&>button]:ring-offset-0 [&>button]:focus:ring-0 [&>button]:focus:ring-offset-0 [&>button]:focus:outline-none [&>button_svg]:h-5 [&>button_svg]:w-5">
                 <div className="flex flex-col h-full">
                   {/* Sidebar Header */}
                   <div className="p-6 bg-[#1A1A1A]">
