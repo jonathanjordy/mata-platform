@@ -342,6 +342,7 @@ const DataCatalog = () => {
 
                         {/* View Detail */}
                         <button
+                          onClick={() => navigate(`/catalog/table/${item.id}`)}
                           className="shrink-0 flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 hover:border-[#A7D129] hover:text-[#1A1A1A] transition-all mt-4"
                           data-testid={`view-detail-${item.id}`}
                         >
