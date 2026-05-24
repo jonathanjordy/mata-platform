@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 
+const searchTerms = ['dashboard keuangan', 'data nasabah', 'laporan arus kas'];
+
 const TypewriterSearch = ({ onSearch, size = 'large' }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [placeholder, setPlaceholder] = useState('');
@@ -9,8 +11,6 @@ const TypewriterSearch = ({ onSearch, size = 'large' }) => {
   const [loopNum, setLoopNum] = useState(0);
   const [typingSpeed, setTypingSpeed] = useState(150);
   const navigate = useNavigate();
-
-  const searchTerms = ['dashboard keuangan', 'data nasabah', 'laporan arus kas'];
 
   useEffect(() => {
     const handleType = () => {
