@@ -8,8 +8,8 @@ const navGroups = [
     label: 'Discover',
     icon: Compass,
     items: [
-      { name: 'Data Catalog', path: '/catalog' },
-      { name: 'Metadata Repository', path: '/repository' }
+      { name: 'Metadata Repository', path: '/repository' },
+      { name: 'Data Catalog', path: '/catalog' }
     ]
   },
   {

@@ -21,11 +21,11 @@ GAMMA is an enterprise metadata management and data marketplace tool. It feature
 
 ### Frontend (React SPA)
 - **Directory**: `frontend/`
-- **Package Manager**: `yarn`
-- **Installation**: `yarn install`
-- **Start Development Server**: `yarn start` (runs on Port 3000 by default)
-- **Build Production Bundle**: `yarn build`
-- **Test**: `yarn test`
+- **Package Manager**: `npm` (inside conda environment `n-metadata-management`)
+- **Installation**: `conda run -n n-metadata-management --cwd frontend npm install`
+- **Start Development Server**: `conda run -n n-metadata-management --cwd frontend npm start`
+- **Build Production Bundle**: `conda run -n n-metadata-management --cwd frontend npm run build`
+- **Test**: `conda run -n n-metadata-management --cwd frontend npm test`
 
 ### Backend (FastAPI + MongoDB)
 - **Directory**: `backend/`
@@ -53,6 +53,7 @@ GAMMA is an enterprise metadata management and data marketplace tool. It feature
   - All interactive elements must have `data-testid` attributes.
 
 ### Technical Implementation
+- **Design Guidelines**: You must strictly use and follow [design_guidelines.json](file:///Users/jonathanjordy/Documents/codes/github-repos/GAMMA-Metadata-Management/design_guidelines.json) for every single design or UI implementation made to this project.
 - **Mock Data**: Use realistic financial/banking mock data (e.g., `Customer_Credit_Score`, `Daily_Transaction_Log`).
 - **Icons**: Use `lucide-react` for all iconography.
 - **Testing**: Follow the testing protocol in `test_result.md`. Update it before calling any testing agent.

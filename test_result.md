@@ -101,3 +101,66 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+## user_problem_statement: "populate the pofiling on the table profile tab. set the default profile choose in to the table profile instead"
+## frontend:
+  - task: "Implement mock data generation for all 10 databases in mockData.js"
+    implemented: true
+    working: true
+    file: "frontend/src/data/mockData.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Programmatic generator implemented at the bottom of mockData.js generating exactly 50 records for each of the 10 catalog tables."
+  - task: "Update TableDetail.js to render the dynamic Data Sample view"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/TableDetail.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "DataSampleView subcomponent added to TableDetail.js to dynamically render 50 rows of data sample with pagination, search, and CSV export."
+  - task: "Implement tableProfileData and defaultTableProfileData mock structures"
+    implemented: true
+    working: true
+    file: "frontend/src/data/mockData.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Defined detailed table profile data structures for key tables and a standard fallback for all catalog tables."
+  - task: "Integrate Table Profile UI and default toggle state to table in TableDetail.js"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/TableDetail.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Replaced table profile placeholder with a rich dashboard of stats cards, key health indices, datatype frequency bars, and recent queries. Switched default toggle view state to table."
+## metadata:
+  created_by: "main_agent"
+  version: "1.1"
+  test_sequence: 2
+  run_ui: false
+## test_plan:
+  current_focus:
+    - "Verify Table Profile default toggle behavior"
+    - "Verify Table Profile grid layout & health indicators"
+    - "Verify recent audit log queries table display"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "sequential"
+## agent_communication:
+  - agent: "main"
+    message: "Implemented the Table Profile view detailing table statistics, key integrity, datatype frequencies, and recent execution query logs. Default toggle selected on mount has been updated to table profile."
