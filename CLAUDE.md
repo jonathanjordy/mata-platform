@@ -1,14 +1,14 @@
 # GAMMA
 
-Enterprise metadata management and data marketplace. The app is a client-side React SPA running entirely on mock data; the backend is not connected to it.
+Enterprise metadata management and data marketplace. The app is a Next.js site running entirely on mock data; the backend is not connected to it.
 
 ## Structure
 
-- `frontend/`: React 18, React Router 6, Tailwind, shadcn/ui. Create React App, run through Craco. Plain JavaScript, not TypeScript.
-  - `src/App.js`: all routes
-  - `src/pages/`: one file per page
-  - `src/components/ui/`: shadcn/ui components
-  - `src/data/mockData.js`: all data shown in the app
+- `frontend/`: Next.js 16 (App Router), React 19, Tailwind 3, shadcn/ui. Plain JavaScript, not TypeScript.
+  - `src/app/`: routes. Each `page.js` is thin: it reads URL params, sets the page title, and renders a view. `layout.js` adds the header and sidebar to every page.
+  - `src/views/`: one file per page, with the actual UI. Never name this folder `src/pages`; Next.js reserves it.
+  - `src/components/ui/`: shadcn/ui components. Only the ones in use are kept; add more with `npx shadcn add <name>`.
+  - `src/data/`: all mock data shown in the app
   - `@/` is an alias for `src/`
 - `backend/`: FastAPI + MongoDB starter. The frontend does not call it.
 - `memory/PRD.md`: product requirements
@@ -20,17 +20,25 @@ Run from the repo root. Node is only available inside the conda environment `n-m
 
 ```bash
 conda run -n n-metadata-management --cwd frontend npm install
-conda run -n n-metadata-management --cwd frontend npm start        # http://localhost:3000
+conda run -n n-metadata-management --cwd frontend npm run dev      # http://localhost:3000
 conda run -n n-metadata-management --cwd frontend npm run build
+conda run -n n-metadata-management --cwd frontend npm run lint
 ```
 
-There are no automated tests yet. Check changes with a build and by opening the affected pages.
+There are no automated tests yet. Check changes with lint, a build, and by opening the affected pages.
 
 Backend, only if working on it (needs `MONGO_URL` and `DB_NAME` in `backend/.env`):
 
 ```bash
 cd backend && pip install -r requirements.txt && uvicorn server:app --reload   # http://localhost:8000/api
 ```
+
+## Next.js
+
+- Views that use hooks or event handlers start with `'use client'`. A `'use client'` file can't share plain data with a `page.js`, so data both need goes in `src/data/`.
+- Navigate with `next/link` and `useRouter` from `next/navigation`.
+- `useSearchParams` must sit inside `<Suspense>`, as in `src/app/repository/page.js`.
+- Docs for the installed version are in `frontend/node_modules/next/dist/docs/`.
 
 ## Rules
 

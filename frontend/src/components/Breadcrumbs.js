@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import { Fragment } from 'react';
+import Link from 'next/link';
 import { ChevronRight, Home } from 'lucide-react';
 
 const Breadcrumbs = ({ items }) => {
@@ -11,7 +11,7 @@ const Breadcrumbs = ({ items }) => {
   return (
     <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-6" data-testid="breadcrumbs">
       <Link 
-        to="/" 
+        href="/" 
         className="hover:underline hover:decoration-[#A7D129] hover:decoration-2 hover:underline-offset-4 transition-colors flex items-center"
         data-testid="breadcrumb-home"
       >
@@ -19,11 +19,11 @@ const Breadcrumbs = ({ items }) => {
       </Link>
       
       {items.map((item, index) => (
-        <React.Fragment key={index}>
+        <Fragment key={index}>
           <ChevronRight className="w-4 h-4 text-gray-500" />
           {item.href ? (
             <Link
-              to={item.href}
+              href={item.href}
               className="hover:underline hover:decoration-[#A7D129] hover:decoration-2 hover:underline-offset-4 transition-colors"
               data-testid={`breadcrumb-${index}`}
             >
@@ -37,7 +37,7 @@ const Breadcrumbs = ({ items }) => {
               {truncateText(item.label)}
             </span>
           )}
-        </React.Fragment>
+        </Fragment>
       ))}
     </nav>
   );

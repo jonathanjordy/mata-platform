@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Layout from '../components/Layout';
+'use client';
+
+import { Fragment, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Plus, X, Search, Trash2 } from 'lucide-react';
-import { dataElements as existingElements } from '../data/mockData';
+import { dataElements as existingElements } from '@/data/mockData';
 
 const MetadataSubmission = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [currentStage, setCurrentStage] = useState(1);
   
   // Stage 1: Dataset Information
@@ -153,7 +154,7 @@ const MetadataSubmission = () => {
 
   const handleSubmit = () => {
     alert('Metadata submitted successfully!');
-    navigate('/repository');
+    router.push('/repository');
   };
 
   const filteredExistingElements = existingElements.filter(el =>
@@ -167,7 +168,7 @@ const MetadataSubmission = () => {
   };
 
   return (
-    <Layout>
+    <>
       <div className="min-h-screen bg-[#FAFAFA]" data-testid="metadata-submission-page">
         <div className="max-w-6xl mx-auto px-6 py-8">
           {/* Header */}
@@ -202,7 +203,7 @@ const MetadataSubmission = () => {
             <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 {stages.map((stage, index) => (
-                  <React.Fragment key={stage.number}>
+                  <Fragment key={stage.number}>
                     <div className="flex flex-col items-center flex-1">
                       <div className="flex items-center w-full">
                         <div className="flex flex-col items-center">
@@ -234,7 +235,7 @@ const MetadataSubmission = () => {
                         }`} />
                       </div>
                     )}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </div>
             </div>
@@ -382,7 +383,7 @@ const MetadataSubmission = () => {
                       ) : (
                         <tr>
                           <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
-                            No data elements added yet. Click "Add Data Element" to get started.
+                            No data elements added yet. Click &quot;Add Data Element&quot; to get started.
                           </td>
                         </tr>
                       )}
@@ -845,7 +846,7 @@ const MetadataSubmission = () => {
           </div>
         </div>
       )}
-    </Layout>
+    </>
   );
 };
 

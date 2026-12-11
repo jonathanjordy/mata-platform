@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+'use client';
+
+import { useState } from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 const DefinitionCell = ({ definition, maxLength = 60 }) => {
   const [isOpen, setIsOpen] = useState(false);

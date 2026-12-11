@@ -54,11 +54,10 @@ GAMMA adheres to a strict, premium minimalist design language:
 
 ## 🛠️ Technology Stack
 
-### Frontend (React SPA)
-*   **Core**: React 18, React Router DOM v6
-*   **Styles**: Tailwind CSS, custom configurations (`design_guidelines.json`, `craco.config.js`)
+### Frontend (Next.js)
+*   **Core**: Next.js 16 (App Router), React 19
+*   **Styles**: Tailwind CSS, shadcn/ui, design rules in `design_guidelines.json`
 *   **Icons**: Lucide React
-*   **Visual Charts**: Recharts
 
 ### Backend (FastAPI + MongoDB - Configured/Planned)
 *   **Core**: FastAPI (Python 3.x)
@@ -83,17 +82,17 @@ cd frontend
 # 3. Install packages
 npm install
 
-# 4. Start the local Webpack development server
-npm start
+# 4. Start the local development server
+npm run dev
 ```
 The application will launch on [http://localhost:3000](http://localhost:3000) with hot-reloading enabled.
 
 ### Build Production Bundle
-To compile and optimize the app for production (Vercel, static hosting, etc.):
+To compile and optimize the app for production:
 ```bash
 conda run -n n-metadata-management --cwd frontend npm run build
 ```
-This builds static resources into the `frontend/build` directory.
+This builds the app into the `frontend/.next` directory. Run `npm start` to serve it.
 
 ### Backend Installation & Startup
 ```bash

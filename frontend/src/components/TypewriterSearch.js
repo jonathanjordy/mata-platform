@@ -1,16 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 
 const searchTerms = ['dashboard keuangan', 'data nasabah', 'laporan arus kas'];
 
-const TypewriterSearch = ({ onSearch, size = 'large' }) => {
+const TypewriterSearch = ({ size = 'large' }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [placeholder, setPlaceholder] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const [loopNum, setLoopNum] = useState(0);
   const [typingSpeed, setTypingSpeed] = useState(150);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   useEffect(() => {
     const handleType = () => {
@@ -40,11 +42,7 @@ const TypewriterSearch = ({ onSearch, size = 'large' }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      if (onSearch) {
-        onSearch(searchQuery);
-      } else {
-        navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
-      }
+      router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
     }
   };
 

@@ -15,9 +15,9 @@ Build a web application called "GAMMA," an enterprise metadata management and da
 9. **General UI:** Dynamic breadcrumbs, hover-over popups, consistent styling
 
 ## Architecture
-- Frontend-only React SPA with mock data
-- React + React Router + Tailwind CSS + shadcn/ui
-- All data mocked in `/app/frontend/src/data/mockData.js`
+- Frontend-only Next.js app with mock data
+- Next.js (App Router) + React + Tailwind CSS + shadcn/ui
+- All data mocked in `frontend/src/data/`
 - No backend or database connected
 
 ## What's Been Implemented

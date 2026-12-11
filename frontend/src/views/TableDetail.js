@@ -1,21 +1,10 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import Layout from '../components/Layout';
-import { ArrowLeft, Search, Settings, Link2, Download, ChevronLeft, ChevronRight, Globe, Cpu, Database, Layers, ChevronDown, ChevronUp, ZoomIn, ZoomOut, Maximize, Activity, CheckCircle2, AlertTriangle, Clock, User, Hash, Calendar } from 'lucide-react';
-import { dataSamples, tableDataQualityData, defaultDataQualityData, tableLineageData, defaultLineageData, tableProfileData, defaultTableProfileData } from '../data/mockData';
+'use client';
 
-const tableDetailData = {
-  'cat-001': { name: 'customer_account', source: 'core-banking-db / production / public', schema: 'public', database: 'core-banking-db', dbType: 'postgresql', dbIp: '10.120.5.21:5432', lastScanned: '07 Feb 2025, 02:15 AM', lastScannedBy: 'scheduler-svc' },
-  'cat-002': { name: 'transaction_history', source: 'core-banking-db / production / public', schema: 'public', database: 'core-banking-db', dbType: 'postgresql', dbIp: '10.120.5.21:5432', lastScanned: '07 Feb 2025, 02:15 AM', lastScannedBy: 'scheduler-svc' },
-  'cat-004': { name: 'loan_portfolio', source: 'loan-system-db / production / loan', schema: 'loan', database: 'loan-system-db', dbType: 'mssql', dbIp: '10.120.8.44:1433', lastScanned: '06 Feb 2025, 11:30 PM', lastScannedBy: 'admin.dba' },
-  'cat-005': { name: 'daily_treasury_position', source: 'dw-enterprise / warehouse / finance', schema: 'finance', database: 'dw-enterprise', dbType: 'postgresql', dbIp: '10.120.6.10:5432', lastScanned: '07 Feb 2025, 01:00 AM', lastScannedBy: 'scheduler-svc' },
-  'cat-007': { name: 'fraud_alert_signals', source: 'fraud-detection / realtime / alerts', schema: 'alerts', database: 'fraud-detection', dbType: 'postgresql', dbIp: '10.120.9.15:5432', lastScanned: '07 Feb 2025, 03:45 AM', lastScannedBy: 'scheduler-svc' },
-  'cat-012': { name: 'regulatory_capital', source: 'dw-enterprise / warehouse / finance', schema: 'finance', database: 'dw-enterprise', dbType: 'postgresql', dbIp: '10.120.6.10:5432', lastScanned: '07 Feb 2025, 01:00 AM', lastScannedBy: 'scheduler-svc' },
-  'cat-013': { name: 'customer_due_diligence', source: 'kyc-platform / compliance / screening', schema: 'screening', database: 'kyc-platform', dbType: 'oracle', dbIp: '10.120.7.30:1521', lastScanned: '05 Feb 2025, 09:00 PM', lastScannedBy: 'admin.dba' },
-  'cat-017': { name: 'collateral_registry', source: 'loan-system-db / production / loan', schema: 'loan', database: 'loan-system-db', dbType: 'mssql', dbIp: '10.120.8.44:1433', lastScanned: '06 Feb 2025, 11:30 PM', lastScannedBy: 'admin.dba' },
-  'cat-018': { name: 'employee_master', source: 'core-banking-db / production / hr', schema: 'hr', database: 'core-banking-db', dbType: 'postgresql', dbIp: '10.120.5.21:5432', lastScanned: '07 Feb 2025, 02:15 AM', lastScannedBy: 'scheduler-svc' },
-  'cat-020': { name: 'campaign_performance', source: 'dw-enterprise / warehouse / marketing', schema: 'marketing', database: 'dw-enterprise', dbType: 'postgresql', dbIp: '10.120.6.10:5432', lastScanned: '07 Feb 2025, 01:00 AM', lastScannedBy: 'scheduler-svc' },
-};
+import { useState, useMemo } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, Search, Settings, Link2, Download, ChevronLeft, ChevronRight, Globe, Cpu, Database, Layers, ChevronDown, ChevronUp, ZoomIn, ZoomOut, Maximize, Activity, CheckCircle2, AlertTriangle, Clock, User, Hash, Calendar } from 'lucide-react';
+import { catalogData, tableDetailData } from '@/data/catalogData';
+import { dataSamples, tableDataQualityData, defaultDataQualityData, tableLineageData, defaultLineageData, tableProfileData, defaultTableProfileData } from '@/data/mockData';
 
 const dbLogos = {
   postgresql: { label: 'PostgreSQL', color: 'bg-blue-100 text-blue-800 border-blue-200', logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg' },
@@ -83,10 +72,6 @@ const DataSampleView = ({ tableName }) => {
 
   const totalPages = Math.ceil(filteredData.length / pageSize);
   
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, pageSize]);
-
   const paginatedData = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     return filteredData.slice(startIndex, startIndex + pageSize);
@@ -132,7 +117,7 @@ const DataSampleView = ({ tableName }) => {
     return (
       <div className="bg-white border border-gray-200 rounded-xl p-16 text-center shadow-[0_2px_8px_rgba(0,0,0,0.04)]" data-testid="data-sample-empty">
         <h3 className="text-xl font-bold text-[#1A1A1A] mb-2">No Sample Data Available</h3>
-        <p className="text-sm text-gray-500">There is no sample data configured for database resource "{tableName}".</p>
+        <p className="text-sm text-gray-500">There is no sample data configured for database resource &quot;{tableName}&quot;.</p>
       </div>
     );
   }
@@ -142,7 +127,7 @@ const DataSampleView = ({ tableName }) => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h3 className="text-lg font-bold text-[#1A1A1A]">Data Sample Preview</h3>
-          <p className="text-xs text-gray-500 mt-1">Showing top {rawData.length} sample rows based on the '{tableName}' resource</p>
+          <p className="text-xs text-gray-500 mt-1">Showing top {rawData.length} sample rows based on the &apos;{tableName}&apos; resource</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
@@ -151,7 +136,7 @@ const DataSampleView = ({ tableName }) => {
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
               placeholder="Search sample data..."
               className="w-full h-12 pl-9 pr-4 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent transition-all"
               data-testid="data-sample-search-input"
@@ -161,7 +146,7 @@ const DataSampleView = ({ tableName }) => {
           <div className="relative h-12">
             <select
               value={pageSize}
-              onChange={(e) => setPageSize(Number(e.target.value))}
+              onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
               className="h-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent transition-all cursor-pointer"
               data-testid="data-sample-size-select"
             >
@@ -292,7 +277,8 @@ const renderNodeLogo = (logoName) => {
 };
 
 const LineageView = ({ tableId }) => {
-  const [nodes, setNodes] = useState([]);
+  const initialData = tableLineageData[tableId] || defaultLineageData;
+  const [nodes, setNodes] = useState(initialData.nodes);
   const [draggedNode, setDraggedNode] = useState(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [expandedNodes, setExpandedNodes] = useState({});
@@ -302,14 +288,6 @@ const LineageView = ({ tableId }) => {
   const [pan, setPan] = useState({ x: 80, y: 120 });
   const [isPanning, setIsPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const initialData = tableLineageData[tableId] || defaultLineageData;
-    setNodes(initialData.nodes);
-    // Reset view position for the new tableId
-    setZoom(0.85);
-    setPan({ x: 80, y: 120 });
-  }, [tableId]);
 
   const toggleNodeExpand = (nodeId) => {
     setExpandedNodes(prev => ({
@@ -375,7 +353,6 @@ const LineageView = ({ tableId }) => {
   };
 
   // Get current edges
-  const initialData = tableLineageData[tableId] || defaultLineageData;
   const edges = initialData.edges;
 
   return (
@@ -557,13 +534,12 @@ const LineageView = ({ tableId }) => {
   );
 };
 
-const TableDetail = () => {
-  const { id } = useParams();
+const TableDetail = ({ id }) => {
   const [activeTab, setActiveTab] = useState('Attribute');
   const [attrSearch, setAttrSearch] = useState('');
   const [profileToggle, setProfileToggle] = useState('table');
 
-  const detail = tableDetailData[id] || { name: id, source: 'unknown' };
+  const detail = tableDetailData[id] || catalogData.find(asset => asset.id === id);
   const prof = tableProfileData[id] || defaultTableProfileData;
 
   const filteredAttrs = attributeData.filter(a =>
@@ -572,512 +548,510 @@ const TableDetail = () => {
   );
 
   return (
-    <Layout>
-      <div className="min-h-screen bg-gray-50/50" data-testid="table-detail-page">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          {/* Back Button */}
-          <div className="mb-6">
-            <Link
-              to="/catalog"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all"
-              data-testid="back-to-catalog"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Data Catalog
-            </Link>
-          </div>
+    <div className="min-h-screen bg-gray-50/50" data-testid="table-detail-page">
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Back Button */}
+        <div className="mb-6">
+          <Link
+            href="/catalog"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all"
+            data-testid="back-to-catalog"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Data Catalog
+          </Link>
+        </div>
 
-          {/* Header */}
-          <div className="mb-1">
-            <p className="text-xs text-gray-500 font-mono mb-1">{detail.source}</p>
-            <h1 className="text-3xl font-bold text-[#1A1A1A]" data-testid="table-detail-title">{detail.name}</h1>
-          </div>
+        {/* Header */}
+        <div className="mb-1">
+          <p className="text-xs text-gray-500 font-mono mb-1">{detail.source}</p>
+          <h1 className="text-3xl font-bold text-[#1A1A1A]" data-testid="table-detail-title">{detail.name}</h1>
+        </div>
 
-          {/* Tab Navigation */}
-          <div className="border-b border-gray-200 mt-6 mb-8">
-            <div className="flex gap-8" data-testid="table-detail-tabs">
-              {tabs.map(tab => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`pb-3 text-sm font-medium transition-colors relative ${
-                    activeTab === tab
-                      ? 'text-[#1A1A1A] font-semibold'
-                      : 'text-gray-500 hover:text-gray-600'
-                  }`}
-                  data-testid={`tab-${tab.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  {tab}
-                  {activeTab === tab && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#A7D129] rounded-t" />
-                  )}
-                </button>
-              ))}
-            </div>
+        {/* Tab Navigation */}
+        <div className="border-b border-gray-200 mt-6 mb-8">
+          <div className="flex gap-8" data-testid="table-detail-tabs">
+            {tabs.map(tab => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`pb-3 text-sm font-medium transition-colors relative ${
+                  activeTab === tab
+                    ? 'text-[#1A1A1A] font-semibold'
+                    : 'text-gray-500 hover:text-gray-600'
+                }`}
+                data-testid={`tab-${tab.toLowerCase().replace(/\s+/g, '-')}`}
+              >
+                {tab}
+                {activeTab === tab && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#A7D129] rounded-t" />
+                )}
+              </button>
+            ))}
           </div>
+        </div>
 
-          {/* Tab Content */}
-          {activeTab === 'Attribute' && (
-            <div data-testid="attribute-tab-content">
-              {/* Controls */}
-              <div className="flex items-center justify-between mb-5">
-                <p className="text-sm text-gray-500 italic">Contains {attributeData.length} Attributes</p>
-                <div className="relative w-72">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
-                  <input
-                    type="text"
-                    value={attrSearch}
-                    onChange={(e) => setAttrSearch(e.target.value)}
-                    placeholder="Search for attribute"
-                    className="w-full h-10 pl-9 pr-4 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent"
-                    data-testid="attribute-search-input"
-                  />
-                </div>
+        {/* Tab Content */}
+        {activeTab === 'Attribute' && (
+          <div data-testid="attribute-tab-content">
+            {/* Controls */}
+            <div className="flex items-center justify-between mb-5">
+              <p className="text-sm text-gray-500 italic">Contains {attributeData.length} Attributes</p>
+              <div className="relative w-72">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
+                <input
+                  type="text"
+                  value={attrSearch}
+                  onChange={(e) => setAttrSearch(e.target.value)}
+                  placeholder="Search for attribute"
+                  className="w-full h-10 pl-9 pr-4 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent"
+                  data-testid="attribute-search-input"
+                />
               </div>
+            </div>
 
-              {/* Attribute Table */}
-              <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                <table className="w-full" data-testid="attribute-table">
-                  <thead>
-                    <tr className="border-b border-gray-200 bg-gray-50/80">
-                      <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Nama</th>
-                      <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Type</th>
-                      <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Description</th>
-                      <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Tags</th>
-                      <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Glossary</th>
-                      <th className="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredAttrs.map((attr, i) => (
-                      <tr key={attr.name} className={`border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors`}>
-                        <td className="px-5 py-4 text-sm font-medium text-[#1A1A1A] font-mono">{attr.name}</td>
-                        <td className="px-5 py-4">
-                          <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded font-mono">{attr.type}</span>
-                        </td>
-                        <td className="px-5 py-4 text-sm text-gray-500 max-w-xs">{attr.description}</td>
-                        <td className="px-5 py-4">
-                          <div className="flex gap-1">
-                            {attr.tags.length > 0 ? attr.tags.map(t => (
-                              <span key={t} className="px-2 py-0.5 bg-gray-100 border border-gray-200 rounded text-xs font-medium text-gray-600">{t}</span>
-                            )) : (
-                              <span className="text-xs text-gray-300">—</span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-5 py-4">
-                          {attr.glossary ? (
-                            <span className="px-2.5 py-1 bg-blue-50 border border-blue-200 rounded-lg text-xs font-medium text-blue-700">{attr.glossary}</span>
-                          ) : (
-                            <button className="inline-flex items-center gap-1 px-2.5 py-1 text-xs text-gray-500 border border-dashed border-gray-300 rounded-lg hover:border-[#A7D129] hover:text-[#5A7416] transition-colors">
-                              <Link2 className="w-3 h-3" />
-                              Connect
-                            </button>
+            {/* Attribute Table */}
+            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <table className="w-full" data-testid="attribute-table">
+                <thead>
+                  <tr className="border-b border-gray-200 bg-gray-50/80">
+                    <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Nama</th>
+                    <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Type</th>
+                    <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Description</th>
+                    <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Tags</th>
+                    <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Glossary</th>
+                    <th className="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredAttrs.map((attr) => (
+                    <tr key={attr.name} className={`border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors`}>
+                      <td className="px-5 py-4 text-sm font-medium text-[#1A1A1A] font-mono">{attr.name}</td>
+                      <td className="px-5 py-4">
+                        <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded font-mono">{attr.type}</span>
+                      </td>
+                      <td className="px-5 py-4 text-sm text-gray-500 max-w-xs">{attr.description}</td>
+                      <td className="px-5 py-4">
+                        <div className="flex gap-1">
+                          {attr.tags.length > 0 ? attr.tags.map(t => (
+                            <span key={t} className="px-2 py-0.5 bg-gray-100 border border-gray-200 rounded text-xs font-medium text-gray-600">{t}</span>
+                          )) : (
+                            <span className="text-xs text-gray-300">—</span>
                           )}
-                        </td>
-                        <td className="px-5 py-4 text-center">
-                          <button className="p-1.5 text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-100 rounded-lg transition-colors" data-testid={`action-${attr.name}`}>
-                            <Settings className="w-4 h-4" />
+                        </div>
+                      </td>
+                      <td className="px-5 py-4">
+                        {attr.glossary ? (
+                          <span className="px-2.5 py-1 bg-blue-50 border border-blue-200 rounded-lg text-xs font-medium text-blue-700">{attr.glossary}</span>
+                        ) : (
+                          <button className="inline-flex items-center gap-1 px-2.5 py-1 text-xs text-gray-500 border border-dashed border-gray-300 rounded-lg hover:border-[#A7D129] hover:text-[#5A7416] transition-colors">
+                            <Link2 className="w-3 h-3" />
+                            Connect
                           </button>
-                        </td>
-                      </tr>
-                    ))}
-                    {filteredAttrs.length === 0 && (
-                      <tr><td colSpan={6} className="px-5 py-10 text-center text-sm text-gray-500">No attributes found.</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                        )}
+                      </td>
+                      <td className="px-5 py-4 text-center">
+                        <button className="p-1.5 text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-100 rounded-lg transition-colors" data-testid={`action-${attr.name}`}>
+                          <Settings className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredAttrs.length === 0 && (
+                    <tr><td colSpan={6} className="px-5 py-10 text-center text-sm text-gray-500">No attributes found.</td></tr>
+                  )}
+                </tbody>
+              </table>
             </div>
-          )}
+          </div>
+        )}
 
-          {activeTab === 'Profiling' && (
-            <div data-testid="profiling-tab-content">
-              {/* Toggle */}
-              <div className="inline-flex bg-gray-100 rounded-lg p-1 mb-6" data-testid="profiling-toggle">
-                <button
-                  onClick={() => setProfileToggle('table')}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                    profileToggle === 'table' ? 'bg-[#A7D129] text-[#1A1A1A] shadow-sm' : 'text-gray-500'
-                  }`}
-                >
-                  Table Profile
-                </button>
-                <button
-                  onClick={() => setProfileToggle('column')}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                    profileToggle === 'column' ? 'bg-[#A7D129] text-[#1A1A1A] shadow-sm' : 'text-gray-500'
-                  }`}
-                >
-                  Column Profile
-                </button>
-              </div>
-
-              {profileToggle === 'table' && (
-                <div data-testid="table-profile-content" className="space-y-6">
-                  {/* Table Profile Summary Cards */}
-                  <div className="grid grid-cols-6 gap-4 mb-6" data-testid="table-profile-summary-cards">
-                    {[
-                      { label: 'Row Count', value: prof.rowCount },
-                      { label: 'Column Count', value: prof.columnCount },
-                      { label: 'Data Size', value: prof.size },
-                      { label: 'Scans (30d)', value: prof.scansCount30d },
-                      { label: 'Read/Write Ratio', value: prof.readWriteRatio },
-                      { label: 'Avg Latency', value: prof.avgQueryLatencyMs },
-                    ].map(card => (
-                      <div
-                        key={card.label}
-                        className="bg-white border border-gray-200 rounded-xl p-4 hover:border-[#A7D129] transition-colors duration-200"
-                      >
-                        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2">{card.label}</p>
-                        <p className="text-xl font-bold text-[#1A1A1A]">{card.value}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Main Grid: Health & Types */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Health & Key Integrity Card */}
-                    <div className="bg-white border border-gray-200 rounded-xl p-6 hover:border-[#A7D129] transition-colors duration-200">
-                      <div className="flex items-center gap-2 mb-5">
-                        <CheckCircle2 className="w-5 h-5 text-[#5A7416]" />
-                        <h3 className="text-sm font-semibold text-[#1A1A1A]">Data Health & Integrity</h3>
-                      </div>
-                      
-                      <div className="space-y-4">
-                        <div className="flex justify-between border-b border-gray-100 pb-3">
-                          <span className="text-xs text-gray-500 font-medium">Duplicate Rows</span>
-                          <span className={`text-xs font-mono font-medium ${prof.duplicateRows !== '0' ? 'text-amber-600' : 'text-gray-800'}`}>
-                            {prof.duplicateRows} ({prof.duplicateRowsPct}%)
-                          </span>
-                        </div>
-                        <div className="flex justify-between border-b border-gray-100 pb-3">
-                          <span className="text-xs text-gray-500 font-medium">Null Cells (Overall)</span>
-                          <span className="text-xs text-gray-800 font-mono font-medium">{prof.nullCells} ({prof.nullCellsPct}%)</span>
-                        </div>
-                        <div className="flex justify-between border-b border-gray-100 pb-3">
-                          <span className="text-xs text-gray-500 font-medium">Primary Key Status</span>
-                          <span className="text-xs text-gray-800 font-medium flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#5A7416]" />
-                            {prof.primaryKeyStatus}
-                          </span>
-                        </div>
-                        <div className="flex justify-between border-b border-gray-100 pb-3">
-                          <span className="text-xs text-gray-500 font-medium">Foreign Key Integrity</span>
-                          <span className="text-xs text-gray-800 font-medium flex items-center gap-1">
-                            {prof.foreignKeyStatus.includes('100%') ? (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#5A7416]" />
-                            ) : (
-                              <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-                            )}
-                            {prof.foreignKeyStatus}
-                          </span>
-                        </div>
-                        <div className="flex justify-between border-b border-gray-100 pb-3">
-                          <span className="text-xs text-gray-500 font-medium">Created Date</span>
-                          <span className="text-xs text-gray-800 font-medium flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5 text-gray-500" />
-                            {prof.createdDate}
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-xs text-gray-500 font-medium">Last Profile Update</span>
-                          <span className="text-xs text-gray-800 font-medium flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-gray-500" />
-                            {prof.lastUpdated}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Data Types Distribution & Users */}
-                    <div className="bg-white border border-gray-200 rounded-xl p-6 hover:border-[#A7D129] transition-colors duration-200 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 mb-5">
-                          <Hash className="w-5 h-5 text-[#5A7416]" />
-                          <h3 className="text-sm font-semibold text-[#1A1A1A]">Data Types Distribution</h3>
-                        </div>
-
-                        <div className="space-y-4">
-                          {prof.dataTypesDistribution.map(dt => (
-                            <div key={dt.type} className="flex flex-col gap-1.5">
-                              <div className="flex justify-between text-xs font-semibold text-[#1A1A1A]">
-                                <span className="font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded text-gray-600">{dt.type}</span>
-                                <span className="text-gray-500 font-normal">{dt.count} {dt.count > 1 ? 'columns' : 'column'} ({dt.pct}%)</span>
-                              </div>
-                              <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                                <div className="h-full bg-[#A7D129] rounded-full transition-all" style={{ width: `${dt.pct}%` }} />
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="border-t border-gray-100 pt-4 mt-6">
-                        <h4 className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2.5">Top Querying Users / Service Accounts</h4>
-                        <div className="flex flex-wrap gap-1.5">
-                          {prof.topUsers.map(user => (
-                            <span
-                              key={user}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-full text-[11px] font-medium text-gray-600 font-mono hover:border-[#A7D129] transition-colors"
-                              data-testid={`top-user-${user}`}
-                            >
-                              <User className="w-3 h-3 text-gray-500" />
-                              {user}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Recent Operations Log Table */}
-                  <div className="bg-white border border-gray-200 rounded-xl overflow-hidden mt-6" data-testid="table-profile-recent-queries">
-                    <div className="border-b border-gray-200 bg-gray-50/50 px-5 py-4 flex items-center justify-between">
-                      <div>
-                        <h3 className="text-sm font-semibold text-[#1A1A1A]">Recent SQL Queries & Execution Log</h3>
-                        <p className="text-xs text-gray-500">Last queries captured from database audit logs</p>
-                      </div>
-                      <Activity className="w-4 h-4 text-gray-500" />
-                    </div>
-                    <table className="w-full">
-                      <thead>
-                        <tr className="border-b border-gray-200 bg-gray-50/80">
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">SQL / Operation</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">User / Service</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Timestamp</th>
-                          <th className="text-right text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Latency</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {prof.recentQueries.map((q, idx) => (
-                          <tr key={idx} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/30 transition-colors">
-                            <td className="px-5 py-3.5 text-xs font-mono text-gray-800 max-w-lg truncate" title={q.query}>{q.query}</td>
-                            <td className="px-5 py-3.5 text-xs text-gray-600 font-mono">{q.user}</td>
-                            <td className="px-5 py-3.5 text-xs text-gray-500">{q.time}</td>
-                            <td className="px-5 py-3.5 text-xs text-gray-700 text-right font-medium font-mono">{q.latency}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-
-              {profileToggle === 'column' && (
-                <>
-                  {/* Summary Cards */}
-                  <div className="grid grid-cols-6 gap-4 mb-8" data-testid="profiling-summary-cards">
-                    {[
-                      { label: 'Row Count', value: '576' },
-                      { label: 'Column Count', value: '10' },
-                      { label: 'Profile Sample', value: '50' },
-                      { label: 'Size', value: '150 kb' },
-                      { label: 'Created Date', value: '12 Apr 2024' },
-                      { label: 'Last Updated', value: '10 Oct 2024' },
-                    ].map(card => (
-                      <div key={card.label} className="bg-white border border-gray-200 rounded-xl p-4">
-                        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2">{card.label}</p>
-                        <p className="text-xl font-bold text-[#1A1A1A]">{card.value}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Profiling Table */}
-                  <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                    <table className="w-full" data-testid="profiling-table">
-                      <thead>
-                        <tr className="border-b border-gray-200 bg-gray-50/80">
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Name</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Data Type</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">NULL %</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">UNIQUE %</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">DISTINCT %</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Value Count</th>
-                          <th className="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Tests</th>
-                          <th className="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {profilingData.map(row => (
-                          <tr key={row.name} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
-                            <td className="px-5 py-3.5 text-sm font-medium text-[#1A1A1A] font-mono">{row.name}</td>
-                            <td className="px-5 py-3.5">
-                              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded font-mono">{row.dataType}</span>
-                            </td>
-                            <td className="px-5 py-3.5"><ProgressBar value={row.nullPct} /></td>
-                            <td className="px-5 py-3.5"><ProgressBar value={row.uniquePct} /></td>
-                            <td className="px-5 py-3.5"><ProgressBar value={row.distinctPct} /></td>
-                            <td className="px-5 py-3.5 text-sm text-gray-600">{row.valueCount}</td>
-                            <td className="px-5 py-3.5 text-center text-sm text-gray-600">{row.tests}</td>
-                            <td className="px-5 py-3.5 text-center">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                                row.status === 'Passed'
-                                  ? 'bg-green-50 text-green-700 border-green-200'
-                                  : 'bg-amber-50 text-amber-700 border-amber-200'
-                              }`}>
-                                {row.status}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
-              )}
+        {activeTab === 'Profiling' && (
+          <div data-testid="profiling-tab-content">
+            {/* Toggle */}
+            <div className="inline-flex bg-gray-100 rounded-lg p-1 mb-6" data-testid="profiling-toggle">
+              <button
+                onClick={() => setProfileToggle('table')}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  profileToggle === 'table' ? 'bg-[#A7D129] text-[#1A1A1A] shadow-sm' : 'text-gray-500'
+                }`}
+              >
+                Table Profile
+              </button>
+              <button
+                onClick={() => setProfileToggle('column')}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  profileToggle === 'column' ? 'bg-[#A7D129] text-[#1A1A1A] shadow-sm' : 'text-gray-500'
+                }`}
+              >
+                Column Profile
+              </button>
             </div>
-          )}
 
-          {activeTab === 'Lineage' && (
-            <LineageView tableId={id} />
-          )}
-
-          {activeTab === 'Data Sample' && (
-            <DataSampleView tableName={detail.name} />
-          )}
-
-          {activeTab === 'Data Quality' && (() => {
-            const dqData = tableDataQualityData[id] || defaultDataQualityData;
-            return (
-              <div data-testid="data-quality-tab-content" className="space-y-8">
-                {/* Top Section: DQ Summary */}
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold text-[#1A1A1A]">Data Quality Summary</h3>
-                    <span className="text-xs text-gray-500 italic">Common metrics for data management</span>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="dq-summary-cards">
-                    {dqData.metrics.map(metric => (
-                      <div key={metric.name} className="bg-white border border-gray-200 rounded-xl p-5 hover:border-[#A7D129] transition-all duration-200 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                        <div className="flex items-center justify-between mb-2">
-                          <h4 className="text-sm font-semibold text-[#1A1A1A]">{metric.name}</h4>
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium border ${
-                            metric.status === 'Passed'
-                              ? 'bg-green-50 text-green-700 border-green-200'
-                              : 'bg-amber-50 text-amber-700 border-amber-200'
-                          }`}>
-                            {metric.status}
-                          </span>
-                        </div>
-                        <p className="text-xs text-gray-500 mb-4 h-8 overflow-hidden">{metric.description}</p>
-                        <div className="flex items-center justify-between mt-auto">
-                          <ProgressBar value={metric.score} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Bottom Section: DQ Jobs */}
-                <div className="pt-4">
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <h3 className="text-lg font-semibold text-[#1A1A1A]">Data Quality Jobs</h3>
-                      <p className="text-xs text-gray-500 mt-0.5">List of active, completed, and scheduled validation pipelines</p>
-                    </div>
-                    <button
-                      disabled
-                      data-testid="add-dq-job-button"
-                      className="bg-[#A7D129] text-[#1A1A1A] opacity-50 cursor-not-allowed font-medium px-4 py-2.5 rounded-lg text-sm flex items-center gap-2 border border-transparent shadow-sm"
+            {profileToggle === 'table' && (
+              <div data-testid="table-profile-content" className="space-y-6">
+                {/* Table Profile Summary Cards */}
+                <div className="grid grid-cols-6 gap-4 mb-6" data-testid="table-profile-summary-cards">
+                  {[
+                    { label: 'Row Count', value: prof.rowCount },
+                    { label: 'Column Count', value: prof.columnCount },
+                    { label: 'Data Size', value: prof.size },
+                    { label: 'Scans (30d)', value: prof.scansCount30d },
+                    { label: 'Read/Write Ratio', value: prof.readWriteRatio },
+                    { label: 'Avg Latency', value: prof.avgQueryLatencyMs },
+                  ].map(card => (
+                    <div
+                      key={card.label}
+                      className="bg-white border border-gray-200 rounded-xl p-4 hover:border-[#A7D129] transition-colors duration-200"
                     >
-                      Add New Job
-                    </button>
-                  </div>
-
-                  <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-                    <table className="w-full" data-testid="dq-jobs-table">
-                      <thead>
-                        <tr className="border-b border-gray-200 bg-gray-50/80">
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Job ID</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Job Name</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Rule Type</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Target Field</th>
-                          <th className="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Status</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Result Details</th>
-                          <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Last Execution</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {dqData.jobs.map(job => (
-                          <tr key={job.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
-                            <td className="px-5 py-4 text-xs font-semibold text-gray-500 font-mono">{job.id}</td>
-                            <td className="px-5 py-4 text-sm font-medium text-[#1A1A1A]">{job.name}</td>
-                            <td className="px-5 py-4 text-sm text-gray-500">{job.rule}</td>
-                            <td className="px-5 py-4 text-xs text-gray-500 font-mono">{job.target}</td>
-                            <td className="px-5 py-4 text-center">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                                job.status === 'Completed'
-                                  ? 'bg-green-50 text-green-700 border-green-200'
-                                  : job.status === 'Running'
-                                  ? 'bg-blue-50 text-blue-700 border-blue-200 animate-pulse'
-                                  : 'bg-gray-50 text-gray-600 border-gray-200'
-                              }`}>
-                                {job.status}
-                              </span>
-                            </td>
-                            <td className="px-5 py-4 text-sm text-gray-500">{job.result}</td>
-                            <td className="px-5 py-4 text-xs text-gray-500">{job.runTime}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                      <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2">{card.label}</p>
+                      <p className="text-xl font-bold text-[#1A1A1A]">{card.value}</p>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            );
-          })()}
 
-          {activeTab === 'General Information' && (() => {
-            const db = dbLogos[detail.dbType] || { label: detail.dbType, color: 'bg-gray-100 text-gray-700 border-gray-200', logo: '' };
-            return (
-              <div data-testid="general-info-tab-content">
-                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                  <table className="w-full" data-testid="general-info-table">
-                    <tbody>
-                      <tr className="border-b border-gray-100">
-                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Table Name</td>
-                        <td className="px-6 py-5 text-sm font-medium text-[#1A1A1A] font-mono">{detail.name}</td>
-                      </tr>
-                      <tr className="border-b border-gray-100">
-                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Schema</td>
-                        <td className="px-6 py-5 text-sm text-[#1A1A1A] font-mono">{detail.schema}</td>
-                      </tr>
-                      <tr className="border-b border-gray-100">
-                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Database</td>
-                        <td className="px-6 py-5">
-                          <div className="flex items-center gap-3">
-                            {db.logo && <img src={db.logo} alt={db.label} className="w-8 h-8" />}
-                            <div>
-                              <p className="text-sm font-medium text-[#1A1A1A]">{detail.database}</p>
-                              <span className={`inline-flex items-center mt-1 px-2 py-0.5 rounded text-[11px] font-medium border ${db.color}`}>{db.label}</span>
+                {/* Main Grid: Health & Types */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Health & Key Integrity Card */}
+                  <div className="bg-white border border-gray-200 rounded-xl p-6 hover:border-[#A7D129] transition-colors duration-200">
+                    <div className="flex items-center gap-2 mb-5">
+                      <CheckCircle2 className="w-5 h-5 text-[#5A7416]" />
+                      <h3 className="text-sm font-semibold text-[#1A1A1A]">Data Health & Integrity</h3>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <div className="flex justify-between border-b border-gray-100 pb-3">
+                        <span className="text-xs text-gray-500 font-medium">Duplicate Rows</span>
+                        <span className={`text-xs font-mono font-medium ${prof.duplicateRows !== '0' ? 'text-amber-600' : 'text-gray-800'}`}>
+                          {prof.duplicateRows} ({prof.duplicateRowsPct}%)
+                        </span>
+                      </div>
+                      <div className="flex justify-between border-b border-gray-100 pb-3">
+                        <span className="text-xs text-gray-500 font-medium">Null Cells (Overall)</span>
+                        <span className="text-xs text-gray-800 font-mono font-medium">{prof.nullCells} ({prof.nullCellsPct}%)</span>
+                      </div>
+                      <div className="flex justify-between border-b border-gray-100 pb-3">
+                        <span className="text-xs text-gray-500 font-medium">Primary Key Status</span>
+                        <span className="text-xs text-gray-800 font-medium flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#5A7416]" />
+                          {prof.primaryKeyStatus}
+                        </span>
+                      </div>
+                      <div className="flex justify-between border-b border-gray-100 pb-3">
+                        <span className="text-xs text-gray-500 font-medium">Foreign Key Integrity</span>
+                        <span className="text-xs text-gray-800 font-medium flex items-center gap-1">
+                          {prof.foreignKeyStatus.includes('100%') ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#5A7416]" />
+                          ) : (
+                            <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
+                          )}
+                          {prof.foreignKeyStatus}
+                        </span>
+                      </div>
+                      <div className="flex justify-between border-b border-gray-100 pb-3">
+                        <span className="text-xs text-gray-500 font-medium">Created Date</span>
+                        <span className="text-xs text-gray-800 font-medium flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-gray-500" />
+                          {prof.createdDate}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-xs text-gray-500 font-medium">Last Profile Update</span>
+                        <span className="text-xs text-gray-800 font-medium flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-gray-500" />
+                          {prof.lastUpdated}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Data Types Distribution & Users */}
+                  <div className="bg-white border border-gray-200 rounded-xl p-6 hover:border-[#A7D129] transition-colors duration-200 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-2 mb-5">
+                        <Hash className="w-5 h-5 text-[#5A7416]" />
+                        <h3 className="text-sm font-semibold text-[#1A1A1A]">Data Types Distribution</h3>
+                      </div>
+
+                      <div className="space-y-4">
+                        {prof.dataTypesDistribution.map(dt => (
+                          <div key={dt.type} className="flex flex-col gap-1.5">
+                            <div className="flex justify-between text-xs font-semibold text-[#1A1A1A]">
+                              <span className="font-mono text-[11px] bg-gray-100 px-1.5 py-0.5 rounded text-gray-600">{dt.type}</span>
+                              <span className="text-gray-500 font-normal">{dt.count} {dt.count > 1 ? 'columns' : 'column'} ({dt.pct}%)</span>
+                            </div>
+                            <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                              <div className="h-full bg-[#A7D129] rounded-full transition-all" style={{ width: `${dt.pct}%` }} />
                             </div>
                           </div>
-                        </td>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="border-t border-gray-100 pt-4 mt-6">
+                      <h4 className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2.5">Top Querying Users / Service Accounts</h4>
+                      <div className="flex flex-wrap gap-1.5">
+                        {prof.topUsers.map(user => (
+                          <span
+                            key={user}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-full text-[11px] font-medium text-gray-600 font-mono hover:border-[#A7D129] transition-colors"
+                            data-testid={`top-user-${user}`}
+                          >
+                            <User className="w-3 h-3 text-gray-500" />
+                            {user}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Recent Operations Log Table */}
+                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden mt-6" data-testid="table-profile-recent-queries">
+                  <div className="border-b border-gray-200 bg-gray-50/50 px-5 py-4 flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#1A1A1A]">Recent SQL Queries & Execution Log</h3>
+                      <p className="text-xs text-gray-500">Last queries captured from database audit logs</p>
+                    </div>
+                    <Activity className="w-4 h-4 text-gray-500" />
+                  </div>
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-gray-200 bg-gray-50/80">
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">SQL / Operation</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">User / Service</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Timestamp</th>
+                        <th className="text-right text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Latency</th>
                       </tr>
-                      <tr className="border-b border-gray-100">
-                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Database IP</td>
-                        <td className="px-6 py-5 text-sm text-[#1A1A1A] font-mono">{detail.dbIp}</td>
-                      </tr>
-                      <tr className="border-b border-gray-100">
-                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Last Scanned</td>
-                        <td className="px-6 py-5 text-sm text-[#1A1A1A]">{detail.lastScanned}</td>
-                      </tr>
-                      <tr>
-                        <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Last Scanned By</td>
-                        <td className="px-6 py-5">
-                          <span className="inline-flex items-center px-2.5 py-1 bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700">{detail.lastScannedBy}</span>
-                        </td>
-                      </tr>
+                    </thead>
+                    <tbody>
+                      {prof.recentQueries.map((q, idx) => (
+                        <tr key={idx} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/30 transition-colors">
+                          <td className="px-5 py-3.5 text-xs font-mono text-gray-800 max-w-lg truncate" title={q.query}>{q.query}</td>
+                          <td className="px-5 py-3.5 text-xs text-gray-600 font-mono">{q.user}</td>
+                          <td className="px-5 py-3.5 text-xs text-gray-500">{q.time}</td>
+                          <td className="px-5 py-3.5 text-xs text-gray-700 text-right font-medium font-mono">{q.latency}</td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
               </div>
-            );
-          })()}
-        </div>
+            )}
+
+            {profileToggle === 'column' && (
+              <>
+                {/* Summary Cards */}
+                <div className="grid grid-cols-6 gap-4 mb-8" data-testid="profiling-summary-cards">
+                  {[
+                    { label: 'Row Count', value: '576' },
+                    { label: 'Column Count', value: '10' },
+                    { label: 'Profile Sample', value: '50' },
+                    { label: 'Size', value: '150 kb' },
+                    { label: 'Created Date', value: '12 Apr 2024' },
+                    { label: 'Last Updated', value: '10 Oct 2024' },
+                  ].map(card => (
+                    <div key={card.label} className="bg-white border border-gray-200 rounded-xl p-4">
+                      <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-2">{card.label}</p>
+                      <p className="text-xl font-bold text-[#1A1A1A]">{card.value}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Profiling Table */}
+                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                  <table className="w-full" data-testid="profiling-table">
+                    <thead>
+                      <tr className="border-b border-gray-200 bg-gray-50/80">
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Name</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Data Type</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">NULL %</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">UNIQUE %</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">DISTINCT %</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Value Count</th>
+                        <th className="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Tests</th>
+                        <th className="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {profilingData.map(row => (
+                        <tr key={row.name} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
+                          <td className="px-5 py-3.5 text-sm font-medium text-[#1A1A1A] font-mono">{row.name}</td>
+                          <td className="px-5 py-3.5">
+                            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded font-mono">{row.dataType}</span>
+                          </td>
+                          <td className="px-5 py-3.5"><ProgressBar value={row.nullPct} /></td>
+                          <td className="px-5 py-3.5"><ProgressBar value={row.uniquePct} /></td>
+                          <td className="px-5 py-3.5"><ProgressBar value={row.distinctPct} /></td>
+                          <td className="px-5 py-3.5 text-sm text-gray-600">{row.valueCount}</td>
+                          <td className="px-5 py-3.5 text-center text-sm text-gray-600">{row.tests}</td>
+                          <td className="px-5 py-3.5 text-center">
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                              row.status === 'Passed'
+                                ? 'bg-green-50 text-green-700 border-green-200'
+                                : 'bg-amber-50 text-amber-700 border-amber-200'
+                            }`}>
+                              {row.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'Lineage' && (
+          <LineageView key={id} tableId={id} />
+        )}
+
+        {activeTab === 'Data Sample' && (
+          <DataSampleView tableName={detail.name} />
+        )}
+
+        {activeTab === 'Data Quality' && (() => {
+          const dqData = tableDataQualityData[id] || defaultDataQualityData;
+          return (
+            <div data-testid="data-quality-tab-content" className="space-y-8">
+              {/* Top Section: DQ Summary */}
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-[#1A1A1A]">Data Quality Summary</h3>
+                  <span className="text-xs text-gray-500 italic">Common metrics for data management</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="dq-summary-cards">
+                  {dqData.metrics.map(metric => (
+                    <div key={metric.name} className="bg-white border border-gray-200 rounded-xl p-5 hover:border-[#A7D129] transition-all duration-200 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-semibold text-[#1A1A1A]">{metric.name}</h4>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium border ${
+                          metric.status === 'Passed'
+                            ? 'bg-green-50 text-green-700 border-green-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}>
+                          {metric.status}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-500 mb-4 h-8 overflow-hidden">{metric.description}</p>
+                      <div className="flex items-center justify-between mt-auto">
+                        <ProgressBar value={metric.score} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Bottom Section: DQ Jobs */}
+              <div className="pt-4">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="text-lg font-semibold text-[#1A1A1A]">Data Quality Jobs</h3>
+                    <p className="text-xs text-gray-500 mt-0.5">List of active, completed, and scheduled validation pipelines</p>
+                  </div>
+                  <button
+                    disabled
+                    data-testid="add-dq-job-button"
+                    className="bg-[#A7D129] text-[#1A1A1A] opacity-50 cursor-not-allowed font-medium px-4 py-2.5 rounded-lg text-sm flex items-center gap-2 border border-transparent shadow-sm"
+                  >
+                    Add New Job
+                  </button>
+                </div>
+
+                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+                  <table className="w-full" data-testid="dq-jobs-table">
+                    <thead>
+                      <tr className="border-b border-gray-200 bg-gray-50/80">
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Job ID</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Job Name</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Rule Type</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Target Field</th>
+                        <th className="text-center text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Status</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Result Details</th>
+                        <th className="text-left text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-5 py-3">Last Execution</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {dqData.jobs.map(job => (
+                        <tr key={job.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
+                          <td className="px-5 py-4 text-xs font-semibold text-gray-500 font-mono">{job.id}</td>
+                          <td className="px-5 py-4 text-sm font-medium text-[#1A1A1A]">{job.name}</td>
+                          <td className="px-5 py-4 text-sm text-gray-500">{job.rule}</td>
+                          <td className="px-5 py-4 text-xs text-gray-500 font-mono">{job.target}</td>
+                          <td className="px-5 py-4 text-center">
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                              job.status === 'Completed'
+                                ? 'bg-green-50 text-green-700 border-green-200'
+                                : job.status === 'Running'
+                                ? 'bg-blue-50 text-blue-700 border-blue-200 animate-pulse'
+                                : 'bg-gray-50 text-gray-600 border-gray-200'
+                            }`}>
+                              {job.status}
+                            </span>
+                          </td>
+                          <td className="px-5 py-4 text-sm text-gray-500">{job.result}</td>
+                          <td className="px-5 py-4 text-xs text-gray-500">{job.runTime}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {activeTab === 'General Information' && (() => {
+          const db = dbLogos[detail.dbType] || { label: detail.dbType, color: 'bg-gray-100 text-gray-700 border-gray-200', logo: '' };
+          return (
+            <div data-testid="general-info-tab-content">
+              <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                <table className="w-full" data-testid="general-info-table">
+                  <tbody>
+                    <tr className="border-b border-gray-100">
+                      <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Table Name</td>
+                      <td className="px-6 py-5 text-sm font-medium text-[#1A1A1A] font-mono">{detail.name}</td>
+                    </tr>
+                    <tr className="border-b border-gray-100">
+                      <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Schema</td>
+                      <td className="px-6 py-5 text-sm text-[#1A1A1A] font-mono">{detail.schema}</td>
+                    </tr>
+                    <tr className="border-b border-gray-100">
+                      <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Database</td>
+                      <td className="px-6 py-5">
+                        <div className="flex items-center gap-3">
+                          {db.logo && <img src={db.logo} alt={db.label} className="w-8 h-8" />}
+                          <div>
+                            <p className="text-sm font-medium text-[#1A1A1A]">{detail.database}</p>
+                            <span className={`inline-flex items-center mt-1 px-2 py-0.5 rounded text-[11px] font-medium border ${db.color}`}>{db.label}</span>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr className="border-b border-gray-100">
+                      <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Database IP</td>
+                      <td className="px-6 py-5 text-sm text-[#1A1A1A] font-mono">{detail.dbIp}</td>
+                    </tr>
+                    <tr className="border-b border-gray-100">
+                      <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Last Scanned</td>
+                      <td className="px-6 py-5 text-sm text-[#1A1A1A]">{detail.lastScanned}</td>
+                    </tr>
+                    <tr>
+                      <td className="px-6 py-5 text-[10px] font-semibold text-gray-500 uppercase tracking-wider w-48 align-top">Last Scanned By</td>
+                      <td className="px-6 py-5">
+                        <span className="inline-flex items-center px-2.5 py-1 bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700">{detail.lastScannedBy}</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        })()}
       </div>
-    </Layout>
+    </div>
   );
 };
 

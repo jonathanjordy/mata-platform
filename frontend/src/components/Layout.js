@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, X, Compass, Shield, Settings } from 'lucide-react';
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from './ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 
 const navGroups = [
   {
@@ -32,9 +35,9 @@ const navGroups = [
 
 const Layout = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const location = useLocation();
+  const pathname = usePathname();
 
-  const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
+  const isActive = (path) => pathname === path || pathname.startsWith(path + '/');
 
   return (
     <div className="min-h-screen bg-white">
@@ -52,12 +55,13 @@ const Layout = ({ children }) => {
                   <Menu className="w-6 h-6 text-white" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-80 bg-[#FAFAFA] p-0 border-r border-gray-200 [&>button:first-child]:hidden">
+              <SheetContent side="left" aria-describedby={undefined} className="w-80 bg-[#FAFAFA] p-0 border-r border-gray-200 [&>button:first-child]:hidden">
+                <SheetTitle className="sr-only">Navigation menu</SheetTitle>
                 <div className="flex flex-col h-full">
                   {/* Sidebar Header */}
                   <div className="p-6 bg-[#1A1A1A] flex items-start justify-between">
                     <Link
-                      to="/"
+                      href="/"
                       onClick={() => setIsOpen(false)}
                       data-testid="sidebar-logo-link"
                     >
@@ -90,7 +94,7 @@ const Layout = ({ children }) => {
                             {group.items.map((item) => (
                               <li key={item.path}>
                                 <Link
-                                  to={item.path}
+                                  href={item.path}
                                   onClick={() => setIsOpen(false)}
                                   data-testid={`nav-link-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
                                   className={`block px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
@@ -119,7 +123,7 @@ const Layout = ({ children }) => {
                 </div>
               </SheetContent>
             </Sheet>
-            <Link to="/" data-testid="header-logo-link">
+            <Link href="/" data-testid="header-logo-link">
               <h1 className="text-xl font-bold text-white">GAMMA</h1>
             </Link>
           </div>

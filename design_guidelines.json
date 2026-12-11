@@ -91,7 +91,7 @@
     }
   },
   "instructions_to_main_agent": [
-    "Use 'Manrope' font from Google Fonts via import in index.css.",
+    "Use the 'Manrope' font from Google Fonts, loaded with next/font in src/app/layout.js.",
     "Implement the typewriter effect using a custom React hook or simple interval logic.",
     "Ensure the Lime Green (#A7D129) is used for 'Active' states and primary actions only. Do not overuse it.",
     "The 'Hamburger Menu' should open a sidebar drawer (Sheet component from Shadcn).",
