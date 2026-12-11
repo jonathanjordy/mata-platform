@@ -55,7 +55,7 @@ const AdminPanel = () => {
                     <Icon className="w-5 h-5" />
                     <span className="flex-1 font-medium">{section.name}</span>
                     {activeSection === section.id && (
-                      <ChevronRight className="w-4 h-4 text-[#A7D129]" />
+                      <ChevronRight className="w-4 h-4 text-[#5A7416]" />
                     )}
                   </button>
                 );
@@ -79,7 +79,7 @@ const AdminPanel = () => {
                   <div className="bg-white border border-gray-100 rounded-lg p-8">
                     <div className="text-center py-12">
                       <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <ActiveSection.icon className="w-8 h-8 text-gray-400" />
+                        <ActiveSection.icon className="w-8 h-8 text-gray-500" />
                       </div>
                       <h3 className="text-lg font-semibold text-[#1A1A1A] mb-2">
                         Configuration Placeholder

@@ -208,7 +208,7 @@ const DataCatalog = () => {
           <span key={o} className="px-2 py-0.5 bg-gray-100 border border-gray-200 rounded text-xs font-medium text-gray-600">{o}</span>
         ))}
         {remaining > 0 && (
-          <span className="px-2 py-0.5 border border-[#A7D129] rounded text-xs font-medium text-[#6B8A1A] cursor-pointer hover:bg-[#A7D129]/10 transition-colors">
+          <span className="px-2 py-0.5 border border-[#A7D129] rounded text-xs font-medium text-[#5A7416] cursor-pointer hover:bg-[#A7D129]/10 transition-colors">
             +{remaining} more
           </span>
         )}
@@ -225,7 +225,7 @@ const DataCatalog = () => {
           <span key={d} className="px-2 py-0.5 bg-gray-100 border border-gray-200 rounded text-xs font-medium text-gray-600">{d}</span>
         ))}
         {remaining > 0 && (
-          <span className="px-2 py-0.5 border border-[#A7D129] rounded text-xs font-medium text-[#6B8A1A] cursor-pointer hover:bg-[#A7D129]/10 transition-colors">
+          <span className="px-2 py-0.5 border border-[#A7D129] rounded text-xs font-medium text-[#5A7416] cursor-pointer hover:bg-[#A7D129]/10 transition-colors">
             +{remaining} more
           </span>
         )}
@@ -246,7 +246,7 @@ const DataCatalog = () => {
           {/* Search & Filter Bar */}
           <div className="flex items-center gap-3 mb-8">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
               <input
                 type="text"
                 value={searchQuery}
@@ -270,7 +270,7 @@ const DataCatalog = () => {
             {/* Left Sidebar - Asset Types */}
             <div className="w-56 shrink-0">
               <div className="bg-white border border-gray-200 rounded-xl p-4 sticky top-24" data-testid="asset-type-sidebar">
-                <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2 mb-3">Data Asset</h3>
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2 mb-3">Data Asset</h3>
                 <ul className="space-y-0.5">
                   {assetTypes.map(({ key, icon: Icon, label }) => (
                     <li key={key}>
@@ -314,7 +314,7 @@ const DataCatalog = () => {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1 min-w-0">
                           {/* Source Path */}
-                          <p className="text-xs text-gray-400 mb-1.5 font-mono truncate">{item.source}</p>
+                          <p className="text-xs text-gray-500 mb-1.5 font-mono truncate">{item.source}</p>
 
                           {/* Name + Type Badge */}
                           <div className="flex items-center gap-2.5 mb-2">
@@ -330,11 +330,11 @@ const DataCatalog = () => {
                           {/* Owner + Domain Row */}
                           <div className="flex items-center gap-6">
                             <div className="flex items-center gap-2">
-                              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Owner:</span>
+                              <span className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Owner:</span>
                               <OwnerPills owners={item.owners} />
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Domain:</span>
+                              <span className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider">Domain:</span>
                               <DomainPills domains={item.domains} />
                             </div>
                           </div>

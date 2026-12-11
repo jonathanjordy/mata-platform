@@ -210,7 +210,7 @@ const MetadataSubmission = () => {
                             className={`flex items-center justify-center w-12 h-12 rounded-full border-2 font-semibold text-sm transition-all ${
                               currentStage >= stage.number
                                 ? 'bg-[#A7D129] border-[#A7D129] text-white shadow-md'
-                                : 'bg-white border-gray-300 text-gray-400'
+                                : 'bg-white border-gray-300 text-gray-500'
                             }`}
                           >
                             {stage.number}
@@ -219,7 +219,7 @@ const MetadataSubmission = () => {
                             className={`mt-3 text-sm text-center transition-all ${
                               currentStage >= stage.number
                                 ? 'font-semibold text-[#1A1A1A]'
-                                : 'text-gray-400'
+                                : 'text-gray-500'
                             }`}
                           >
                             {stage.label}
@@ -479,7 +479,7 @@ const MetadataSubmission = () => {
                 <h3 className="text-2xl font-bold text-[#1A1A1A]">Add Data Element</h3>
                 <button
                   onClick={() => setShowModal(false)}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-gray-500 hover:text-gray-600"
                   data-testid="close-modal-button"
                 >
                   <X className="w-6 h-6" />
@@ -519,7 +519,7 @@ const MetadataSubmission = () => {
                 <div data-testid="pick-existing-content">
                   {/* Search Bar */}
                   <div className="relative mb-4">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-5 h-5" />
                     <input
                       type="text"
                       value={elementSearchQuery}

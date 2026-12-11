@@ -211,7 +211,7 @@ const DataMarketplace = () => {
                   </div>
                   <div className="max-h-64 overflow-y-auto">
                     {cart.length === 0 ? (
-                      <div className="p-6 text-center text-sm text-gray-400">Your cart is empty</div>
+                      <div className="p-6 text-center text-sm text-gray-500">Your cart is empty</div>
                     ) : (
                       cart.map(id => {
                         const item = marketplaceData.find(d => d.id === id);
@@ -219,7 +219,7 @@ const DataMarketplace = () => {
                           <div key={id} className="flex items-center justify-between px-4 py-3 border-b border-gray-50 last:border-0">
                             <div className="min-w-0 flex-1 mr-3">
                               <p className="text-sm font-medium text-[#1A1A1A] truncate">{item.title}</p>
-                              <p className="text-xs text-gray-400">{item.owner}</p>
+                              <p className="text-xs text-gray-500">{item.owner}</p>
                             </div>
                             <button
                               onClick={(e) => { e.stopPropagation(); toggleCart(id); }}
@@ -251,7 +251,7 @@ const DataMarketplace = () => {
           {/* Controls */}
           <div className="flex items-center gap-3 mb-8">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
               <input
                 type="text"
                 value={searchQuery}
@@ -285,7 +285,7 @@ const DataMarketplace = () => {
                       key={option.value}
                       onClick={() => { setSortBy(option.value); setShowSortMenu(false); }}
                       className={`block w-full text-left px-4 py-2 text-sm hover:bg-gray-50 transition-colors ${
-                        sortBy === option.value ? 'text-[#A7D129] font-medium' : 'text-gray-700'
+                        sortBy === option.value ? 'text-[#1A1A1A] font-semibold bg-[#A7D129]/15' : 'text-gray-700'
                       }`}
                       data-testid={`sort-option-${option.value}`}
                     >
@@ -333,7 +333,7 @@ const DataMarketplace = () => {
                     </div>
 
                     {/* Traffic */}
-                    <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
+                    <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-5">
                       <Eye className="w-3.5 h-3.5" />
                       <span>{item.requests} requests this month</span>
                     </div>

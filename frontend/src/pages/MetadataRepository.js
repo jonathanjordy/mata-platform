@@ -109,7 +109,7 @@ const MetadataRepository = () => {
                         key={value}
                         onClick={() => handleItemsPerPageChange(value)}
                         className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-50 transition-colors ${
-                          itemsPerPage === value ? 'text-[#A7D129] font-medium' : 'text-gray-600'
+                          itemsPerPage === value ? 'text-[#1A1A1A] font-semibold bg-[#A7D129]/15' : 'text-gray-600'
                         }`}
                         data-testid={`items-option-${value}`}
                       >
@@ -137,7 +137,7 @@ const MetadataRepository = () => {
           {/* Search Bar */}
           <div className="mb-6">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-5 h-5" />
               <input
                 type="text"
                 value={searchQuery}

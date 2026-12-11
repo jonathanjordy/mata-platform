@@ -103,7 +103,7 @@
 }
 
 .pill-nav button:not(.active) {
-    color: #737373;
+    color: #666666;
 }
 
 .pill-nav button:not(.active):hover {

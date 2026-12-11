@@ -203,7 +203,7 @@ const ApprovalManagement = () => {
             {/* Search and Filter */}
             <div className="flex items-center gap-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-5 h-5" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -242,7 +242,7 @@ const ApprovalManagement = () => {
 
                     {/* Submission Type */}
                     <div className="w-28 shrink-0">
-                      <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Submission Type</div>
+                      <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Submission Type</div>
                       <span
                         className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getTypeBadgeClass(submission.type)}`}
                       >
@@ -253,7 +253,7 @@ const ApprovalManagement = () => {
                     {/* Approval Group: Checker, Data Owner, Metadata Specialist */}
                     <div className="flex items-center gap-4">
                       <div>
-                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Checker</div>
+                        <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Checker</div>
                         <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
                           submission.checker.status === 'approved'
                             ? 'bg-green-100 text-green-700 border-green-200'
@@ -267,7 +267,7 @@ const ApprovalManagement = () => {
                       </div>
 
                       <div>
-                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Data Owner</div>
+                        <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Data Owner</div>
                         <div className="flex flex-wrap gap-1">
                           {submission.dataOwners.map((owner, index) => (
                             <span
@@ -280,7 +280,7 @@ const ApprovalManagement = () => {
                             >
                               {owner.name}
                               {owner.status === 'pending' ? (
-                                <Clock className="w-3 h-3 text-gray-400" />
+                                <Clock className="w-3 h-3 text-gray-500" />
                               ) : (
                                 <Check className="w-3 h-3 text-green-700" />
                               )}
@@ -290,7 +290,7 @@ const ApprovalManagement = () => {
                       </div>
 
                       <div>
-                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Metadata Specialist</div>
+                        <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Metadata Specialist</div>
                         <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-sm border ${
                           submission.metadataSpecialist.status === 'approved'
                             ? 'bg-green-100 text-green-700 border-green-200'
@@ -298,7 +298,7 @@ const ApprovalManagement = () => {
                         }`}>
                           {submission.metadataSpecialist.name}
                           {submission.metadataSpecialist.status === 'pending' ? (
-                            <Clock className="w-3 h-3 text-gray-400" />
+                            <Clock className="w-3 h-3 text-gray-500" />
                           ) : (
                             <Check className="w-3 h-3 text-green-700" />
                           )}
@@ -346,7 +346,7 @@ const ApprovalManagement = () => {
 
                       {/* Column 2: Status */}
                       <div className="col-span-3">
-                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Status</div>
+                        <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Status</div>
                         <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getStatusBadgeClass(item.status)}`}>
                           {item.status}
                         </span>
@@ -354,13 +354,13 @@ const ApprovalManagement = () => {
 
                       {/* Column 3: Data Steward */}
                       <div className="col-span-3">
-                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Data Steward</div>
+                        <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Data Steward</div>
                         <span className="text-sm text-[#1A1A1A]">{item.dataSteward}</span>
                       </div>
 
                       {/* Column 4: Division */}
                       <div className="col-span-3">
-                        <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Division</div>
+                        <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Division</div>
                         <span className="text-sm text-[#1A1A1A]">{item.division}</span>
                       </div>
 

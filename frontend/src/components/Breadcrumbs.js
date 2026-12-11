@@ -12,7 +12,7 @@ const Breadcrumbs = ({ items }) => {
     <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-6" data-testid="breadcrumbs">
       <Link 
         to="/" 
-        className="hover:text-[#A7D129] transition-colors flex items-center"
+        className="hover:underline hover:decoration-[#A7D129] hover:decoration-2 hover:underline-offset-4 transition-colors flex items-center"
         data-testid="breadcrumb-home"
       >
         <Home className="w-4 h-4" />
@@ -20,11 +20,11 @@ const Breadcrumbs = ({ items }) => {
       
       {items.map((item, index) => (
         <React.Fragment key={index}>
-          <ChevronRight className="w-4 h-4 text-gray-400" />
+          <ChevronRight className="w-4 h-4 text-gray-500" />
           {item.href ? (
             <Link
               to={item.href}
-              className="hover:text-[#A7D129] transition-colors"
+              className="hover:underline hover:decoration-[#A7D129] hover:decoration-2 hover:underline-offset-4 transition-colors"
               data-testid={`breadcrumb-${index}`}
             >
               {truncateText(item.label)}

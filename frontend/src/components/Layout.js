@@ -81,8 +81,8 @@ const Layout = ({ children }) => {
                       return (
                         <div key={group.label} className={gi > 0 ? 'mt-2' : ''}>
                           <div className="flex items-center gap-2 px-6 py-2">
-                            <GroupIcon className="w-3.5 h-3.5 text-gray-400" />
-                            <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">
+                            <GroupIcon className="w-3.5 h-3.5 text-gray-500" />
+                            <span className="text-[10px] font-semibold text-gray-500 uppercase tracking-widest">
                               {group.label}
                             </span>
                           </div>
@@ -114,7 +114,7 @@ const Layout = ({ children }) => {
 
                   {/* Sidebar Footer */}
                   <div className="p-4 border-t border-gray-200 bg-white">
-                    <div className="px-2 text-[10px] text-gray-400">GAMMA v1.0</div>
+                    <div className="px-2 text-[10px] text-gray-500">GAMMA v1.0</div>
                   </div>
                 </div>
               </SheetContent>

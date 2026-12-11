@@ -83,7 +83,7 @@ const SearchResults = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-xl font-semibold text-[#1A1A1A] hover:text-[#A7D129] transition-colors">
+                        <h3 className="text-xl font-semibold text-[#1A1A1A] hover:underline hover:decoration-[#A7D129] hover:decoration-2 hover:underline-offset-4 transition-colors">
                           {item.name}
                         </h3>
                         <span className={`badge ${getTypeBadgeClass(item.itemType)}`}>

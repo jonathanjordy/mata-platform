@@ -38,7 +38,7 @@ const DefinitionCell = ({ definition, maxLength = 60 }) => {
               e.stopPropagation();
               setIsOpen(false);
             }}
-            className="text-xs text-[#A7D129] hover:text-[#96BD24] font-medium transition-colors"
+            className="text-xs text-[#1A1A1A] underline decoration-[#A7D129] decoration-2 underline-offset-4 hover:decoration-[#96BD24] font-medium transition-colors"
             data-testid="close-definition-button"
           >
             Close

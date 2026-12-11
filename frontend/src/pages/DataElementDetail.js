@@ -61,7 +61,7 @@ const DataElementDetail = () => {
             <h2 className="text-2xl font-bold text-[#1A1A1A] mb-2">Data Element Not Found</h2>
             <button
               onClick={() => navigate('/repository?tab=elements')}
-              className="text-[#A7D129] hover:text-[#96BD24] font-medium"
+              className="text-[#1A1A1A] underline decoration-[#A7D129] decoration-2 underline-offset-4 hover:decoration-[#96BD24] font-medium"
             >
               Back to Repository
             </button>
@@ -238,7 +238,7 @@ const DataElementDetail = () => {
 
                 {/* Local Search */}
                 <div className="relative mb-6">
-                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 w-5 h-5" />
                   <input
                     type="text"
                     value={searchQuery}

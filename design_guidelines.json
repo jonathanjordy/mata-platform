@@ -3,8 +3,7 @@
     "typography": {
       "font_family": {
         "primary": "Manrope, sans-serif",
-        "secondary": "Inter, sans-serif",
-        "mono": "JetBrains Mono, monospace"
+                "mono": "JetBrains Mono, monospace"
       },
       "scale": {
         "h1": "text-5xl font-bold tracking-tight",
@@ -23,13 +22,13 @@
         "accent": "#A7D129",
         "accent_foreground": "#1A1A1A",
         "muted": "#F5F5F5",
-        "muted_foreground": "#737373",
+        "muted_foreground": "#666666",
         "border": "#E5E5E5"
       },
       "usage": {
         "primary_button": "bg-[#A7D129] text-[#1A1A1A] hover:bg-[#96BD24]",
         "secondary_button": "bg-white border border-gray-200 text-[#1A1A1A] hover:bg-gray-50",
-        "active_state": "text-[#A7D129] or border-[#A7D129]",
+        "active_state": "border-[#A7D129] or bg-[#A7D129]; active text stays #1A1A1A. Lime is never text on white (1.78:1). Lime icons and tag text use #5A7416",
         "badges": {
           "dataset": "bg-blue-50 text-blue-700 border-blue-200",
           "data_element": "bg-purple-50 text-purple-700 border-purple-200",

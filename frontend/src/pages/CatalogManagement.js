@@ -16,13 +16,13 @@ const CatalogManagement = () => {
             <div className="max-w-md mx-auto space-y-6">
               <div className="flex justify-center gap-6">
                 <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center">
-                  <Database className="w-8 h-8 text-gray-400" />
+                  <Database className="w-8 h-8 text-gray-500" />
                 </div>
                 <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center">
-                  <Settings className="w-8 h-8 text-gray-400" />
+                  <Settings className="w-8 h-8 text-gray-500" />
                 </div>
                 <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center">
-                  <Clock className="w-8 h-8 text-gray-400" />
+                  <Clock className="w-8 h-8 text-gray-500" />
                 </div>
               </div>
               <div>
