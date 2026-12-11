@@ -10,7 +10,8 @@
         "h2": "text-3xl font-semibold tracking-tight",
         "h3": "text-2xl font-semibold",
         "body": "text-base leading-relaxed",
-        "small": "text-sm font-medium text-muted-foreground"
+        "small": "text-sm font-medium text-muted-foreground",
+        "label": "text-xs font-medium text-gray-500 (12px is the smallest text size anywhere)"
       }
     },
     "colors": {
@@ -68,7 +69,7 @@
     },
     "tables": {
       "style": "Clean rows, generous padding, minimal vertical lines",
-      "header": "text-xs uppercase tracking-wider text-gray-500 font-semibold"
+      "header": "text-xs font-semibold text-gray-500, sentence or title case: never all capitals, never letter-spaced"
     }
   },
   "pages": {

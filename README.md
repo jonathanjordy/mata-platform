@@ -54,15 +54,10 @@ GAMMA adheres to a strict, premium minimalist design language:
 
 ## 🛠️ Technology Stack
 
-### Frontend (Next.js)
 *   **Core**: Next.js 16 (App Router), React 19
+*   **Structure**: Modular monolith with four modules: Business Metadata, Catalog, Marketplace and Approvals
 *   **Styles**: Tailwind CSS, shadcn/ui, design rules in `design_guidelines.json`
 *   **Icons**: Lucide React
-
-### Backend (FastAPI + MongoDB - Configured/Planned)
-*   **Core**: FastAPI (Python 3.x)
-*   **Database**: MongoDB (via `MONGO_URL` and `DB_NAME` environment variables)
-*   **Server**: Uvicorn
 
 ---
 
@@ -71,18 +66,15 @@ GAMMA adheres to a strict, premium minimalist design language:
 ### Environment Prerequisites
 GAMMA uses a dedicated Anaconda environment named `n-metadata-management` to manage Node.js versions and dependencies.
 
-### Frontend Installation & Startup
+### Installation & Startup
 ```bash
 # 1. Activate the conda environment
 conda activate n-metadata-management
 
-# 2. Navigate to the frontend directory
-cd frontend
-
-# 3. Install packages
+# 2. Install packages
 npm install
 
-# 4. Start the local development server
+# 3. Start the local development server
 npm run dev
 ```
 The application will launch on [http://localhost:3000](http://localhost:3000) with hot-reloading enabled.
@@ -90,23 +82,6 @@ The application will launch on [http://localhost:3000](http://localhost:3000) wi
 ### Build Production Bundle
 To compile and optimize the app for production:
 ```bash
-conda run -n n-metadata-management --cwd frontend npm run build
+conda run -n n-metadata-management npm run build
 ```
-This builds the app into the `frontend/.next` directory. Run `npm start` to serve it.
-
-### Backend Installation & Startup
-```bash
-# 1. Navigate to the backend directory
-cd backend
-
-# 2. Install requirements
-pip install -r requirements.txt
-
-# 3. Configure environment variables in backend/.env
-# MONGO_URL=mongodb://localhost:27017
-# DB_NAME=gamma_metadata
-
-# 4. Run the API development server
-uvicorn server:app --reload
-```
-The FastAPI application runs on Port 8000 by default, exposing interactive API documentation at `http://localhost:8000/docs`.
+This builds the app into the `.next` directory. Run `npm start` to serve it.

@@ -1,0 +1,273 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import DefinitionCell from '@/components/DefinitionCell';
+import { Search, ArrowUpDown, Filter, ChevronDown, Plus } from 'lucide-react';
+
+const MetadataRepository = ({ datasets, dataElements }) => {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const activeTab = searchParams.get('tab') === 'elements' ? 'elements' : 'datasets';
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(8);
+  const [showItemsDropdown, setShowItemsDropdown] = useState(false);
+
+  // Back to page 1 whenever the tab changes, including through the browser's back button
+  const [pagedTab, setPagedTab] = useState(activeTab);
+  if (pagedTab !== activeTab) {
+    setPagedTab(activeTab);
+    setCurrentPage(1);
+  }
+
+  const data = activeTab === 'datasets' ? datasets : dataElements;
+  
+  // Filter data based on search
+  const filteredData = data.filter(item => {
+    const query = searchQuery.toLowerCase();
+    return (
+      item.name.toLowerCase().includes(query) ||
+      item.definition.toLowerCase().includes(query) ||
+      item.dataOwner.toLowerCase().includes(query)
+    );
+  });
+
+  // Pagination
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedData = filteredData.slice(startIndex, startIndex + itemsPerPage);
+
+  const handleTabChange = (tab) => {
+    window.history.pushState(null, '', `?tab=${tab}`);
+  };
+
+  const handleSearchChange = (value) => {
+    setSearchQuery(value);
+    setCurrentPage(1);
+  };
+
+  const handleItemsPerPageChange = (value) => {
+    setItemsPerPage(value);
+    setCurrentPage(1);
+    setShowItemsDropdown(false);
+  };
+
+  const getConfidentialityBadge = (level) => {
+    const number = level.slice(-1);
+    return `badge badge-c${number}`;
+  };
+
+  return (
+    <div className="min-h-screen bg-white" data-testid="metadata-repository-page">
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Header with Add Metadata Button */}
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A]">Metadata Repository</h1>
+          <button
+            onClick={() => router.push('/metadata-submission')}
+            className="flex items-center gap-2 px-4 py-2 bg-[#A7D129] text-[#1A1A1A] font-medium rounded-lg hover:bg-[#96BD24] transition-colors"
+            data-testid="add-metadata-button"
+          >
+            <Plus className="w-4 h-4" />
+            Add Metadata
+          </button>
+        </div>
+
+        <p className="text-gray-600 mb-8">Browse and manage your enterprise data catalog</p>
+
+        {/* Pill Tab Navigation */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="pill-nav" data-testid="tab-navigation">
+            <button
+              onClick={() => handleTabChange('datasets')}
+              className={activeTab === 'datasets' ? 'active' : ''}
+              data-testid="tab-datasets"
+            >
+              Datasets
+            </button>
+            <button
+              onClick={() => handleTabChange('elements')}
+              className={activeTab === 'elements' ? 'active' : ''}
+              data-testid="tab-data-elements"
+            >
+              Data Elements
+            </button>
+          </div>
+
+          {/* Controls */}
+          <div className="flex items-center gap-3">
+            {/* Items per page selector */}
+            <div className="relative">
+              <button
+                onClick={() => setShowItemsDropdown(!showItemsDropdown)}
+                className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium text-gray-600"
+                data-testid="items-per-page-button"
+              >
+                {itemsPerPage} per page
+                <ChevronDown className="w-4 h-4" />
+              </button>
+              {showItemsDropdown && (
+                <div className="absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-10" data-testid="items-per-page-dropdown">
+                  {[8, 16, 24, 50].map((value) => (
+                    <button
+                      key={value}
+                      onClick={() => handleItemsPerPageChange(value)}
+                      className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-50 transition-colors ${
+                        itemsPerPage === value ? 'text-[#1A1A1A] font-semibold bg-[#A7D129]/15' : 'text-gray-600'
+                      }`}
+                      data-testid={`items-option-${value}`}
+                    >
+                      {value} items
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <button
+              className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              data-testid="sort-button"
+            >
+              <ArrowUpDown className="w-5 h-5 text-gray-600" />
+            </button>
+            <button
+              className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              data-testid="filter-button"
+            >
+              <Filter className="w-5 h-5 text-gray-600" />
+            </button>
+          </div>
+        </div>
+
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 w-5 h-5" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              placeholder={`Search ${activeTab}...`}
+              data-testid="repository-search-input"
+              className="w-full h-12 pl-10 pr-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent"
+            />
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="bg-white border border-gray-100 rounded-lg overflow-hidden" data-testid="data-table">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b border-gray-100">
+                <tr>
+                  {activeTab === 'datasets' ? (
+                    <>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Dataset Name</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Definition</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Type</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Owner</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Confidentiality</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Last Updated</th>
+                    </>
+                  ) : (
+                    <>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Element Name</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Definition</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Type</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Domain</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Owner</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Confidentiality</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Last Updated</th>
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {paginatedData.map((item) => (
+                  <tr
+                    key={item.id}
+                    className="hover:bg-gray-50 transition-colors cursor-pointer"
+                    onClick={() => {
+                      if (activeTab === 'datasets') {
+                        router.push(`/repository/dataset/${item.id}`);
+                      } else {
+                        router.push(`/repository/element/${item.id}`);
+                      }
+                    }}
+                    data-testid={`table-row-${item.id}`}
+                  >
+                    <td className="px-6 py-4">
+                      <div className="font-medium text-[#1A1A1A]">{item.name}</div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <DefinitionCell definition={item.definition} maxLength={60} />
+                    </td>
+                    {activeTab === 'datasets' ? (
+                      <td className="px-6 py-4">
+                        <span className="badge badge-dataset">{item.type}</span>
+                      </td>
+                    ) : (
+                      <>
+                        <td className="px-6 py-4">
+                          <span className="badge badge-data-element">{item.dataType}</span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className="badge badge-dataset">{item.dataDomain}</span>
+                        </td>
+                      </>
+                    )}
+                    <td className="px-6 py-4 text-sm text-gray-600">{item.dataOwner}</td>
+                    <td className="px-6 py-4">
+                      <span className={getConfidentialityBadge(item.confidentialityLevel)}>
+                        {item.confidentialityLevel}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-600">{item.lastUpdated}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="mt-6 flex items-center justify-center gap-2" data-testid="pagination">
+            <button
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              data-testid="pagination-prev"
+              className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              Previous
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                data-testid={`pagination-page-${page}`}
+                className={`px-4 py-2 border rounded-lg text-sm font-medium transition-colors ${
+                  currentPage === page
+                    ? 'bg-[#A7D129] text-[#1A1A1A] border-[#A7D129]'
+                    : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+            <button
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              data-testid="pagination-next"
+              className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default MetadataRepository;
