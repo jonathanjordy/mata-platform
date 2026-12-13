@@ -19,7 +19,7 @@ export default async function DataElementPage({ params, searchParams }) {
   return (
     <DataElementDetail
       dataElement={dataElement}
-      sourceDataset={sourceDataset && { id: sourceDataset.id, name: sourceDataset.name }}
+      sourceDataset={sourceDataset && { id: sourceDataset.id, title: sourceDataset.title }}
     />
   );
 }

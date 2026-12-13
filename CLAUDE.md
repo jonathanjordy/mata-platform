@@ -6,11 +6,11 @@ Enterprise metadata management and data marketplace. One Next.js app serves both
 
 Next.js 16 (App Router), React 19, Tailwind 3, shadcn/ui. Plain JavaScript, not TypeScript.
 
-- `src/app/`: routes. Each `page.js` is thin: it reads URL params, gets data from a module, and renders one of that module's views. `layout.js` adds the header and sidebar to every page. The home page and the Admin Panel placeholder also live here.
-- `src/modules/`: the app's four areas (see Modules)
+- `src/app/`: routes. Each `page.js` is thin: it reads URL params, gets data from a module, and renders one of that module's views. `layout.js` adds the header and sidebar to every page except Help. The home page and the Help pages (`help/`) also live here.
+- `src/modules/`: the app's five areas (see Modules)
 - `src/components/`: UI shared by every module. `ui/` holds shadcn/ui components; only the ones in use are kept, add more with `npx shadcn add <name>`.
 - `@/` is an alias for `src/`
-- `docs/`: documentation. `PRD.md` holds the product requirements, and `ERD.md` the planned database design.
+- `docs/`: documentation. `PRD.md` holds the product requirements, `ERD.md` the planned database design, and `TODO.md` everything agreed but not built yet.
 - `design_guidelines.json`: short local copy of the design rules (see Rules)
 
 ## Commands
@@ -28,19 +28,21 @@ There are no automated tests yet. Check changes with lint, a build, and by openi
 
 ## Modules
 
-GAMMA is a modular monolith: one app, split into modules that stay out of each other's way.
+GAMMA is a modular monolith: one app, split into five modules that stay out of each other's way.
 
 | Module | Owns |
 |---|---|
-| `business-metadata` | What data means: datasets, data elements, search, Add Metadata. Its page is called Metadata Repository, at `/repository` |
+| `business-metadata` | What data means: datasets, data elements, search, and Configure Metadata (add new metadata, or edit what is approved). Its page is called Metadata Repository, at `/repository` |
 | `catalog` | Where data lives (technical metadata): Data Catalog, table details, Catalog Management |
 | `marketplace` | Data Marketplace |
 | `approvals` | Approval Management |
+| `admin` | The Admin Panel, at `/admin`, and what it sets: divisions with their data steward and data owner, people and their roles, and the lists forms offer (data domains, data types, dataset types, confidentiality levels, categories). Other modules read these from it |
 
 Each module folder contains:
 
 - `index.js`: its public functions, all async and server-only. This is the only file that touches the module's data, so replacing mock data with a database should not change any view.
 - `mockData.js`: its data, read only by `index.js`
+  - Data that actions change (tickets, submitted datasets and data elements, admin settings) is kept with `sampleStore` from `src/lib/sampleStore.js`. Changes last while you move around inside GAMMA; reloading a page brings the sample data back, so nothing tried out is kept. Help pages are the exception: `src/proxy.js` marks them so that opening Help in a new tab keeps what was tried out. Every public function that uses such data first awaits the store's `sync()`. To change the defaults, edit `mockData.js`.
 - `views/`: its pages. Views get all their data through props from `page.js`; they never import it.
 
 Modules use each other only through `@/modules/<name>`. ESLint enforces these boundaries; fix the import rather than disabling the rule.
@@ -73,4 +75,12 @@ The essentials:
 - **Cards:** subtle transition, `hover:border-[#A7D129]`.
 - **Icons:** `lucide-react` only.
 - **Test IDs:** every interactive element has a `data-testid`.
-- **Mock data:** realistic banking and finance terms, such as `Customer_Credit_Score` or `Daily_Transaction_Log`.
+- **Mock data:** realistic business terms, such as Customer Credit Score or Daily Transaction Log. GAMMA is for any enterprise, not only banks: the sample company happens to be a bank, but no product text, help page or default setting may assume one. Datasets and data elements have business names in words, without underscores; only technical names such as tables, columns and aliases use them.
+
+## Product docs
+
+- `docs/PRD.md` is the source of truth for what GAMMA does: roles, business rules and the roadmap. The approval workflow is its section 7, with rules numbered AP-1, AP-2 and so on; quote those numbers in code comments and commits.
+- `docs/ERD.md` shows how the data is stored. When a flow changes, update both.
+- The Admin Panel's rules are in the PRD's section 6.8, numbered AD-1, AD-2 and so on.
+- The Help pages (`src/app/help/content/`, one file per topic) explain GAMMA to its users. When a rule, field or page they describe changes, update the topic too.
+- `docs/TODO.md` lists everything agreed but not built yet, by phase. Its **Later** topics aren't built until the user picks them up. When something is built, take it off `TODO.md` and mark the PRD section Built.

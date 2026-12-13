@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, Filter, Table2, Database, Server, Workflow, Box, ChevronRight, ChevronLeft } from 'lucide-react';
+import { Search, Filter, Table2, Database, Server, Workflow, Box, ChevronRight, ChevronLeft, Link2 } from 'lucide-react';
+import { getTypeBadgeClass } from './assetTypes';
 
 const assetTypes = [
   { key: 'All', icon: Box, label: 'All Assets' },
@@ -13,56 +14,13 @@ const assetTypes = [
   { key: 'Service', icon: Box, label: 'Services' }
 ];
 
-const getTypeBadgeClass = (type) => {
-  switch (type) {
-    case 'Table': return 'bg-blue-50 text-blue-700 border-blue-200';
-    case 'Stored Procedure': return 'bg-violet-50 text-violet-700 border-violet-200';
-    case 'Database': return 'bg-teal-50 text-teal-700 border-teal-200';
-    case 'Database Schema': return 'bg-amber-50 text-amber-700 border-amber-200';
-    case 'Service': return 'bg-rose-50 text-rose-700 border-rose-200';
-    default: return 'bg-gray-50 text-gray-700 border-gray-200';
-  }
-};
-
 const ITEMS_PER_PAGE = 8;
 
-const OwnerPills = ({ owners }) => {
-  const visible = owners.slice(0, 3);
-  const remaining = owners.length - 3;
-  return (
-    <div className="flex items-center gap-1.5 flex-wrap">
-      {visible.map(o => (
-        <span key={o} className="px-2 py-0.5 bg-gray-100 border border-gray-200 rounded text-xs font-medium text-gray-600">{o}</span>
-      ))}
-      {remaining > 0 && (
-        <span className="px-2 py-0.5 border border-[#A7D129] rounded text-xs font-medium text-[#5A7416] cursor-pointer hover:bg-[#A7D129]/10 transition-colors">
-          +{remaining} more
-        </span>
-      )}
-    </div>
-  );
-};
-
-const DomainPills = ({ domains }) => {
-  const visible = domains.slice(0, 2);
-  const remaining = domains.length - 2;
-  return (
-    <div className="flex items-center gap-1.5 flex-wrap">
-      {visible.map(d => (
-        <span key={d} className="px-2 py-0.5 bg-gray-100 border border-gray-200 rounded text-xs font-medium text-gray-600">{d}</span>
-      ))}
-      {remaining > 0 && (
-        <span className="px-2 py-0.5 border border-[#A7D129] rounded text-xs font-medium text-[#5A7416] cursor-pointer hover:bg-[#A7D129]/10 transition-colors">
-          +{remaining} more
-        </span>
-      )}
-    </div>
-  );
-};
-
-const DataCatalog = ({ assets }) => {
+const DataCatalog = ({ assets, initialType = 'All' }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedType, setSelectedType] = useState('All');
+  const [selectedType, setSelectedType] = useState(
+    assetTypes.some((t) => t.key === initialType) ? initialType : 'All',
+  );
   const [currentPage, setCurrentPage] = useState(1);
   const router = useRouter();
 
@@ -82,9 +40,9 @@ const DataCatalog = ({ assets }) => {
       items = items.filter(i =>
         i.name.toLowerCase().includes(q) ||
         i.source.toLowerCase().includes(q) ||
-        i.description.toLowerCase().includes(q) ||
-        i.owners.some(o => o.toLowerCase().includes(q)) ||
-        i.domains.some(d => d.toLowerCase().includes(q))
+        // A table linked to a dataset can also be found by the dataset's definition and owner division.
+        Boolean(i.dataset?.definition.toLowerCase().includes(q)) ||
+        Boolean(i.dataset?.ownerDivision.toLowerCase().includes(q))
       );
     }
     return items;
@@ -96,6 +54,8 @@ const DataCatalog = ({ assets }) => {
   const handleTypeChange = (type) => {
     setSelectedType(type);
     setCurrentPage(1);
+    // Keep the type in the URL, so a breadcrumb or a shared link opens the same list.
+    window.history.replaceState(null, '', type === 'All' ? '/catalog' : `/catalog?type=${encodeURIComponent(type)}`);
   };
 
   return (
@@ -115,7 +75,7 @@ const DataCatalog = ({ assets }) => {
               type="text"
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              placeholder="Looking for specific data?"
+              placeholder="Search by name or location"
               className="w-full h-12 pl-10 pr-4 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent text-sm"
               data-testid="catalog-search-input"
             />
@@ -175,39 +135,43 @@ const DataCatalog = ({ assets }) => {
                     className="bg-white border border-gray-200 rounded-xl p-5 hover:border-[#A7D129] transition-all hover:shadow-sm"
                     data-testid={`catalog-card-${item.id}`}
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         {/* Source Path */}
                         <p className="text-xs text-gray-500 mb-1.5 font-mono truncate">{item.source}</p>
 
                         {/* Name + Type Badge */}
-                        <div className="flex items-center gap-2.5 mb-2">
+                        <div className="flex items-center gap-2.5">
                           <h3 className="text-base font-bold text-[#1A1A1A]">{item.name}</h3>
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getTypeBadgeClass(item.type)}`}>
                             {item.type}
                           </span>
                         </div>
 
-                        {/* Description */}
-                        <p className="text-sm text-gray-500 leading-relaxed mb-4 line-clamp-2">{item.description}</p>
-
-                        {/* Owner + Domain Row */}
-                        <div className="flex items-center gap-6">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-gray-500">Owner:</span>
-                            <OwnerPills owners={item.owners} />
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-gray-500">Domain:</span>
-                            <DomainPills domains={item.domains} />
-                          </div>
-                        </div>
+                        {/* Only a table linked to a dataset has a definition and owner, taken from that dataset. */}
+                        {item.dataset && (
+                          <>
+                            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-gray-600" data-testid={`catalog-definition-${item.id}`}>
+                              {item.dataset.definition}
+                            </p>
+                            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                              <p className="flex items-center gap-1.5 text-gray-500">
+                                <Link2 className="h-3.5 w-3.5 shrink-0" role="img" aria-label="Linked dataset" />
+                                {item.dataset.title}
+                              </p>
+                              <dl className="flex items-center gap-2">
+                                <dt className="font-medium text-gray-500">Data Owner</dt>
+                                <dd className="text-gray-900">{item.dataset.ownerDivision}</dd>
+                              </dl>
+                            </div>
+                          </>
+                        )}
                       </div>
 
                       {/* View Detail */}
                       <button
                         onClick={() => router.push(`/catalog/table/${item.id}`)}
-                        className="shrink-0 flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 hover:border-[#A7D129] hover:text-[#1A1A1A] transition-all mt-4"
+                        className="shrink-0 flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 hover:border-[#A7D129] hover:text-[#1A1A1A] transition-all"
                         data-testid={`view-detail-${item.id}`}
                       >
                         View Detail

@@ -1,18 +1,27 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Field from '@/components/Field';
 import FieldGroup from '@/components/FieldGroup';
 import GovernanceSidebar from './GovernanceSidebar';
-import { ArrowLeft, Edit, Archive, Search, CheckCircle, XCircle } from 'lucide-react';
+import { ArrowLeft, Search, CheckCircle, XCircle } from 'lucide-react';
+
+// The operational facts, one per row, in this order.
+const OPERATIONAL_FIELDS = [
+  { key: 'backupCriteria', label: 'Backup Criteria' },
+  { key: 'restoreCriteria', label: 'Restore Criteria' },
+  { key: 'logsCriteria', label: 'Logs Criteria' },
+  { key: 'slaRules', label: 'SLA Rules' },
+];
 
 const DataElementDetail = ({ dataElement, sourceDataset }) => {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { relationships, operationalMetadata, governance } = dataElement;
+  const { usedInDatasets, operationalMetadata, governance } = dataElement;
 
   // Build dynamic breadcrumbs based on where user came from
   const buildBreadcrumbs = () => {
@@ -25,7 +34,7 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
       return [
         ...baseCrumbs,
         { label: 'Datasets', href: '/repository?tab=datasets' },
-        { label: sourceDataset.name, href: `/repository/dataset/${sourceDataset.id}` },
+        { label: sourceDataset.title, href: `/repository/dataset/${sourceDataset.id}` },
         { label: dataElement.name }
       ];
     } else {
@@ -38,15 +47,10 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
     }
   };
 
-  // Filter relationships by search
-  const filteredRelationships = relationships.filter(item => {
-    const query = searchQuery.toLowerCase();
-    return (
-      item.entityName.toLowerCase().includes(query) ||
-      item.entityType.toLowerCase().includes(query) ||
-      item.relationshipType.toLowerCase().includes(query)
-    );
-  });
+  const query = searchQuery.toLowerCase();
+  const filteredDatasets = usedInDatasets.filter((dataset) =>
+    [dataset.title, dataset.type, dataset.ownerDivision].some((field) => field.toLowerCase().includes(query))
+  );
 
   return (
     <div className="min-h-screen bg-[#FAFAFA]" data-testid="data-element-detail-page">
@@ -64,22 +68,6 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
             <ArrowLeft className="w-4 h-4" />
             Back to Metadata Repository
           </button>
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
-              data-testid="edit-button"
-            >
-              <Edit className="w-4 h-4" />
-              Edit Data Element
-            </button>
-            <button
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
-              data-testid="archive-button"
-            >
-              <Archive className="w-4 h-4" />
-              Archive Data Element
-            </button>
-          </div>
         </div>
 
         {/* Two Column Layout */}
@@ -111,9 +99,8 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
 
               <FieldGroup title="Business Context" testId="group-business-context">
                 <Field label="Data Owner">{dataElement.dataOwner}</Field>
-                <Field label="Data Producer">{governance.dataProducerDivision}</Field>
+                <Field label="Data Producer">{governance.dataProducer}</Field>
                 <Field label="Data Domain">{dataElement.dataDomain}</Field>
-                <Field label="Category">{dataElement.category}</Field>
               </FieldGroup>
 
               <FieldGroup title="Data Format" testId="group-data-format">
@@ -150,11 +137,13 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
               </FieldGroup>
             </div>
 
-            {/* Section 2: Entity Relationship */}
-            <div className="bg-white rounded-lg border border-gray-200 p-8" data-testid="entity-relationships">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-semibold text-[#1A1A1A]">Entity Relationship</h2>
-                <span className="text-sm text-gray-500">{relationships.length} relationships</span>
+            {/* Section 2: Used in Datasets */}
+            <div className="bg-white rounded-lg border border-gray-200 p-8" data-testid="used-in-datasets">
+              <div className="flex items-center justify-between gap-4 mb-6">
+                <h2 className="text-2xl font-semibold text-[#1A1A1A]">Used in Datasets</h2>
+                <span className="text-sm text-gray-500" data-testid="used-in-datasets-count">
+                  {usedInDatasets.length} {usedInDatasets.length === 1 ? 'dataset' : 'datasets'}
+                </span>
               </div>
 
               {/* Local Search */}
@@ -164,64 +153,60 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search relationships..."
-                  data-testid="relationships-search"
+                  placeholder="Search by dataset name, type or owner"
+                  aria-label="Search datasets"
+                  data-testid="used-in-datasets-search"
                   className="w-full h-12 pl-12 pr-4 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent focus:bg-white transition-colors"
                 />
               </div>
 
-              {/* Relationship Table */}
               <div className="border border-gray-200 rounded-lg overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead className="bg-gray-50 border-b border-gray-200">
                       <tr>
-                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">
-                          Entity Name
-                        </th>
-                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">
-                          Entity Type
-                        </th>
-                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">
-                          Relationship Type
-                        </th>
+                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Dataset Name</th>
+                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Dataset Type</th>
+                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Owner</th>
+                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Confidentiality</th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-100">
-                      {filteredRelationships.length > 0 ? (
-                        filteredRelationships.map((rel, index) => (
+                      {filteredDatasets.length > 0 ? (
+                        filteredDatasets.map((dataset) => (
                           <tr
-                            key={index}
+                            key={dataset.id}
                             className="hover:bg-gray-50 transition-colors cursor-pointer"
-                            onClick={() => {
-                              if (rel.entityType === 'Dataset') {
-                                router.push(`/repository/dataset/${rel.entityId}`);
-                              } else {
-                                // Preserve breadcrumb when navigating to another element from this element
-                                router.push(`/repository/element/${rel.entityId}${sourceDataset ? `?fromDataset=${sourceDataset.id}` : ''}`);
-                              }
-                            }}
-                            data-testid={`relationship-${index}`}
+                            onClick={() => router.push(`/repository/dataset/${dataset.id}`)}
+                            data-testid={`used-in-dataset-${dataset.id}`}
                           >
                             <td className="px-6 py-4">
-                              <div className="font-medium text-[#1A1A1A]">{rel.entityName}</div>
+                              <Link
+                                href={`/repository/dataset/${dataset.id}`}
+                                onClick={(event) => event.stopPropagation()}
+                                className="font-medium text-[#1A1A1A] underline-offset-4 decoration-2 decoration-[#A7D129] hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A7D129]"
+                                data-testid={`used-in-dataset-link-${dataset.id}`}
+                              >
+                                {dataset.title}
+                              </Link>
                             </td>
                             <td className="px-6 py-4">
-                              <span className={`badge ${rel.entityType === 'Dataset' ? 'badge-dataset' : 'badge-data-element'}`}>
-                                {rel.entityType}
-                              </span>
+                              <span className="badge badge-dataset">{dataset.type}</span>
                             </td>
+                            <td className="px-6 py-4 text-sm text-gray-600">{dataset.ownerDivision}</td>
                             <td className="px-6 py-4">
-                              <span className="text-sm text-gray-700 px-3 py-1 bg-gray-50 rounded-full border border-gray-200">
-                                {rel.relationshipType}
+                              <span className={`badge badge-c${dataset.confidentialityLevel.slice(-1)}`}>
+                                {dataset.confidentialityLevel}
                               </span>
                             </td>
                           </tr>
                         ))
                       ) : (
                         <tr>
-                          <td colSpan="3" className="px-6 py-12 text-center text-gray-500">
-                            No relationships found
+                          <td colSpan="4" className="px-6 py-12 text-center text-sm text-gray-500">
+                            {usedInDatasets.length > 0
+                              ? 'No datasets match your search.'
+                              : 'No dataset in the repository uses this data element yet.'}
                           </td>
                         </tr>
                       )}
@@ -234,13 +219,18 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
             {/* Section 3: Operational Metadata */}
             {operationalMetadata && (
               <div className="bg-white rounded-lg border border-gray-200 p-8" data-testid="operational-metadata">
-                <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-6">Operational Metadata</h2>
-                
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
-                  <Field label="Backup Criteria">{operationalMetadata.backupCriteria}</Field>
-                  <Field label="Restore Criteria">{operationalMetadata.restoreCriteria}</Field>
-                  <Field label="Logs Criteria">{operationalMetadata.logsCriteria}</Field>
-                  <Field label="SLA Rules">{operationalMetadata.slaRules}</Field>
+                <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-2">Operational Metadata</h2>
+
+                {/* One fact per row: a title in ink, its paragraph in gray under it. */}
+                <dl className="divide-y divide-gray-200">
+                  {OPERATIONAL_FIELDS.map(({ key, label }) => (
+                    <div key={key} className="min-w-0 py-6 last:pb-0" data-testid={`operational-${key}`}>
+                      <dt className="text-base font-semibold text-[#1A1A1A]">{label}</dt>
+                      <dd className="mt-2 text-sm leading-relaxed text-gray-600 break-words">
+                        {operationalMetadata[key] || <span className="text-gray-500">Not set</span>}
+                      </dd>
+                    </div>
+                  ))}
                 </dl>
               </div>
             )}

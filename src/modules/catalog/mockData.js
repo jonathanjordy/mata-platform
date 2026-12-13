@@ -1,140 +1,87 @@
 // Mock data for the Catalog module. Only index.js reads this file.
+// Catalog assets carry only what a scan finds: no description, owner or domain for now.
 
 export const catalogData = [
   {
     id: 'cat-001', source: 'core-banking-db / production / public',
     name: 'customer_account', type: 'Table',
-    description: 'Master table containing all customer account records including savings, current, and time deposit accounts with their balances and status.',
-    owners: ['RPT', 'SMB', 'MBD', 'DKU', 'FIN'],
-    domains: ['Domain Customer', 'Domain Account']
   },
   {
     id: 'cat-002', source: 'core-banking-db / production / public',
     name: 'transaction_history', type: 'Table',
-    description: 'Historical transaction records for all account types including deposits, withdrawals, transfers, and fee charges with timestamps.',
-    owners: ['RPT', 'OPS'],
-    domains: ['Domain Transaction']
   },
   {
     id: 'cat-003', source: 'risk-datamart / analytics / risk',
     name: 'credit_scoring_model', type: 'Stored Procedure',
-    description: 'Stored procedure that calculates credit scores based on customer demographic data, payment history, and bureau information.',
-    owners: ['Risk Dept', 'Data Science'],
-    domains: ['Domain Risk', 'Domain Credit']
   },
   {
     id: 'cat-004', source: 'loan-system-db / production / loan',
     name: 'loan_portfolio', type: 'Table',
-    description: 'Active and historical loan records with disbursement details, repayment schedules, collateral info, and current outstanding balances.',
-    owners: ['SMB', 'RPT', 'FIN', 'Risk Dept'],
-    domains: ['Domain Lending', 'Domain Risk']
   },
   {
     id: 'cat-005', source: 'dw-enterprise / warehouse / finance',
     name: 'daily_treasury_position', type: 'Table',
-    description: 'End-of-day treasury positions including liquidity ratios, interbank placements, bond portfolio valuations, and funding sources.',
-    owners: ['Treasury'],
-    domains: ['Domain Treasury', 'Domain Finance']
   },
   {
     id: 'cat-006', source: 'core-banking-db / production / public',
     name: 'sp_calculate_interest', type: 'Stored Procedure',
-    description: 'Calculates daily accrued interest for all savings and time deposit products based on tiered rate configurations.',
-    owners: ['OPS', 'FIN'],
-    domains: ['Domain Account']
   },
   {
     id: 'cat-007', source: 'fraud-detection / realtime / alerts',
     name: 'fraud_alert_signals', type: 'Table',
-    description: 'Real-time fraud detection signals from transaction monitoring including risk scores, rule triggers, and alert dispositions.',
-    owners: ['Fraud Ops', 'Compliance'],
-    domains: ['Domain Fraud', 'Domain Compliance']
   },
   {
     id: 'cat-008', source: 'core-banking-db', name: 'core-banking-db', type: 'Database',
-    description: 'Primary core banking database hosting customer, account, and transaction data for all retail and commercial banking products.',
-    owners: ['IT Infra', 'DBA Team'],
-    domains: ['Domain Core Banking']
   },
   {
     id: 'cat-009', source: 'dw-enterprise', name: 'dw-enterprise', type: 'Database',
-    description: 'Enterprise data warehouse consolidating data from all source systems for reporting, analytics, and regulatory submissions.',
-    owners: ['IT Infra', 'Data Engineering'],
-    domains: ['Domain Enterprise']
   },
   {
     id: 'cat-010', source: 'core-banking-db / production', name: 'production', type: 'Database Schema',
-    description: 'Production schema containing all operational tables, views, and stored procedures for the core banking system.',
-    owners: ['DBA Team'],
-    domains: ['Domain Core Banking']
   },
   {
     id: 'cat-011', source: 'dw-enterprise / warehouse', name: 'warehouse', type: 'Database Schema',
-    description: 'Main warehouse schema with fact and dimension tables used for enterprise analytics and management reporting.',
-    owners: ['Data Engineering'],
-    domains: ['Domain Enterprise']
   },
   {
     id: 'cat-012', source: 'dw-enterprise / warehouse / finance', name: 'regulatory_capital', type: 'Table',
-    description: 'Regulatory capital computation results including CET1 ratios, risk-weighted assets, and leverage ratios for OJK submissions.',
-    owners: ['Finance', 'Risk Dept', 'Compliance'],
-    domains: ['Domain Regulatory', 'Domain Finance']
   },
   {
     id: 'cat-013', source: 'kyc-platform / compliance / screening',
     name: 'customer_due_diligence', type: 'Table',
-    description: 'Customer KYC records with identity verification status, risk classification, PEP screening results, and document references.',
-    owners: ['Compliance', 'Onboarding'],
-    domains: ['Domain Compliance', 'Domain Customer']
   },
   {
     id: 'cat-014', source: 'digital-channel-api', name: 'digital-channel-api', type: 'Service',
-    description: 'RESTful API service powering mobile banking and internet banking platforms, handling authentication, transactions, and account inquiries.',
-    owners: ['Digital Banking', 'IT Infra'],
-    domains: ['Domain Digital']
   },
   {
     id: 'cat-015', source: 'notification-service', name: 'notification-service', type: 'Service',
-    description: 'Centralized notification service managing SMS, email, and push notification delivery for transaction alerts and marketing campaigns.',
-    owners: ['Digital Banking', 'Marketing'],
-    domains: ['Domain Digital', 'Domain Marketing']
   },
   {
     id: 'cat-016', source: 'risk-datamart / analytics / risk',
     name: 'sp_pd_lgd_calculator', type: 'Stored Procedure',
-    description: 'Computes Probability of Default and Loss Given Default parameters for IFRS 9 expected credit loss provisioning.',
-    owners: ['Risk Dept', 'Finance'],
-    domains: ['Domain Risk', 'Domain Regulatory']
   },
   {
     id: 'cat-017', source: 'loan-system-db / production / loan',
     name: 'collateral_registry', type: 'Table',
-    description: 'Registry of all collateral assets pledged against loans including property valuations, vehicle records, and guarantee instruments.',
-    owners: ['SMB', 'RPT', 'Legal'],
-    domains: ['Domain Lending']
   },
   {
     id: 'cat-018', source: 'core-banking-db / production / hr',
     name: 'employee_master', type: 'Table',
-    description: 'Employee information including branch assignment, role, authorization levels, and performance tracking for internal audit compliance.',
-    owners: ['HR', 'Internal Audit'],
-    domains: ['Domain HR', 'Domain Employee']
   },
   {
     id: 'cat-019', source: 'risk-datamart / analytics',
     name: 'analytics', type: 'Database Schema',
-    description: 'Analytics schema in the risk datamart containing scoring models, stress test results, and portfolio risk aggregations.',
-    owners: ['Data Science', 'Risk Dept'],
-    domains: ['Domain Risk']
   },
   {
     id: 'cat-020', source: 'dw-enterprise / warehouse / marketing',
     name: 'campaign_performance', type: 'Table',
-    description: 'Marketing campaign tracking data with response rates, conversion metrics, cost per acquisition, and customer segment targeting results.',
-    owners: ['Marketing', 'Digital Banking'],
-    domains: ['Domain Marketing']
   }
 ];
+
+// A table can be linked to a dataset in the Metadata Repository, and then takes its definition, owner and
+// confidentiality from it. One sample link for now; the other tables are not linked yet.
+export const tableDatasetLinks = {
+  'cat-002': 'ds-007',
+};
 
 export const tableDetailData = {
   'cat-001': { name: 'customer_account', source: 'core-banking-db / production / public', schema: 'public', database: 'core-banking-db', dbType: 'postgresql', dbIp: '10.120.5.21:5432', lastScanned: '07 Feb 2025, 02:15 AM', lastScannedBy: 'scheduler-svc' },
@@ -522,54 +469,136 @@ const generateDataSamples = () => {
 
 export const dataSamples = generateDataSamples();
 
-// Lineage mock data showing data flows, node configurations, and attributes
+// Lineage mock data. Each lineage has:
+// - focus: the node that is the table being viewed
+// - nodes: tables, ETL jobs and APIs, each with the columns (or fields) it holds
+// - edges: table-level flow, from one node to the next
+// - columnEdges: column-level flow, from a column of one node to a column of the next,
+//   with the transformation applied on the way ('Direct' when it is copied as is)
+// A node with an assetId is itself in the Data Catalog, so the explorer can link to it.
+const col = (from, fromCol, to, toCol, transform = 'Direct') => ({ from, fromCol, to, toCol, transform });
+
 export const tableLineageData = {
   'cat-001': {
+    focus: 'node-customer-account',
     nodes: [
-      { id: 'node-crm-api', label: 'CRM API Gateway', type: 'api', logo: 'globe', system: 'External CRM System', x: 50, y: 150, columns: ['cust_id', 'full_name', 'email_address', 'contact_no'] },
-      { id: 'node-crm-ingest', label: 'crm_ingest_service', type: 'etl', logo: 'cpu', system: 'Python ETL Ingest', x: 450, y: 150, columns: ['job_id', 'records_processed', 'status'] },
-      { id: 'node-customer-account', label: 'customer_account', type: 'table', logo: 'postgres', system: 'core-banking-db / public', x: 850, y: 150, columns: ['customer_id', 'customer_name', 'customer_address', 'title_id', 'gender', 'date_of_birth', 'branch_code', 'hire_date', 'status'] },
-      { id: 'node-customer-reconciler', label: 'monthly_reconciler', type: 'etl', logo: 'cpu', system: 'Airflow / Spark', x: 1250, y: 150, columns: ['run_id', 'reconciled_amount', 'variance'] },
-      { id: 'node-regulatory-capital', label: 'regulatory_capital', type: 'table', logo: 'postgres', system: 'dw-enterprise / finance', x: 1650, y: 150, columns: ['capital_id', 'reporting_period', 'CET1_capital_billion', 'Tier1_capital_billion', 'total_capital_billion', 'RWA_billion', 'CAR_pct', 'compliance_status'] }
+      { id: 'node-crm-api', label: 'CRM API Gateway', type: 'api', logo: 'globe', system: 'External CRM System', columns: ['cust_id', 'full_name', 'email_address', 'contact_no', 'postal_address', 'birth_date', 'gender_code', 'home_branch'] },
+      { id: 'node-crm-ingest', label: 'crm_ingest_service', type: 'etl', logo: 'cpu', system: 'Python ETL Ingest', columns: ['customer_id', 'customer_name', 'email', 'phone', 'customer_address', 'date_of_birth', 'gender', 'branch_code'] },
+      { id: 'node-customer-account', label: 'customer_account', type: 'table', logo: 'postgres', system: 'core-banking-db / public', assetId: 'cat-001', columns: ['customer_id', 'customer_name', 'customer_address', 'gender', 'date_of_birth', 'branch_code', 'account_status', 'current_balance', 'opened_date'] },
+      { id: 'node-customer-reconciler', label: 'monthly_reconciler', type: 'etl', logo: 'cpu', system: 'Airflow / Spark', columns: ['customer_id', 'branch_code', 'segment', 'exposure_amount', 'reconciled_amount', 'variance'] },
+      { id: 'node-regulatory-capital', label: 'regulatory_capital', type: 'table', logo: 'postgres', system: 'dw-enterprise / finance', assetId: 'cat-012', columns: ['capital_id', 'reporting_period', 'CET1_capital_billion', 'Tier1_capital_billion', 'total_capital_billion', 'RWA_billion', 'CAR_pct', 'compliance_status'] },
     ],
     edges: [
       { from: 'node-crm-api', to: 'node-crm-ingest' },
       { from: 'node-crm-ingest', to: 'node-customer-account' },
       { from: 'node-customer-account', to: 'node-customer-reconciler' },
-      { from: 'node-customer-reconciler', to: 'node-regulatory-capital' }
-    ]
+      { from: 'node-customer-reconciler', to: 'node-regulatory-capital' },
+    ],
+    columnEdges: [
+      col('node-crm-api', 'cust_id', 'node-crm-ingest', 'customer_id', 'Renamed'),
+      col('node-crm-api', 'full_name', 'node-crm-ingest', 'customer_name', 'Trimmed and set in title case'),
+      col('node-crm-api', 'email_address', 'node-crm-ingest', 'email', 'Lowercased'),
+      col('node-crm-api', 'contact_no', 'node-crm-ingest', 'phone', 'Formatted as E.164'),
+      col('node-crm-api', 'postal_address', 'node-crm-ingest', 'customer_address', 'Standardised address'),
+      col('node-crm-api', 'birth_date', 'node-crm-ingest', 'date_of_birth', 'Parsed to a date'),
+      col('node-crm-api', 'gender_code', 'node-crm-ingest', 'gender', 'Code mapped to label'),
+      col('node-crm-api', 'home_branch', 'node-crm-ingest', 'branch_code', 'Looked up in the branch list'),
+      col('node-crm-ingest', 'customer_id', 'node-customer-account', 'customer_id'),
+      col('node-crm-ingest', 'customer_name', 'node-customer-account', 'customer_name'),
+      col('node-crm-ingest', 'customer_address', 'node-customer-account', 'customer_address'),
+      col('node-crm-ingest', 'gender', 'node-customer-account', 'gender'),
+      col('node-crm-ingest', 'date_of_birth', 'node-customer-account', 'date_of_birth'),
+      col('node-crm-ingest', 'branch_code', 'node-customer-account', 'branch_code'),
+      col('node-customer-account', 'customer_id', 'node-customer-reconciler', 'customer_id'),
+      col('node-customer-account', 'branch_code', 'node-customer-reconciler', 'branch_code'),
+      col('node-customer-account', 'account_status', 'node-customer-reconciler', 'segment', 'Grouped by account status'),
+      col('node-customer-account', 'current_balance', 'node-customer-reconciler', 'exposure_amount', 'Summed per customer'),
+      col('node-customer-account', 'current_balance', 'node-customer-reconciler', 'reconciled_amount', 'Matched to the general ledger'),
+      col('node-customer-account', 'current_balance', 'node-customer-reconciler', 'variance', 'Ledger balance minus account balance'),
+      col('node-customer-reconciler', 'reconciled_amount', 'node-regulatory-capital', 'CET1_capital_billion', 'Summed, in billions'),
+      col('node-customer-reconciler', 'reconciled_amount', 'node-regulatory-capital', 'Tier1_capital_billion', 'Summed, in billions'),
+      col('node-customer-reconciler', 'reconciled_amount', 'node-regulatory-capital', 'total_capital_billion', 'Summed, in billions'),
+      col('node-customer-reconciler', 'exposure_amount', 'node-regulatory-capital', 'RWA_billion', 'Risk-weighted and summed'),
+      col('node-customer-reconciler', 'exposure_amount', 'node-regulatory-capital', 'CAR_pct', 'Total capital divided by RWA'),
+      col('node-customer-reconciler', 'reconciled_amount', 'node-regulatory-capital', 'CAR_pct', 'Total capital divided by RWA'),
+      col('node-customer-reconciler', 'variance', 'node-regulatory-capital', 'compliance_status', 'Flagged above the variance limit'),
+    ],
   },
   'cat-002': {
+    focus: 'node-txn-history',
     nodes: [
-      { id: 'node-atm-switch', label: 'ATM Switch ISO-8583', type: 'api', logo: 'layers', system: 'ATM Terminal Gateway', x: 50, y: 50, columns: ['card_no', 'terminal_id', 'txn_amount', 'txn_time'] },
-      { id: 'node-mobile-api', label: 'Mobile Banking Gateway', type: 'api', logo: 'globe', system: 'M-Banking Backend', x: 50, y: 250, columns: ['user_id', 'device_ip', 'amount', 'timestamp'] },
-      { id: 'node-txn-ingest', label: 'realtime_txn_processor', type: 'etl', logo: 'cpu', system: 'Kafka / Flink Ingest', x: 450, y: 150, columns: ['partition_id', 'event_time', 'payload'] },
-      { id: 'node-txn-history', label: 'transaction_history', type: 'table', logo: 'postgres', system: 'core-banking-db / public', x: 850, y: 150, columns: ['transaction_id', 'account_number', 'transaction_type', 'amount', 'currency', 'transaction_time', 'channel', 'reference_number', 'status'] },
-      { id: 'node-fraud-evaluator', label: 'fraud_evaluator', type: 'etl', logo: 'cpu', system: 'Spark ML Pipeline', x: 1250, y: 150, columns: ['score_id', 'fraud_probability', 'flagged'] },
-      { id: 'node-fraud-alerts', label: 'fraud_alert_signals', type: 'table', logo: 'postgres', system: 'fraud-detection / alerts', x: 1650, y: 150, columns: ['alert_id', 'transaction_id', 'customer_id', 'risk_score', 'rule_triggered', 'alert_time', 'status'] }
+      { id: 'node-atm-switch', label: 'ATM Switch ISO-8583', type: 'api', logo: 'layers', system: 'ATM Terminal Gateway', columns: ['card_no', 'terminal_id', 'processing_code', 'txn_amount', 'txn_time', 'retrieval_ref'] },
+      { id: 'node-mobile-api', label: 'Mobile Banking Gateway', type: 'api', logo: 'globe', system: 'M-Banking Backend', columns: ['user_id', 'account_no', 'transfer_type', 'amount', 'timestamp', 'request_id'] },
+      { id: 'node-txn-ingest', label: 'realtime_txn_processor', type: 'etl', logo: 'cpu', system: 'Kafka / Flink Ingest', columns: ['transaction_id', 'account_number', 'transaction_type', 'amount', 'transaction_time', 'channel', 'reference_number'] },
+      { id: 'node-txn-history', label: 'transaction_history', type: 'table', logo: 'postgres', system: 'core-banking-db / public', assetId: 'cat-002', columns: ['transaction_id', 'account_number', 'transaction_type', 'amount', 'currency', 'transaction_time', 'channel', 'reference_number', 'status'] },
+      { id: 'node-fraud-evaluator', label: 'fraud_evaluator', type: 'etl', logo: 'cpu', system: 'Spark ML Pipeline', columns: ['transaction_id', 'customer_id', 'risk_score', 'rule_triggered', 'scored_at'] },
+      { id: 'node-fraud-alerts', label: 'fraud_alert_signals', type: 'table', logo: 'postgres', system: 'fraud-detection / alerts', assetId: 'cat-007', columns: ['alert_id', 'transaction_id', 'customer_id', 'risk_score', 'rule_triggered', 'alert_time', 'status'] },
     ],
     edges: [
       { from: 'node-atm-switch', to: 'node-txn-ingest' },
       { from: 'node-mobile-api', to: 'node-txn-ingest' },
       { from: 'node-txn-ingest', to: 'node-txn-history' },
       { from: 'node-txn-history', to: 'node-fraud-evaluator' },
-      { from: 'node-fraud-evaluator', to: 'node-fraud-alerts' }
-    ]
-  }
+      { from: 'node-fraud-evaluator', to: 'node-fraud-alerts' },
+    ],
+    columnEdges: [
+      col('node-atm-switch', 'card_no', 'node-txn-ingest', 'account_number', 'Looked up by card number'),
+      col('node-atm-switch', 'processing_code', 'node-txn-ingest', 'transaction_type', 'Processing code mapped to type'),
+      col('node-atm-switch', 'txn_amount', 'node-txn-ingest', 'amount', 'Minor units to decimal'),
+      col('node-atm-switch', 'txn_time', 'node-txn-ingest', 'transaction_time', 'Converted to UTC'),
+      col('node-atm-switch', 'terminal_id', 'node-txn-ingest', 'channel', 'Set to ATM'),
+      col('node-atm-switch', 'retrieval_ref', 'node-txn-ingest', 'reference_number'),
+      col('node-mobile-api', 'account_no', 'node-txn-ingest', 'account_number'),
+      col('node-mobile-api', 'transfer_type', 'node-txn-ingest', 'transaction_type', 'Transfer type mapped to type'),
+      col('node-mobile-api', 'amount', 'node-txn-ingest', 'amount'),
+      col('node-mobile-api', 'timestamp', 'node-txn-ingest', 'transaction_time', 'Converted to UTC'),
+      col('node-mobile-api', 'user_id', 'node-txn-ingest', 'channel', 'Set to Mobile'),
+      col('node-mobile-api', 'request_id', 'node-txn-ingest', 'reference_number'),
+      col('node-txn-ingest', 'transaction_id', 'node-txn-history', 'transaction_id'),
+      col('node-txn-ingest', 'account_number', 'node-txn-history', 'account_number'),
+      col('node-txn-ingest', 'transaction_type', 'node-txn-history', 'transaction_type'),
+      col('node-txn-ingest', 'amount', 'node-txn-history', 'amount'),
+      col('node-txn-ingest', 'transaction_time', 'node-txn-history', 'transaction_time'),
+      col('node-txn-ingest', 'channel', 'node-txn-history', 'channel'),
+      col('node-txn-ingest', 'reference_number', 'node-txn-history', 'reference_number'),
+      col('node-txn-history', 'transaction_id', 'node-fraud-evaluator', 'transaction_id'),
+      col('node-txn-history', 'account_number', 'node-fraud-evaluator', 'customer_id', 'Looked up as the account holder'),
+      col('node-txn-history', 'amount', 'node-fraud-evaluator', 'risk_score', 'Model feature: amount'),
+      col('node-txn-history', 'channel', 'node-fraud-evaluator', 'risk_score', 'Model feature: channel'),
+      col('node-txn-history', 'transaction_time', 'node-fraud-evaluator', 'risk_score', 'Model feature: velocity'),
+      col('node-txn-history', 'amount', 'node-fraud-evaluator', 'rule_triggered', 'Large amount rule'),
+      col('node-fraud-evaluator', 'transaction_id', 'node-fraud-alerts', 'transaction_id'),
+      col('node-fraud-evaluator', 'customer_id', 'node-fraud-alerts', 'customer_id'),
+      col('node-fraud-evaluator', 'risk_score', 'node-fraud-alerts', 'risk_score'),
+      col('node-fraud-evaluator', 'risk_score', 'node-fraud-alerts', 'status', 'Open when the score is 0.8 or more'),
+      col('node-fraud-evaluator', 'rule_triggered', 'node-fraud-alerts', 'rule_triggered'),
+      col('node-fraud-evaluator', 'scored_at', 'node-fraud-alerts', 'alert_time'),
+    ],
+  },
 };
 
-const defaultNodeColumns = ['id', 'name', 'status', 'last_updated'];
-
+// Every other table gets this simple chain. Its focus node is renamed to the table being viewed (see index.js).
 export const defaultLineageData = {
+  focus: 'node-target-table',
   nodes: [
-    { id: 'node-source-db', label: 'source_db_table', type: 'table', logo: 'postgres', system: 'OLTP DB / Production', x: 100, y: 150, columns: defaultNodeColumns },
-    { id: 'node-etl-tool', label: 'nightly_etl_sync', type: 'etl', logo: 'cpu', system: 'Python ETL Ingest', x: 500, y: 150, columns: ['run_id', 'status', 'start_time'] },
-    { id: 'node-target-table', label: 'target_dw_table', type: 'table', logo: 'postgres', system: 'dw-enterprise / public', x: 900, y: 150, columns: ['dw_id', 'source_id', 'name', 'status', 'inserted_at'] }
+    { id: 'node-source-db', label: 'source_db_table', type: 'table', logo: 'postgres', system: 'OLTP DB / Production', columns: ['id', 'name', 'status', 'last_updated'] },
+    { id: 'node-etl-tool', label: 'nightly_etl_sync', type: 'etl', logo: 'cpu', system: 'Python ETL Ingest', columns: ['source_id', 'name', 'status', 'loaded_at'] },
+    { id: 'node-target-table', label: 'target_dw_table', type: 'table', logo: 'postgres', system: 'dw-enterprise / public', columns: ['dw_id', 'source_id', 'name', 'status', 'inserted_at'] },
   ],
   edges: [
     { from: 'node-source-db', to: 'node-etl-tool' },
-    { from: 'node-etl-tool', to: 'node-target-table' }
-  ]
+    { from: 'node-etl-tool', to: 'node-target-table' },
+  ],
+  columnEdges: [
+    col('node-source-db', 'id', 'node-etl-tool', 'source_id', 'Renamed'),
+    col('node-source-db', 'name', 'node-etl-tool', 'name', 'Trimmed'),
+    col('node-source-db', 'status', 'node-etl-tool', 'status', 'Mapped to standard codes'),
+    col('node-source-db', 'last_updated', 'node-etl-tool', 'loaded_at', 'Replaced by the load time'),
+    col('node-etl-tool', 'source_id', 'node-target-table', 'source_id'),
+    col('node-etl-tool', 'name', 'node-target-table', 'name'),
+    col('node-etl-tool', 'status', 'node-target-table', 'status'),
+    col('node-etl-tool', 'loaded_at', 'node-target-table', 'inserted_at'),
+  ],
 };
 
 // Table Profiling mock data

@@ -130,126 +130,126 @@ export const datasetGovernance = {
 
 // Dataset aliases
 export const datasetAliases = {
-  'ds-001': ['Daily_Finance_Dashboard', 'DFD', 'Fin_Daily'],
-  'ds-002': ['Priority_Customers', 'VIP_Data', 'HighValue_Clients'],
-  'ds-003': ['Monthly_Cashflow', 'MCF_Report', 'Cash_Flow'],
-  'ds-004': ['CC_Transactions', 'CreditCard_Stream', 'RealTime_CC'],
-  'ds-005': ['Credit_Scoring', 'Customer_Score', 'Risk_Score'],
-  'ds-006': ['Branch_Performance', 'Regional_KPI', 'Branch_Analytics'],
-  'ds-007': ['Digital_TX_Log', 'Online_Banking_Log', 'DigitalBanking_Logs'],
-  'ds-008': ['Churn_Analysis', 'Customer_Retention', 'Attrition_Data'],
-  'ds-009': ['Corporate_Accounts', 'Corp_Giro', 'Business_Accounts'],
-  'ds-010': ['Investment_Portfolio', 'Deposit_Data', 'Treasury_Portfolio'],
-  'ds-011': ['KYC_Records', 'Customer_Verification', 'Compliance_KYC'],
-  'ds-012': ['Liquidity_Dashboard', 'Daily_Liquidity', 'Bank_Liquidity']
+  'ds-001': ['Daily Finance Dashboard', 'DFD', 'Fin Daily'],
+  'ds-002': ['Priority Customers', 'VIP Data', 'High Value Clients'],
+  'ds-003': ['Monthly Cashflow', 'MCF Report', 'Cash Flow'],
+  'ds-004': ['CC Transactions', 'Credit Card Stream', 'Real-time CC'],
+  'ds-005': ['Credit Scoring', 'Customer Score', 'Risk Score'],
+  'ds-006': ['Branch Performance', 'Regional KPI', 'Branch Analytics'],
+  'ds-007': ['Digital TX Log', 'Online Banking Log', 'Digital Banking Logs'],
+  'ds-008': ['Churn Analysis', 'Customer Retention', 'Attrition Data'],
+  'ds-009': ['Corporate Accounts', 'Corp Giro', 'Business Accounts'],
+  'ds-010': ['Investment Portfolio', 'Deposit Data', 'Treasury Portfolio'],
+  'ds-011': ['KYC Records', 'Customer Verification', 'Compliance KYC'],
+  'ds-012': ['Liquidity Dashboard', 'Daily Liquidity', 'Bank Liquidity']
 };
 
 export const datasets = [
   {
     id: 'ds-001',
-    name: 'Dashboard Keuangan Harian',
+    title: 'Dashboard Keuangan Harian',
     definition: 'Dashboard komprehensif yang menampilkan metrik keuangan harian termasuk pendapatan, pengeluaran, dan arus kas untuk semua cabang',
     type: 'Dashboard',
-    dataOwner: 'Direktorat Keuangan',
+    ownerDivision: 'Direktorat Keuangan',
     confidentialityLevel: 'C2',
     lastUpdated: '15 Jan 2025'
   },
   {
     id: 'ds-002',
-    name: 'Data Nasabah Prioritas',
+    title: 'Data Nasabah Prioritas',
     definition: 'Database lengkap nasabah prioritas dengan informasi profil, riwayat transaksi, dan preferensi layanan banking',
     type: 'Table',
-    dataOwner: 'Divisi Wealth Management',
+    ownerDivision: 'Divisi Wealth Management',
     confidentialityLevel: 'C4',
     lastUpdated: '14 Jan 2025'
   },
   {
     id: 'ds-003',
-    name: 'Laporan Arus Kas Bulanan',
+    title: 'Laporan Arus Kas Bulanan',
     definition: 'Laporan arus kas konsolidasi bulanan mencakup semua unit bisnis dan segmen operasional bank',
     type: 'Dashboard',
-    dataOwner: 'Direktorat Keuangan',
+    ownerDivision: 'Direktorat Keuangan',
     confidentialityLevel: 'C3',
     lastUpdated: '13 Jan 2025'
   },
   {
     id: 'ds-004',
-    name: 'Transaksi Kartu Kredit Real-time',
+    title: 'Transaksi Kartu Kredit Real-time',
     definition: 'Stream data real-time untuk semua transaksi kartu kredit dengan deteksi fraud terintegrasi',
     type: 'Table',
-    dataOwner: 'Divisi Kartu Kredit',
+    ownerDivision: 'Divisi Kartu Kredit',
     confidentialityLevel: 'C3',
     lastUpdated: '15 Jan 2025'
   },
   {
     id: 'ds-005',
-    name: 'Skor Kredit Nasabah',
+    title: 'Skor Kredit Nasabah',
     definition: 'Model penilaian kredit dan scoring untuk semua aplikasi pinjaman dengan data historis 5 tahun',
     type: 'Table',
-    dataOwner: 'Divisi Risk Management',
+    ownerDivision: 'Divisi Risk Management',
     confidentialityLevel: 'C4',
     lastUpdated: '12 Jan 2025'
   },
   {
     id: 'ds-006',
-    name: 'Performa Cabang Regional',
+    title: 'Performa Cabang Regional',
     definition: 'Dashboard analitik performa semua cabang per region dengan KPI operasional dan finansial',
     type: 'Dashboard',
-    dataOwner: 'Direktorat Operasional',
+    ownerDivision: 'Direktorat Operasional',
     confidentialityLevel: 'C2',
     lastUpdated: '15 Jan 2025'
   },
   {
     id: 'ds-007',
-    name: 'Log Transaksi Digital Banking',
+    title: 'Log Transaksi Digital Banking',
     definition: 'Log komprehensif semua transaksi melalui mobile banking dan internet banking',
     type: 'Table',
-    dataOwner: 'Divisi Digital Banking',
+    ownerDivision: 'Divisi Digital Banking',
     confidentialityLevel: 'C2',
     lastUpdated: '14 Jan 2025'
   },
   {
     id: 'ds-008',
-    name: 'Analisis Churn Nasabah',
+    title: 'Analisis Churn Nasabah',
     definition: 'Model prediktif dan data historis untuk analisis churn rate nasabah dengan faktor-faktor penyebab',
     type: 'Dashboard',
-    dataOwner: 'Divisi Customer Experience',
+    ownerDivision: 'Divisi Customer Experience',
     confidentialityLevel: 'C2',
     lastUpdated: '11 Jan 2025'
   },
   {
     id: 'ds-009',
-    name: 'Rekening Giro Korporat',
+    title: 'Rekening Giro Korporat',
     definition: 'Data lengkap rekening giro untuk nasabah korporat dengan transaksi dan saldo real-time',
     type: 'Table',
-    dataOwner: 'Divisi Corporate Banking',
+    ownerDivision: 'Divisi Corporate Banking',
     confidentialityLevel: 'C4',
     lastUpdated: '15 Jan 2025'
   },
   {
     id: 'ds-010',
-    name: 'Deposit & Investasi Portfolio',
+    title: 'Deposit & Investasi Portfolio',
     definition: 'Database portfolio investasi dan deposito nasabah dengan valuasi dan performance tracking',
     type: 'Table',
-    dataOwner: 'Divisi Treasury',
+    ownerDivision: 'Divisi Treasury',
     confidentialityLevel: 'C3',
     lastUpdated: '13 Jan 2025'
   },
   {
     id: 'ds-011',
-    name: 'KYC Verification Records',
+    title: 'KYC Verification Records',
     definition: 'Records verifikasi KYC (Know Your Customer) untuk semua nasabah baru dan update berkala',
     type: 'Table',
-    dataOwner: 'Divisi Compliance',
+    ownerDivision: 'Divisi Compliance',
     confidentialityLevel: 'C4',
     lastUpdated: '14 Jan 2025'
   },
   {
     id: 'ds-012',
-    name: 'Laporan Likuiditas Harian',
+    title: 'Laporan Likuiditas Harian',
     definition: 'Dashboard monitoring likuiditas bank secara real-time dengan rasio dan threshold regulatory',
     type: 'Dashboard',
-    dataOwner: 'Divisi Treasury',
+    ownerDivision: 'Divisi Treasury',
     confidentialityLevel: 'C3',
     lastUpdated: '15 Jan 2025'
   }
@@ -268,7 +268,6 @@ export const dataElements = [
     // Extended fields for detail view
     aliases: ['CUST_ID', 'CustomerIdentifier', 'NasabahID'],
     example: 'CUST-2024-001234',
-    category: 'Identifier',
     isPII: true,
     businessLogic: 'Generated automatically upon customer onboarding. Format: CUST-YYYY-NNNNNN where YYYY is year and NNNNNN is sequential number.',
     formulation: 'Concatenation of prefix "CUST", current year, and 6-digit sequential counter',
@@ -286,7 +285,6 @@ export const dataElements = [
     lastUpdated: '15 Jan 2025',
     aliases: ['BALANCE', 'CurrentBalance', 'SaldoRekening'],
     example: '15750000.50',
-    category: 'Financial Metric',
     isPII: false,
     businessLogic: 'Real-time balance calculated from opening balance plus all credits minus all debits',
     formulation: 'Opening Balance + Sum(Credits) - Sum(Debits)',
@@ -304,7 +302,6 @@ export const dataElements = [
     lastUpdated: '12 Jan 2025',
     aliases: ['TX_TIMESTAMP', 'TransactionTime', 'WaktuTransaksi'],
     example: '2025-01-15 14:32:45.123',
-    category: 'Temporal',
     isPII: false,
     businessLogic: 'Captured at transaction commit time in UTC timezone',
     formulation: 'System timestamp at transaction commit (UTC)',
@@ -322,7 +319,6 @@ export const dataElements = [
     lastUpdated: '14 Jan 2025',
     aliases: ['CREDIT_SCORE', 'RiskScore', 'SkorKredit'],
     example: '720',
-    category: 'Risk Metric',
     isPII: false,
     businessLogic: 'Calculated monthly using proprietary scoring model based on payment history, credit utilization, account age, and other factors',
     formulation: 'Weighted average of: Payment History (35%), Credit Utilization (30%), Credit History Length (15%), New Credit (10%), Credit Mix (10%)',
@@ -340,7 +336,6 @@ export const dataElements = [
     lastUpdated: '10 Jan 2025',
     aliases: ['BRANCH_CODE', 'BranchID', 'KodeCabang'],
     example: '0123',
-    category: 'Reference Data',
     isPII: false,
     businessLogic: 'Assigned during branch setup. First 2 digits represent region, last 2 digits are sequential',
     formulation: 'Format: RRSS where RR=Region Code, SS=Sequential Number',
@@ -358,7 +353,6 @@ export const dataElements = [
     lastUpdated: '13 Jan 2025',
     aliases: ['EMAIL', 'CustomerEmail', 'EmailNasabah'],
     example: 'customer@example.com',
-    category: 'Contact Information',
     isPII: true,
     businessLogic: 'Validated during customer registration and can be updated through customer portal or branch',
     formulation: 'Standard email format validation (RFC 5322)',
@@ -376,7 +370,6 @@ export const dataElements = [
     lastUpdated: '15 Jan 2025',
     aliases: ['LOAN_AMOUNT', 'ApprovedAmount', 'JumlahPinjaman'],
     example: '500000000.00',
-    category: 'Financial Metric',
     isPII: false,
     businessLogic: 'Approved loan amount after credit assessment and approval workflow',
     formulation: 'Minimum(Requested Amount, Maximum Approved Based on Credit Score)',
@@ -394,7 +387,6 @@ export const dataElements = [
     lastUpdated: '11 Jan 2025',
     aliases: ['PRODUCT_TYPE', 'ProductCategory', 'JenisProduk'],
     example: 'savings',
-    category: 'Reference Data',
     isPII: false,
     businessLogic: 'Predefined product types from product catalog',
     formulation: 'Enum: [savings, checking, loan, credit_card, deposit, investment]',
@@ -412,7 +404,6 @@ export const dataElements = [
     lastUpdated: '14 Jan 2025',
     aliases: ['KYC_STATUS', 'VerificationStatus', 'StatusKYC'],
     example: 'verified',
-    category: 'Compliance Status',
     isPII: false,
     businessLogic: 'Updated based on document verification workflow. Expires after 2 years and requires re-verification',
     formulation: 'Enum: [pending, verified, expired, rejected]',
@@ -430,7 +421,6 @@ export const dataElements = [
     lastUpdated: '13 Jan 2025',
     aliases: ['MONTHLY_INCOME', 'CustomerIncome', 'PendapatanBulanan'],
     example: '25000000.00',
-    category: 'Financial Metric',
     isPII: true,
     businessLogic: 'Self-reported during application, verified against supporting documents',
     formulation: 'Average of last 3 months salary slips or business income statements',
@@ -448,7 +438,6 @@ export const dataElements = [
     lastUpdated: '15 Jan 2025',
     aliases: ['RISK_RATING', 'CustomerRisk', 'RatingRisiko'],
     example: 'medium',
-    category: 'Risk Metric',
     isPII: false,
     businessLogic: 'Derived from credit score, transaction patterns, and external credit bureau data',
     formulation: 'If Credit_Score > 700: "low", 500-700: "medium", <500: "high"',
@@ -466,7 +455,6 @@ export const dataElements = [
     lastUpdated: '12 Jan 2025',
     aliases: ['MOBILE_NO', 'PhoneNumber', 'NomorHP'],
     example: '+628123456789',
-    category: 'Contact Information',
     isPII: true,
     businessLogic: 'Validated during registration. Used for 2FA and transaction notifications',
     formulation: 'E.164 format: +[country code][number]',
@@ -474,64 +462,6 @@ export const dataElements = [
     dataRetention: '3 years after account closure'
   }
 ];
-
-// Data Element Entity Relationships
-export const dataElementRelationships = {
-  'de-001': [
-    { entityId: 'ds-002', entityName: 'Data Nasabah Prioritas', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'ds-007', entityName: 'Log Transaksi Digital Banking', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'ds-009', entityName: 'Rekening Giro Korporat', entityType: 'Dataset', relationshipType: 'Is Part Of' }
-  ],
-  'de-002': [
-    { entityId: 'ds-001', entityName: 'Dashboard Keuangan Harian', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'ds-009', entityName: 'Rekening Giro Korporat', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'de-007', entityName: 'Loan Amount', entityType: 'Data Element', relationshipType: 'Is Derived From' }
-  ],
-  'de-003': [
-    { entityId: 'ds-001', entityName: 'Dashboard Keuangan Harian', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'ds-004', entityName: 'Transaksi Kartu Kredit Real-time', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'ds-007', entityName: 'Log Transaksi Digital Banking', entityType: 'Dataset', relationshipType: 'Is Part Of' }
-  ],
-  'de-004': [
-    { entityId: 'ds-005', entityName: 'Skor Kredit Nasabah', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'de-011', entityName: 'Risk Rating', entityType: 'Data Element', relationshipType: 'Contains' },
-    { entityId: 'de-010', entityName: 'Monthly Income', entityType: 'Data Element', relationshipType: 'Is Derived From' }
-  ],
-  'de-005': [
-    { entityId: 'ds-001', entityName: 'Dashboard Keuangan Harian', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'ds-006', entityName: 'Performa Cabang Regional', entityType: 'Dataset', relationshipType: 'Is Part Of' }
-  ],
-  'de-006': [
-    { entityId: 'ds-002', entityName: 'Data Nasabah Prioritas', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'ds-007', entityName: 'Log Transaksi Digital Banking', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'de-001', entityName: 'Customer ID', entityType: 'Data Element', relationshipType: 'References' }
-  ],
-  'de-007': [
-    { entityId: 'ds-004', entityName: 'Transaksi Kartu Kredit Real-time', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'ds-005', entityName: 'Skor Kredit Nasabah', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'de-002', entityName: 'Account Balance', entityType: 'Data Element', relationshipType: 'Is Derived From' }
-  ],
-  'de-008': [
-    { entityId: 'ds-002', entityName: 'Data Nasabah Prioritas', entityType: 'Dataset', relationshipType: 'Is Part Of' }
-  ],
-  'de-009': [
-    { entityId: 'ds-011', entityName: 'KYC Verification Records', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'de-001', entityName: 'Customer ID', entityType: 'Data Element', relationshipType: 'References' }
-  ],
-  'de-010': [
-    { entityId: 'ds-002', entityName: 'Data Nasabah Prioritas', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'ds-010', entityName: 'Deposit & Investasi Portfolio', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'de-004', entityName: 'Credit Score', entityType: 'Data Element', relationshipType: 'Contains' }
-  ],
-  'de-011': [
-    { entityId: 'ds-008', entityName: 'Analisis Churn Nasabah', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'de-004', entityName: 'Credit Score', entityType: 'Data Element', relationshipType: 'Is Derived From' }
-  ],
-  'de-012': [
-    { entityId: 'ds-002', entityName: 'Data Nasabah Prioritas', entityType: 'Dataset', relationshipType: 'Is Part Of' },
-    { entityId: 'de-001', entityName: 'Customer ID', entityType: 'Data Element', relationshipType: 'References' }
-  ]
-};
 
 // Data Element Operational Metadata
 export const dataElementOperationalMetadata = {
@@ -619,7 +549,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Ahmad Fauzi',
     approvedDate: '5 Jan 2025',
     dataOwnerName: 'Dian Safitri',
-    dataProducerDivision: 'Divisi IT Core Banking'
+    dataProducer: 'Divisi IT Core Banking'
   },
   'de-002': {
     submittedBy: 'Arif Nugroho',
@@ -629,7 +559,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Siti Rahayu',
     approvedDate: '6 Jan 2025',
     dataOwnerName: 'Yusuf Hidayat',
-    dataProducerDivision: 'Divisi Core Banking Operations'
+    dataProducer: 'Divisi Core Banking Operations'
   },
   'de-003': {
     submittedBy: 'Citra Maharani',
@@ -639,7 +569,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Ahmad Fauzi',
     approvedDate: '4 Jan 2025',
     dataOwnerName: 'Reza Firmansyah',
-    dataProducerDivision: 'Divisi Transaction Processing'
+    dataProducer: 'Divisi Transaction Processing'
   },
   'de-004': {
     submittedBy: 'Nurul Aini',
@@ -649,7 +579,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Rudi Hartono',
     approvedDate: '7 Jan 2025',
     dataOwnerName: 'Bambang Susilo',
-    dataProducerDivision: 'Divisi Credit Risk Analytics'
+    dataProducer: 'Divisi Credit Risk Analytics'
   },
   'de-005': {
     submittedBy: 'Arif Nugroho',
@@ -659,7 +589,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Siti Rahayu',
     approvedDate: '5 Jan 2025',
     dataOwnerName: 'Yusuf Hidayat',
-    dataProducerDivision: 'Divisi Branch Network'
+    dataProducer: 'Divisi Branch Network'
   },
   'de-006': {
     submittedBy: 'Lestari Ningsih',
@@ -669,7 +599,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Ahmad Fauzi',
     approvedDate: '6 Jan 2025',
     dataOwnerName: 'Dian Safitri',
-    dataProducerDivision: 'Divisi Customer Onboarding'
+    dataProducer: 'Divisi Customer Onboarding'
   },
   'de-007': {
     submittedBy: 'Bayu Prakoso',
@@ -679,7 +609,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Rudi Hartono',
     approvedDate: '7 Jan 2025',
     dataOwnerName: 'Hana Wijayanti',
-    dataProducerDivision: 'Divisi Loan Origination'
+    dataProducer: 'Divisi Loan Origination'
   },
   'de-008': {
     submittedBy: 'Vina Kartika',
@@ -689,7 +619,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Siti Rahayu',
     approvedDate: '4 Jan 2025',
     dataOwnerName: 'Irfan Maulana',
-    dataProducerDivision: 'Divisi Product Development'
+    dataProducer: 'Divisi Product Development'
   },
   'de-009': {
     submittedBy: 'Sari Utami',
@@ -699,7 +629,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Ahmad Fauzi',
     approvedDate: '6 Jan 2025',
     dataOwnerName: 'Teguh Santosa',
-    dataProducerDivision: 'Divisi KYC Operations'
+    dataProducer: 'Divisi KYC Operations'
   },
   'de-010': {
     submittedBy: 'Bayu Prakoso',
@@ -709,7 +639,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Rudi Hartono',
     approvedDate: '5 Jan 2025',
     dataOwnerName: 'Dian Safitri',
-    dataProducerDivision: 'Divisi Credit Assessment'
+    dataProducer: 'Divisi Credit Assessment'
   },
   'de-011': {
     submittedBy: 'Nurul Aini',
@@ -719,7 +649,7 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Siti Rahayu',
     approvedDate: '7 Jan 2025',
     dataOwnerName: 'Bambang Susilo',
-    dataProducerDivision: 'Divisi Risk Analytics'
+    dataProducer: 'Divisi Risk Analytics'
   },
   'de-012': {
     submittedBy: 'Lestari Ningsih',
@@ -729,24 +659,304 @@ export const dataElementGovernance = {
     metadataSpecialist: 'Ahmad Fauzi',
     approvedDate: '5 Jan 2025',
     dataOwnerName: 'Dian Safitri',
-    dataProducerDivision: 'Divisi Customer Service'
+    dataProducer: 'Divisi Customer Service'
   }
 };
 
-// Divisions that can own data. The names are placeholders.
-export const divisions = [
-  { name: 'Direktorat Keuangan', dataSteward: 'Budi Santoso', dataOwner: 'Ratna Kusuma' },
-  { name: 'Direktorat Operasional', dataSteward: 'Fitri Handayani', dataOwner: 'Yusuf Hidayat' },
-  { name: 'Divisi Compliance', dataSteward: 'Kartika Sari', dataOwner: 'Teguh Santosa' },
-  { name: 'Divisi Corporate Banking', dataSteward: 'Joko Widodo', dataOwner: 'Surya Wibowo' },
-  { name: 'Divisi Customer Data', dataSteward: 'Ani Wijaya', dataOwner: 'Dian Safitri' },
-  { name: 'Divisi Customer Experience', dataSteward: 'Indah Permata', dataOwner: 'Nadia Putri' },
-  { name: 'Divisi Digital Banking', dataSteward: 'Hendra Gunawan', dataOwner: 'Linda Halim' },
-  { name: 'Divisi IT Operations', dataSteward: 'Dewi Lestari', dataOwner: 'Reza Firmansyah' },
-  { name: 'Divisi Kartu Kredit', dataSteward: 'Dewi Lestari', dataOwner: 'Maya Anggraini' },
-  { name: 'Divisi Kredit', dataSteward: 'Hendra Gunawan', dataOwner: 'Hana Wijayanti' },
-  { name: 'Divisi Product Management', dataSteward: 'Indah Permata', dataOwner: 'Irfan Maulana' },
-  { name: 'Divisi Risk Management', dataSteward: 'Eko Prasetyo', dataOwner: 'Bambang Susilo' },
-  { name: 'Divisi Treasury', dataSteward: 'Ani Wijaya', dataOwner: 'Diana Sutanto' },
-  { name: 'Divisi Wealth Management', dataSteward: 'Ani Wijaya', dataOwner: 'Agus Setiawan' },
+// New data elements sent through Add Metadata, with everything the form asked for. They wait in an approval ticket
+// (the Approvals module points at them by id) and are not in the repository lists yet. The data steward is copied
+// from the owner division when the form is submitted.
+const submitted = (fields) => ({
+  aliases: [],
+  backupCriteria: 'Daily incremental backup, weekly full backup',
+  restoreCriteria: 'Restore within 4 hours from the latest backup',
+  logsCriteria: 'Every change logged with user and timestamp, kept for 1 year',
+  slaRules: 'Available by 07:00 WIB every business day',
+  ...fields,
+});
+
+export const submittedElements = [
+  submitted({
+    id: 'de-101',
+    name: 'Transaction Channel Code',
+    definition: 'Kode kanal tempat transaksi dilakukan, seperti teller, ATM, mobile banking atau internet banking',
+    aliases: ['TXN_CHANNEL', 'KodeKanal'],
+    example: 'MBK',
+    dataType: 'String',
+    length: '5',
+    isPII: false,
+    dataDomain: 'Operations',
+    confidentialityLevel: 'C2',
+    dataOwner: 'Direktorat Keuangan',
+    dataProducer: 'Divisi Core Banking Operations',
+    dataSteward: 'Budi Santoso',
+    businessLogic: 'Taken from the channel that started the transaction. One code per channel, from the channel reference table.',
+    formulation: 'channel_ref.code WHERE channel_ref.id = transaction.channel_id',
+    dataRetention: '10 years, following the transaction it belongs to',
+  }),
+  submitted({
+    id: 'de-102',
+    name: 'Outstanding Loan Exposure',
+    definition: 'Total sisa pokok pinjaman nasabah yang belum dibayar pada akhir hari',
+    aliases: ['OS_LOAN', 'SisaPokok'],
+    example: '125000000.00',
+    dataType: 'Decimal',
+    length: '18,2',
+    isPII: false,
+    dataDomain: 'Credit',
+    confidentialityLevel: 'C3',
+    dataOwner: 'Divisi Kredit',
+    dataProducer: 'Divisi Loan Origination',
+    dataSteward: 'Hendra Gunawan',
+    businessLogic: 'Sum of unpaid principal of every active loan of the customer, at end of day.',
+    formulation: 'SUM(loan.principal - loan.principal_paid) WHERE loan.status = active',
+    dataRetention: '10 years after the last loan is closed',
+  }),
+  submitted({
+    id: 'de-103',
+    name: 'Card Product Category',
+    definition: 'Kategori produk kartu kredit, seperti Classic, Gold atau Platinum',
+    example: 'Platinum',
+    dataType: 'String',
+    length: '20',
+    isPII: false,
+    dataDomain: 'Product',
+    confidentialityLevel: 'C1',
+    dataOwner: 'Divisi Kartu Kredit',
+    dataProducer: 'Divisi Product Management',
+    dataSteward: 'Dewi Lestari',
+    businessLogic: 'The product tier the card was issued under.',
+    formulation: '',
+    dataRetention: '5 years after the card is closed',
+  }),
+  submitted({
+    id: 'de-104',
+    name: 'Branch Cash Balance',
+    definition: 'Saldo kas fisik di cabang pada akhir hari setelah rekonsiliasi',
+    aliases: ['BR_CASH_BAL'],
+    example: '850000000.00',
+    dataType: 'Decimal',
+    length: '18,2',
+    isPII: false,
+    dataDomain: 'Operations',
+    confidentialityLevel: 'C2',
+    dataOwner: 'Direktorat Keuangan',
+    dataProducer: 'Divisi Branch Network',
+    dataSteward: 'Budi Santoso',
+    businessLogic: 'Cash counted in the vault and teller drawers at close, after reconciliation with the ledger.',
+    formulation: 'vault_cash + SUM(teller_drawer.cash)',
+    dataRetention: '10 years',
+  }),
+  submitted({
+    id: 'de-105',
+    name: 'Interbank Placement Rate',
+    definition: 'Suku bunga penempatan dana antarbank yang berlaku untuk tenor tertentu',
+    aliases: ['IB_RATE', 'JIBOR_Placement'],
+    example: '6.25',
+    dataType: 'Decimal',
+    length: '5,2',
+    isPII: false,
+    dataDomain: 'Risk',
+    confidentialityLevel: 'C2',
+    dataOwner: 'Divisi Treasury',
+    dataProducer: 'Divisi Treasury',
+    dataSteward: 'Ani Wijaya',
+    businessLogic: 'Annual rate agreed for the placement, in percent, for its tenor.',
+    formulation: '',
+    dataRetention: '10 years',
+  }),
+  submitted({
+    id: 'de-106',
+    name: 'Credit Limit Utilization',
+    definition: 'Persentase limit kredit yang sudah digunakan nasabah',
+    aliases: ['LIMIT_UTIL'],
+    example: '72.5',
+    dataType: 'Decimal',
+    length: '5,2',
+    isPII: false,
+    dataDomain: 'Credit',
+    confidentialityLevel: 'C3',
+    dataOwner: 'Divisi Kredit',
+    dataProducer: 'Divisi Credit Risk Analytics',
+    dataSteward: 'Hendra Gunawan',
+    businessLogic: 'Outstanding balance divided by the approved limit, at end of month.',
+    formulation: '(outstanding_balance / approved_limit) * 100',
+    dataRetention: '10 years',
+  }),
+  submitted({
+    id: 'de-107',
+    name: 'Days Past Due',
+    definition: 'Jumlah hari keterlambatan pembayaran angsuran sejak tanggal jatuh tempo',
+    aliases: ['DPD'],
+    example: '45',
+    dataType: 'Integer',
+    length: '4',
+    isPII: false,
+    dataDomain: 'Credit',
+    confidentialityLevel: 'C3',
+    dataOwner: 'Divisi Kredit',
+    dataProducer: 'Divisi Loan Origination',
+    dataSteward: 'Hendra Gunawan',
+    businessLogic: 'Days since the oldest unpaid installment was due. Zero when nothing is overdue.',
+    formulation: 'report_date - MIN(installment.due_date) WHERE installment.paid = false',
+    dataRetention: '10 years after the loan is closed',
+  }),
+  submitted({
+    id: 'de-108',
+    name: 'Probability of Default',
+    definition: 'Probabilitas nasabah gagal bayar dalam 12 bulan ke depan berdasarkan model risiko kredit',
+    aliases: ['PD_12M'],
+    example: '0.0345',
+    dataType: 'Decimal',
+    length: '6,4',
+    isPII: false,
+    dataDomain: 'Risk',
+    confidentialityLevel: 'C4',
+    dataOwner: 'Divisi Risk Management',
+    dataProducer: 'Divisi Risk Analytics',
+    dataSteward: 'Eko Prasetyo',
+    businessLogic: 'Output of the internal rating model, recalibrated every year.',
+    formulation: '1 / (1 + EXP(-score))',
+    dataRetention: '10 years',
+  }),
+  submitted({
+    id: 'de-109',
+    name: 'Liquidity Coverage Ratio',
+    definition: 'Rasio aset likuid berkualitas tinggi terhadap arus kas keluar bersih 30 hari',
+    aliases: ['LCR'],
+    example: '142.8',
+    dataType: 'Decimal',
+    length: '6,2',
+    isPII: false,
+    dataDomain: 'Risk',
+    confidentialityLevel: 'C3',
+    dataOwner: 'Divisi Treasury',
+    dataProducer: 'Divisi Treasury',
+    dataSteward: 'Ani Wijaya',
+    businessLogic: 'High-quality liquid assets divided by net cash outflow over the next 30 days.',
+    formulation: '(HQLA / net_cash_outflow_30d) * 100',
+    dataRetention: '10 years',
+  }),
+  submitted({
+    id: 'de-110',
+    name: 'Collateral Valuation Date',
+    definition: 'Tanggal penilaian terakhir atas agunan pinjaman oleh penilai',
+    aliases: ['COLL_VAL_DT'],
+    example: '2026-09-30',
+    dataType: 'DateTime',
+    length: '10',
+    isPII: false,
+    dataDomain: 'Operations',
+    confidentialityLevel: 'C2',
+    dataOwner: 'Direktorat Operasional',
+    dataProducer: 'Divisi Credit Assessment',
+    dataSteward: 'Fitri Handayani',
+    businessLogic: 'Date of the latest appraisal report for the collateral.',
+    formulation: '',
+    dataRetention: '10 years after the loan is closed',
+  }),
+  submitted({
+    id: 'de-111',
+    name: 'Portfolio Risk Profile',
+    definition: 'Profil risiko portofolio investasi nasabah, dari konservatif hingga agresif',
+    aliases: ['RISK_PROFILE'],
+    example: 'Moderat',
+    dataType: 'String',
+    length: '20',
+    isPII: true,
+    dataDomain: 'Customer',
+    confidentialityLevel: 'C3',
+    dataOwner: 'Divisi Wealth Management',
+    dataProducer: 'Divisi Wealth Management',
+    dataSteward: 'Ani Wijaya',
+    businessLogic: 'Result of the latest risk profile questionnaire the customer filled in.',
+    formulation: '',
+    dataRetention: '5 years after the relationship ends',
+  }),
+  submitted({
+    id: 'de-112',
+    name: 'Secured Loan Balance',
+    definition: 'Saldo pinjaman nasabah yang dijamin dengan agunan',
+    aliases: ['SECURED_BAL'],
+    example: '300000000.00',
+    dataType: 'Decimal',
+    length: '18,2',
+    isPII: false,
+    dataDomain: 'Credit',
+    confidentialityLevel: 'C3',
+    dataOwner: 'Divisi Kredit',
+    dataProducer: 'Divisi Loan Origination',
+    dataSteward: 'Hendra Gunawan',
+    businessLogic: 'Outstanding balance of loans that have collateral attached.',
+    formulation: 'SUM(loan.outstanding) WHERE loan.collateral_id IS NOT NULL',
+    dataRetention: '10 years after the loan is closed',
+  }),
+];
+
+// Datasets sent through Add Metadata, with everything step 1 of the form asked for. Like `submittedElements`, they
+// wait in an approval ticket (which points at them by id) and are not in the repository lists yet.
+export const submittedDatasets = [
+  {
+    id: 'ds-101',
+    title: 'Daily Transaction Log',
+    definition: 'Catatan seluruh transaksi nasabah per hari dari semua kanal, untuk rekonsiliasi dan pelaporan',
+    aliases: ['Daily Txn Log', 'Log Transaksi Harian'],
+    type: 'Table',
+    ownerDivision: 'Direktorat Keuangan',
+    confidentialityLevel: 'C3',
+  },
+  {
+    id: 'ds-102',
+    title: 'Credit Card Spending Summary',
+    definition: 'Ringkasan belanja kartu kredit per nasabah per bulan, dikelompokkan menurut kategori produk',
+    aliases: ['CC Spending'],
+    type: 'Report',
+    ownerDivision: 'Divisi Kartu Kredit',
+    confidentialityLevel: 'C3',
+  },
+  {
+    id: 'ds-103',
+    title: 'Branch Cash Position Report',
+    definition: 'Posisi kas setiap cabang pada akhir hari, dengan suku bunga penempatan antarbank untuk kelebihan kas',
+    aliases: ['Cash Position'],
+    type: 'Report',
+    ownerDivision: 'Direktorat Keuangan',
+    confidentialityLevel: 'C2',
+  },
+  {
+    id: 'ds-104',
+    title: 'Monthly Credit Risk Report',
+    definition: 'Laporan bulanan risiko kredit portofolio pinjaman: eksposur, tunggakan, probabilitas gagal bayar dan agunan',
+    aliases: ['Credit Risk Monthly', 'Laporan Risiko Kredit'],
+    type: 'Report',
+    ownerDivision: 'Divisi Kredit',
+    confidentialityLevel: 'C3',
+  },
+  {
+    id: 'ds-105',
+    title: 'Mobile Banking Daily Active Users',
+    definition: 'Jumlah nasabah unik yang masuk ke aplikasi mobile banking setiap hari',
+    aliases: ['MB DAU'],
+    type: 'Dashboard',
+    ownerDivision: 'Divisi Digital Banking',
+    confidentialityLevel: 'C1',
+  },
+  {
+    id: 'ds-106',
+    title: 'Wealth Customer Portfolio',
+    definition: 'Portofolio investasi nasabah wealth beserta profil risikonya dan pinjaman yang dijamin',
+    aliases: [],
+    type: 'View',
+    ownerDivision: 'Divisi Wealth Management',
+    confidentialityLevel: 'C4',
+  },
+  {
+    id: 'ds-107',
+    title: 'Loan Collection Daily Summary',
+    definition: 'Ringkasan harian penagihan pinjaman per cabang',
+    aliases: [],
+    type: 'Report',
+    ownerDivision: 'Divisi Kredit',
+    confidentialityLevel: 'C2',
+  },
 ];

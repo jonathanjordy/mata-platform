@@ -2,15 +2,147 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Search, Settings, Link2, Download, ChevronLeft, ChevronRight, Globe, Cpu, Database, Layers, ChevronDown, ChevronUp, ZoomIn, ZoomOut, Maximize, Activity, CheckCircle2, AlertTriangle, Clock, User, Hash, Calendar } from 'lucide-react';
+import {
+  ArrowLeft, Search, Settings, Link2, Download, ChevronLeft, ChevronRight, Activity, CheckCircle2, AlertTriangle,
+  Clock, User, Hash, Calendar, Server, Database, FolderTree, Table2, Workflow, Box, Copy, Check,
+} from 'lucide-react';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import Field from '@/components/Field';
+import FieldGroup from '@/components/FieldGroup';
+import LineageExplorer from './LineageExplorer';
+import { getTypeBadgeClass, pluralType } from './assetTypes';
 
-const dbLogos = {
-  postgresql: { label: 'PostgreSQL', color: 'bg-blue-100 text-blue-800 border-blue-200', logo: '/logos/postgresql.svg' },
-  mssql: { label: 'Microsoft SQL Server', color: 'bg-red-50 text-red-700 border-red-200', logo: '/logos/mssql.svg' },
-  oracle: { label: 'Oracle Database', color: 'bg-orange-50 text-orange-700 border-orange-200', logo: '/logos/oracle.svg' },
+const engines = {
+  postgresql: { label: 'PostgreSQL', logo: '/logos/postgresql.svg' },
+  mssql: { label: 'Microsoft SQL Server', logo: '/logos/mssql.svg' },
+  oracle: { label: 'Oracle Database', logo: '/logos/oracle.svg' },
 };
 
-const tabs = ['Attribute', 'Data Sample', 'Profiling', 'Data Quality', 'Lineage', 'General Information'];
+const levelIcons = {
+  'Data source': Server,
+  Database: Database,
+  Schema: FolderTree,
+  'Database Schema': FolderTree,
+  Table: Table2,
+  'Stored Procedure': Workflow,
+  Service: Box,
+};
+
+const tabs = ['Attribute', 'Data Sample', 'Profiling', 'Data Quality', 'Lineage'];
+
+const NotSet = () => <span className="text-gray-500">Not set</span>;
+
+/** Where the asset lives in its data source: each level named, outermost first. This is data, not page navigation. */
+const AssetLocation = ({ location }) => {
+  const [copied, setCopied] = useState(false);
+  const schema = location.find((step) => step.level === 'Schema');
+  const name = location.at(-1).name;
+  // Schema and table is the name that works in a query whatever the data source calls its top level.
+  const qualifiedName = schema ? `${schema.name}.${name}` : name;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(qualifiedName);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div className="mt-6" data-testid="table-detail-location">
+      <p className="text-xs font-medium text-gray-500">Location</p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+        <ol className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-3" aria-label="Location in the data source">
+          {location.map((step, i) => {
+            const last = i === location.length - 1;
+            const Icon = levelIcons[step.level] ?? Box;
+            return (
+              <li key={`${step.level}-${step.name}`} className="flex min-w-0 items-center gap-3">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Icon className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block text-xs text-gray-500">{step.level}</span>
+                    <span
+                      className={`block truncate font-mono text-sm ${last ? 'font-semibold text-[#1A1A1A]' : 'text-gray-700'}`}
+                      aria-current={last ? 'location' : undefined}
+                      data-testid={`location-${i}`}
+                    >
+                      {step.name}
+                    </span>
+                  </span>
+                </span>
+                {!last && <ChevronRight className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />}
+              </li>
+            );
+          })}
+        </ol>
+        <button
+          type="button"
+          onClick={copy}
+          title={`Copy ${qualifiedName}`}
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-[#1A1A1A] transition-colors duration-200 hover:bg-gray-50 active:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A7D129]"
+          data-testid="copy-qualified-name"
+        >
+          {copied ? <Check className="h-4 w-4 text-[#5A7416]" aria-hidden="true" /> : <Copy className="h-4 w-4 text-gray-500" aria-hidden="true" />}
+          <span aria-live="polite">{copied ? 'Copied' : 'Copy name'}</span>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Beside a table's header: what it takes from the dataset it is linked to in the Metadata Repository.
+ * Shaped like the Governance panel on a dataset page, so it reads as coming from there.
+ */
+const BusinessContext = ({ dataset }) => (
+  <aside
+    className="flex flex-col bg-white rounded-lg border border-gray-200 p-6"
+    aria-labelledby="business-context-title"
+    data-testid="business-context-panel"
+  >
+    <h2 id="business-context-title" className="text-lg font-semibold text-[#1A1A1A]">Business Context</h2>
+
+    {dataset ? (
+      <>
+        <dl className="mt-4 flex items-center justify-between gap-4">
+          <dt className="text-xs font-medium text-gray-500">Confidentiality Level</dt>
+          <dd>
+            <span className={`badge badge-c${dataset.confidentialityLevel.slice(-1)}`}>{dataset.confidentialityLevel}</span>
+          </dd>
+        </dl>
+
+        <section className="mt-6 pt-6 border-t border-gray-200">
+          <h3 className="text-sm font-semibold text-[#1A1A1A] mb-4">Linked Dataset</h3>
+          <dl className="space-y-4">
+            <Field label="Dataset">{dataset.title}</Field>
+            <Field label="Data Owner">{dataset.ownerDivision}</Field>
+          </dl>
+        </section>
+
+        <div className="mt-auto pt-6">
+          <Link
+            href={`/repository/dataset/${dataset.id}`}
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-[#1A1A1A] transition-colors duration-200 hover:bg-gray-50 hover:border-[#A7D129] active:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A7D129]"
+            data-testid="view-linked-dataset"
+          >
+            View Dataset
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </>
+    ) : (
+      <div className="mt-4" data-testid="business-context-empty">
+        <p className="text-sm text-gray-600">Not linked to a dataset yet.</p>
+        <p className="mt-2 text-xs leading-relaxed text-gray-500">
+          Once it is, the dataset&apos;s definition, owner division and confidentiality show here.
+        </p>
+      </div>
+    )}
+  </aside>
+);
 
 const ProgressBar = ({ value }) => (
   <div className="flex items-center gap-2 min-w-[120px]">
@@ -230,298 +362,37 @@ const DataSampleView = ({ tableName, rows: rawData }) => {
   );
 };
 
-const renderNodeLogo = (logoName) => {
-  switch (logoName) {
-    case 'postgres':
-      return <img src="/logos/postgresql.svg" alt="PostgreSQL" className="w-5 h-5" />;
-    case 'globe':
-      return <Globe className="w-5 h-5 text-blue-500" />;
-    case 'cpu':
-      return <Cpu className="w-5 h-5 text-purple-500" />;
-    case 'layers':
-      return <Layers className="w-5 h-5 text-indigo-500" />;
-    default:
-      return <Database className="w-5 h-5 text-gray-500" />;
-  }
-};
-
-const LineageView = ({ lineage }) => {
-  const [nodes, setNodes] = useState(lineage.nodes);
-  const [draggedNode, setDraggedNode] = useState(null);
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [expandedNodes, setExpandedNodes] = useState({});
-
-  // Panning & Zooming State
-  const [zoom, setZoom] = useState(0.85);
-  const [pan, setPan] = useState({ x: 80, y: 120 });
-  const [isPanning, setIsPanning] = useState(false);
-  const [panStart, setPanStart] = useState({ x: 0, y: 0 });
-
-  const toggleNodeExpand = (nodeId) => {
-    setExpandedNodes(prev => ({
-      ...prev,
-      [nodeId]: !prev[nodeId]
-    }));
-  };
-
-  const handleMouseDown = (e, node) => {
-    e.stopPropagation();
-    if (e.target.closest('.no-drag')) return;
-    
-    const rect = e.currentTarget.getBoundingClientRect();
-    setDraggedNode(node.id);
-    setDragOffset({
-      x: (e.clientX - rect.left) / zoom,
-      y: (e.clientY - rect.top) / zoom
-    });
-  };
-
-  const handleCanvasMouseDown = (e) => {
-    // If clicking on a node or control UI, ignore panning
-    if (e.target.closest('[data-testid^="lineage-node-"]') || e.target.closest('.no-pan')) return;
-    
-    setIsPanning(true);
-    setPanStart({
-      x: e.clientX - pan.x,
-      y: e.clientY - pan.y
-    });
-  };
-
-  const handleMouseMove = (e) => {
-    if (draggedNode) {
-      const canvas = e.currentTarget;
-      const canvasRect = canvas.getBoundingClientRect();
-      
-      let newX = (e.clientX - canvasRect.left - pan.x) / zoom - dragOffset.x;
-      let newY = (e.clientY - canvasRect.top - pan.y) / zoom - dragOffset.y;
-      
-      // Bounds check in virtual coordinates
-      newX = Math.max(10, Math.min(3000 - 270, newX));
-      newY = Math.max(10, Math.min(2000 - 120, newY));
-      
-      setNodes(prev => prev.map(n => n.id === draggedNode ? { ...n, x: newX, y: newY } : n));
-    } else if (isPanning) {
-      setPan({
-        x: e.clientX - panStart.x,
-        y: e.clientY - panStart.y
-      });
-    }
-  };
-
-  const handleMouseUp = () => {
-    setDraggedNode(null);
-    setIsPanning(false);
-  };
-
-  const handleZoomIn = () => setZoom(z => Math.min(1.5, z + 0.1));
-  const handleZoomOut = () => setZoom(z => Math.max(0.4, z - 0.1));
-  const handleZoomReset = () => {
-    setZoom(0.85);
-    setPan({ x: 80, y: 120 });
-  };
-
-  // Get current edges
-  const edges = lineage.edges;
-
-  return (
-    <div data-testid="lineage-tab-content" className="space-y-4">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h3 className="text-lg font-bold text-[#1A1A1A]">Data Lineage Flow</h3>
-          <p className="text-xs text-gray-500 mt-1">
-            Visualizing data processing pipelines and tables. Drag nodes to customize layout, pan background to roam, use controls to zoom.
-          </p>
-        </div>
-      </div>
-
-      <div
-        className="w-full h-[600px] border border-gray-200 rounded-xl relative overflow-hidden bg-[#FAFAFA] shadow-[0_2px_8px_rgba(0,0,0,0.02)] select-none cursor-grab"
-        onMouseDown={handleCanvasMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
-        style={{
-          cursor: isPanning ? 'grabbing' : 'grab'
-        }}
-        data-testid="lineage-canvas"
-      >
-        {/* Floating Zoom Controls */}
-        <div className="absolute top-4 right-4 z-30 flex items-center gap-2 bg-white border border-gray-200 rounded-lg p-1.5 shadow-md no-pan">
-          <button
-            onClick={handleZoomIn}
-            className="p-1.5 text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-100 rounded transition-colors focus:ring-2 focus:ring-[#A7D129] focus:outline-none"
-            title="Zoom In"
-            data-testid="lineage-zoom-in"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
-          <button
-            onClick={handleZoomOut}
-            className="p-1.5 text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-100 rounded transition-colors focus:ring-2 focus:ring-[#A7D129] focus:outline-none"
-            title="Zoom Out"
-            data-testid="lineage-zoom-out"
-          >
-            <ZoomOut className="w-4 h-4" />
-          </button>
-          <span className="text-xs font-semibold text-gray-500 px-1 select-none min-w-[36px] text-center font-mono">
-            {Math.round(zoom * 100)}%
-          </span>
-          <div className="h-4 w-[1px] bg-gray-200 mx-1" />
-          <button
-            onClick={handleZoomReset}
-            className="p-1.5 text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-100 rounded transition-colors focus:ring-2 focus:ring-[#A7D129] focus:outline-none flex items-center gap-1 text-xs font-semibold"
-            title="Reset View"
-            data-testid="lineage-zoom-reset"
-          >
-            <Maximize className="w-4 h-4" />
-            Fit
-          </button>
-        </div>
-
-        {/* Moveable & Zoomable container space */}
-        <div
-          style={{
-            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-            transformOrigin: '0 0',
-            width: '3000px',
-            height: '2000px',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            backgroundImage: 'radial-gradient(#E5E5E5 1.5px, transparent 1.5px)',
-            backgroundSize: '20px 20px'
-          }}
-        >
-          {/* SVG connection lines */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none z-0">
-            <defs>
-              <marker
-                id="arrow"
-                viewBox="0 0 10 10"
-                refX="6"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 2 L 8 5 L 0 8 z" fill="#737373" />
-              </marker>
-            </defs>
-            {edges.map((edge, idx) => {
-              const sourceNode = nodes.find(n => n.id === edge.from);
-              const targetNode = nodes.find(n => n.id === edge.to);
-
-              if (!sourceNode || !targetNode) return null;
-
-              // Compute connection points (header center right & center left)
-              const sourceX = sourceNode.x + 256;
-              const sourceY = sourceNode.y + 32;
-              const targetX = targetNode.x;
-              const targetY = targetNode.y + 32;
-
-              const dx = Math.abs(targetX - sourceX) * 0.4;
-              const pathD = `M ${sourceX} ${sourceY} C ${sourceX + dx} ${sourceY}, ${targetX - dx} ${targetY}, ${targetX} ${targetY}`;
-
-              return (
-                <path
-                  key={`${edge.from}-${edge.to}-${idx}`}
-                  d={pathD}
-                  fill="none"
-                  stroke="#A3A3A3"
-                  strokeWidth="2"
-                  markerEnd="url(#arrow)"
-                  className="transition-all duration-75"
-                />
-              );
-            })}
-          </svg>
-
-          {/* Nodes */}
-          {nodes.map(node => {
-            const isMainNode = node.id.includes('customer-account') || node.id.includes('txn-history') || node.id.includes('target-table');
-            
-            return (
-              <div
-                key={node.id}
-                onMouseDown={(e) => handleMouseDown(e, node)}
-                className={`absolute bg-white border rounded-xl overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-[0_6px_16px_rgba(0,0,0,0.08)] transition-shadow ${
-                  draggedNode === node.id 
-                    ? 'border-[#A7D129] ring-2 ring-[#A7D129]/20' 
-                    : isMainNode 
-                    ? 'border-gray-400 ring-1 ring-gray-100'
-                    : 'border-gray-200'
-                }`}
-                style={{
-                  left: `${node.x}px`,
-                  top: `${node.y}px`,
-                  width: '256px',
-                  cursor: draggedNode === node.id ? 'grabbing' : 'grab',
-                  zIndex: draggedNode === node.id ? 20 : 10
-                }}
-                data-testid={`lineage-node-${node.id}`}
-              >
-                <div className="flex items-center gap-3 px-4 py-3.5 border-b border-gray-100 select-none">
-                  <div className="flex-shrink-0">
-                    {renderNodeLogo(node.logo)}
-                  </div>
-                  <div className="overflow-hidden flex-grow font-semibold">
-                    <h4 className="text-sm font-bold text-[#1A1A1A] truncate">{node.label}</h4>
-                    <p className="text-xs text-gray-500 font-medium truncate">{node.system}</p>
-                  </div>
-                </div>
-
-                {node.columns && (
-                  <div className="border-t border-gray-50 px-4 py-2 bg-gray-50/20 no-drag">
-                    <button
-                      onClick={() => toggleNodeExpand(node.id)}
-                      className="w-full flex items-center justify-between text-xs font-bold text-gray-500 hover:text-[#1A1A1A] py-1 transition-colors focus:outline-none"
-                      data-testid={`node-expand-${node.id}`}
-                    >
-                      <span>{node.columns.length} Attributes</span>
-                      {expandedNodes[node.id] ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
-                    
-                    {expandedNodes[node.id] && (
-                      <ul className="mt-2 mb-1 space-y-1.5 max-h-40 overflow-y-auto pr-1 border-t border-gray-100/50 pt-2 select-text" data-testid={`node-columns-${node.id}`}>
-                        {node.columns.map(col => (
-                          <li key={col} className="text-xs text-gray-600 font-mono flex items-center gap-2 py-0.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#A7D129]" />
-                            <span className="truncate">{col}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-};
-
 const TableDetail = ({ asset }) => {
+  const { dataset } = asset;
   const [activeTab, setActiveTab] = useState('Attribute');
   const [attrSearch, setAttrSearch] = useState('');
   const [profileToggle, setProfileToggle] = useState('table');
 
   const prof = asset.profile;
+  const engine = engines[asset.dbType];
+  const isTable = asset.type === 'Table';
+  const scanned = Boolean(asset.dbType || asset.dbIp || asset.lastScanned);
 
   const filteredAttrs = asset.attributes.filter(a =>
     a.name.toLowerCase().includes(attrSearch.toLowerCase()) ||
-    a.description.toLowerCase().includes(attrSearch.toLowerCase())
+    (a.glossary && a.description.toLowerCase().includes(attrSearch.toLowerCase()))
   );
 
   return (
-    <div className="min-h-screen bg-gray-50/50" data-testid="table-detail-page">
+    <div className="min-h-screen bg-[#FAFAFA]" data-testid="table-detail-page">
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Back Button */}
-        <div className="mb-6">
+        <Breadcrumbs
+          items={[
+            { label: 'Data Catalog', href: '/catalog' },
+            { label: pluralType(asset.type), href: `/catalog?type=${encodeURIComponent(asset.type)}` },
+            { label: asset.name },
+          ]}
+        />
+
+        <div className="mb-8">
           <Link
             href="/catalog"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A7D129]"
             data-testid="back-to-catalog"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -529,23 +400,75 @@ const TableDetail = ({ asset }) => {
           </Link>
         </div>
 
-        {/* Header */}
-        <div className="mb-1">
-          <p className="text-xs text-gray-500 font-mono mb-1">{asset.source}</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A]" data-testid="table-detail-title">{asset.name}</h1>
+        {/* The header row: what the asset is and where it lives, and for a table, what it takes from its dataset.
+            Catalog assets have no description, owner or domain of their own. */}
+        <div className={`grid grid-cols-1 gap-6 ${isTable ? 'lg:grid-cols-[minmax(0,1fr)_18rem]' : ''}`}>
+        <section className="min-w-0 bg-white rounded-lg border border-gray-200 p-8" data-testid="table-detail-header">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="min-w-0 break-all font-mono text-3xl font-semibold tracking-tight text-[#1A1A1A]" data-testid="table-detail-title">
+              {asset.name}
+            </h1>
+            <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${getTypeBadgeClass(asset.type)}`}>
+              {asset.type}
+            </span>
+          </div>
+
+          {dataset && (
+            <>
+              <p className="mt-3 max-w-3xl text-base leading-relaxed text-gray-600" data-testid="table-definition">
+                {dataset.definition}
+              </p>
+              <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500" data-testid="table-linked-dataset">
+                <Link2 className="h-3.5 w-3.5 shrink-0" role="img" aria-label="Linked dataset" />
+                {dataset.title}
+              </p>
+            </>
+          )}
+
+          <AssetLocation location={asset.location} />
+
+          <FieldGroup title="Source" testId="group-source">
+            {scanned ? (
+              <>
+                <Field label="Engine">
+                  {engine ? (
+                    <span className="inline-flex items-center gap-2">
+                      <img src={engine.logo} alt="" className="h-5 w-5" />
+                      {engine.label}
+                    </span>
+                  ) : (
+                    <NotSet />
+                  )}
+                </Field>
+                <Field label="Host">{asset.dbIp ? <span className="font-mono">{asset.dbIp}</span> : <NotSet />}</Field>
+                <Field label="Last Scanned">{asset.lastScanned ?? <NotSet />}</Field>
+                <Field label="Scanned By">{asset.lastScannedBy ? <span className="font-mono">{asset.lastScannedBy}</span> : <NotSet />}</Field>
+              </>
+            ) : (
+              <Field label="Last Scanned" className="sm:col-span-2">
+                <span className="text-gray-500">Not scanned yet, so its engine and host are unknown.</span>
+              </Field>
+            )}
+          </FieldGroup>
+        </section>
+
+        {isTable && <BusinessContext dataset={dataset} />}
         </div>
 
         {/* Tab Navigation */}
-        <div className="border-b border-gray-200 mt-6 mb-8">
-          <div className="flex gap-8" data-testid="table-detail-tabs">
+        <div className="border-b border-gray-200 mt-10 mb-8">
+          <div className="flex gap-8 overflow-x-auto" role="tablist" aria-label="Asset details" data-testid="table-detail-tabs">
             {tabs.map(tab => (
               <button
                 key={tab}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
-                className={`pb-3 text-sm font-medium transition-colors relative ${
+                className={`relative shrink-0 pb-3 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A7D129] rounded-t ${
                   activeTab === tab
                     ? 'text-[#1A1A1A] font-semibold'
-                    : 'text-gray-500 hover:text-gray-600'
+                    : 'text-gray-500 hover:text-[#1A1A1A]'
                 }`}
                 data-testid={`tab-${tab.toLowerCase().replace(/\s+/g, '-')}`}
               >
@@ -563,7 +486,10 @@ const TableDetail = ({ asset }) => {
           <div data-testid="attribute-tab-content">
             {/* Controls */}
             <div className="flex items-center justify-between mb-5">
-              <p className="text-sm text-gray-500">Contains {asset.attributes.length} Attributes</p>
+              <div>
+                <p className="text-sm text-gray-500">Contains {asset.attributes.length} Attributes</p>
+                <p className="mt-1 text-xs text-gray-500">A column&apos;s description comes from the data element it is connected to in Glossary.</p>
+              </div>
               <div className="relative w-72">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4" />
                 <input
@@ -571,7 +497,7 @@ const TableDetail = ({ asset }) => {
                   value={attrSearch}
                   onChange={(e) => setAttrSearch(e.target.value)}
                   placeholder="Search for attribute"
-                  className="w-full h-10 pl-9 pr-4 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent"
+                  className="w-full h-12 pl-9 pr-4 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#A7D129] focus:border-transparent"
                   data-testid="attribute-search-input"
                 />
               </div>
@@ -582,7 +508,7 @@ const TableDetail = ({ asset }) => {
               <table className="w-full" data-testid="attribute-table">
                 <thead>
                   <tr className="border-b border-gray-200 bg-gray-50/80">
-                    <th className="text-left text-xs font-semibold text-gray-500 px-5 py-3">Nama</th>
+                    <th className="text-left text-xs font-semibold text-gray-500 px-5 py-3">Name</th>
                     <th className="text-left text-xs font-semibold text-gray-500 px-5 py-3">Type</th>
                     <th className="text-left text-xs font-semibold text-gray-500 px-5 py-3">Description</th>
                     <th className="text-left text-xs font-semibold text-gray-500 px-5 py-3">Tags</th>
@@ -597,7 +523,10 @@ const TableDetail = ({ asset }) => {
                       <td className="px-5 py-4">
                         <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded font-mono">{attr.type}</span>
                       </td>
-                      <td className="px-5 py-4 text-sm text-gray-500 max-w-xs">{attr.description}</td>
+                      <td className="px-5 py-4 text-sm max-w-xs" data-testid={`attribute-description-${attr.name}`}>
+                        {/* The description is the connected data element's definition; an unconnected column has none. */}
+                        {attr.glossary ? <span className="text-gray-600">{attr.description}</span> : <span className="text-gray-500">Not set</span>}
+                      </td>
                       <td className="px-5 py-4">
                         <div className="flex gap-1">
                           {attr.tags.length > 0 ? attr.tags.map(t => (
@@ -611,14 +540,14 @@ const TableDetail = ({ asset }) => {
                         {attr.glossary ? (
                           <span className="px-2.5 py-1 bg-blue-50 border border-blue-200 rounded-lg text-xs font-medium text-blue-700">{attr.glossary}</span>
                         ) : (
-                          <button className="inline-flex items-center gap-1 px-2.5 py-1 text-xs text-gray-500 border border-dashed border-gray-300 rounded-lg hover:border-[#A7D129] hover:text-[#5A7416] transition-colors">
+                          <button type="button" className="inline-flex items-center gap-1 px-2.5 py-1 text-xs text-gray-500 border border-dashed border-gray-300 rounded-lg hover:border-[#A7D129] hover:text-[#5A7416] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A7D129]" data-testid={`connect-glossary-${attr.name}`}>
                             <Link2 className="w-3 h-3" />
                             Connect
                           </button>
                         )}
                       </td>
                       <td className="px-5 py-4 text-center">
-                        <button className="p-1.5 text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-100 rounded-lg transition-colors" data-testid={`action-${attr.name}`}>
+                        <button type="button" aria-label={`Settings for ${attr.name}`} className="inline-flex h-11 w-11 items-center justify-center text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-100 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A7D129]" data-testid={`action-${attr.name}`}>
                           <Settings className="w-4 h-4" />
                         </button>
                       </td>
@@ -872,7 +801,7 @@ const TableDetail = ({ asset }) => {
         )}
 
         {activeTab === 'Lineage' && (
-          <LineageView key={asset.id} lineage={asset.lineage} />
+          <LineageExplorer key={asset.id} lineage={asset.lineage} assetId={asset.id} />
         )}
 
         {activeTab === 'Data Sample' && (
@@ -970,53 +899,6 @@ const TableDetail = ({ asset }) => {
           );
         })()}
 
-        {activeTab === 'General Information' && (() => {
-          const db = dbLogos[asset.dbType] || { label: asset.dbType, color: 'bg-gray-100 text-gray-700 border-gray-200', logo: '' };
-          return (
-            <div data-testid="general-info-tab-content">
-              <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                <table className="w-full" data-testid="general-info-table">
-                  <tbody>
-                    <tr className="border-b border-gray-100">
-                      <td className="px-6 py-5 text-xs font-semibold text-gray-500 w-48 align-top">Table Name</td>
-                      <td className="px-6 py-5 text-sm font-medium text-[#1A1A1A] font-mono">{asset.name}</td>
-                    </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="px-6 py-5 text-xs font-semibold text-gray-500 w-48 align-top">Schema</td>
-                      <td className="px-6 py-5 text-sm text-[#1A1A1A] font-mono">{asset.schema}</td>
-                    </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="px-6 py-5 text-xs font-semibold text-gray-500 w-48 align-top">Database</td>
-                      <td className="px-6 py-5">
-                        <div className="flex items-center gap-3">
-                          {db.logo && <img src={db.logo} alt={db.label} className="w-8 h-8" />}
-                          <div>
-                            <p className="text-sm font-medium text-[#1A1A1A]">{asset.database}</p>
-                            <span className={`inline-flex items-center mt-1 px-2 py-0.5 rounded text-xs font-medium border ${db.color}`}>{db.label}</span>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="px-6 py-5 text-xs font-semibold text-gray-500 w-48 align-top">Database IP</td>
-                      <td className="px-6 py-5 text-sm text-[#1A1A1A] font-mono">{asset.dbIp}</td>
-                    </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="px-6 py-5 text-xs font-semibold text-gray-500 w-48 align-top">Last Scanned</td>
-                      <td className="px-6 py-5 text-sm text-[#1A1A1A]">{asset.lastScanned}</td>
-                    </tr>
-                    <tr>
-                      <td className="px-6 py-5 text-xs font-semibold text-gray-500 w-48 align-top">Last Scanned By</td>
-                      <td className="px-6 py-5">
-                        <span className="inline-flex items-center px-2.5 py-1 bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700">{asset.lastScannedBy}</span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          );
-        })()}
       </div>
     </div>
   );

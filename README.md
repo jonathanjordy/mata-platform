@@ -21,7 +21,7 @@ In a modern enterprise, data is distributed across diverse operational databases
 
 ## ✨ Features
 
-*   **Homepage with Smart Search**: Features a centered, minimalist search bar with a typewriter animation representing common financial and metadata keywords.
+*   **Homepage with Smart Search**: Features a centered, minimalist search bar with a typewriter animation representing common business and metadata keywords.
 *   **Metadata Repository**: Tabbed repository view supporting both **Datasets** and **Data Elements** with robust column filtering, text searches, and customizable page counts.
 *   **Interactive Lineage Map**:
     *   **Drag-to-Pan Canvas**: Move around freely on an infinite canvas.

@@ -7,7 +7,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import Field from '@/components/Field';
 import FieldGroup from '@/components/FieldGroup';
 import GovernanceSidebar from './GovernanceSidebar';
-import { ArrowLeft, Edit, Archive, Search } from 'lucide-react';
+import { ArrowLeft, Search } from 'lucide-react';
 
 const DatasetDetail = ({ dataset }) => {
   const router = useRouter();
@@ -38,7 +38,7 @@ const DatasetDetail = ({ dataset }) => {
           items={[
             { label: 'Metadata Repository', href: '/repository?tab=datasets' },
             { label: 'Datasets', href: '/repository?tab=datasets' },
-            { label: dataset.name }
+            { label: dataset.title }
           ]}
         />
 
@@ -52,22 +52,6 @@ const DatasetDetail = ({ dataset }) => {
             <ArrowLeft className="w-4 h-4" />
             Back to Metadata Repository
           </button>
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
-              data-testid="edit-button"
-            >
-              <Edit className="w-4 h-4" />
-              Edit Dataset
-            </button>
-            <button
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors"
-              data-testid="archive-button"
-            >
-              <Archive className="w-4 h-4" />
-              Archive Dataset
-            </button>
-          </div>
         </div>
 
         {/* Two Column Layout */}
@@ -76,7 +60,7 @@ const DatasetDetail = ({ dataset }) => {
           <div className="min-w-0 space-y-6">
             {/* Section 1: Dataset Information */}
             <div className="bg-white rounded-lg border border-gray-200 p-8" data-testid="dataset-info">
-              <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A]">{dataset.name}</h1>
+              <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A]">{dataset.title}</h1>
               <p className="mt-3 text-base leading-relaxed text-gray-600">{dataset.definition}</p>
 
               {aliases.length > 0 && (
@@ -86,7 +70,7 @@ const DatasetDetail = ({ dataset }) => {
                       {aliases.map((alias, index) => (
                         <span
                           key={index}
-                          className="px-3 py-1 bg-gray-50 text-gray-700 text-sm rounded-lg font-mono border border-gray-200"
+                          className="px-3 py-1 bg-gray-50 text-gray-700 text-sm rounded-lg border border-gray-200"
                           data-testid={`alias-${index}`}
                         >
                           {alias}
@@ -98,7 +82,7 @@ const DatasetDetail = ({ dataset }) => {
               )}
 
               <FieldGroup title="Overview" testId="group-overview">
-                <Field label="Data Owner">{dataset.dataOwner}</Field>
+                <Field label="Data Owner">{dataset.ownerDivision}</Field>
                 <Field label="Data Type">
                   <span className="badge badge-dataset">{dataset.type}</span>
                 </Field>
@@ -191,7 +175,7 @@ const DatasetDetail = ({ dataset }) => {
           {/* Right Column - Governance Sidebar */}
           <GovernanceSidebar
             governance={governance}
-            ownerDivision={dataset.dataOwner}
+            ownerDivision={dataset.ownerDivision}
             confidentialityLevel={dataset.confidentialityLevel}
           />
         </div>

@@ -92,9 +92,18 @@ const LoadDraftDialog = ({ openDraftId, onLoad }) => {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="secondary" data-testid="load-draft-button">
+        <Button variant="secondary" className="relative" data-testid="load-draft-button">
           <FolderOpen className="w-4 h-4" aria-hidden="true" />
           Load Draft
+          {drafts.length > 0 && (
+            <span
+              className="absolute -top-2 -right-2 flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-[#A7D129] text-xs font-semibold text-[#1A1A1A]"
+              data-testid="draft-count"
+            >
+              {drafts.length}
+              <span className="sr-only"> saved</span>
+            </span>
+          )}
         </Button>
       </DialogTrigger>
       <DialogContent

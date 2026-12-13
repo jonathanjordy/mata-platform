@@ -1,0 +1,150 @@
+import { GuardedLink } from '@/components/NavigationGuard';
+import { Building2, Database, KeyRound, Lock, Shapes, ShieldCheck, Table2, Tags, Type, Users } from 'lucide-react';
+import DivisionsSection from './DivisionsSection';
+import ListSection from './ListSection';
+import RoleSection from './RoleSection';
+import { LIST_INFO, ROLE_INFO } from './sectionInfo';
+import UsersSection from './UsersSection';
+
+// The sidebar, in the groups of PRD 6.8. Each section has the id used in the URL: /admin?section=<id>.
+const GROUPS = [
+  {
+    name: 'Organization',
+    sections: [
+      { id: 'divisions', name: 'Divisions', icon: Building2, count: ({ divisions }) => divisions.filter((d) => !d.hidden).length },
+      { id: 'users', name: 'Users', icon: Users, count: ({ people }) => people.filter((p) => p.active).length },
+    ],
+  },
+  {
+    name: 'Roles',
+    sections: [
+      { id: 'metadata-specialists', role: 'metadataSpecialist', icon: ShieldCheck },
+      { id: 'catalog-administrators', role: 'catalogAdministrator', icon: Database },
+      { id: 'platform-administrators', role: 'platformAdministrator', icon: KeyRound },
+    ].map((section) => ({
+      ...section,
+      name: ROLE_INFO[section.role].title,
+      count: ({ people }) => people.filter((p) => p.active && p[ROLE_INFO[section.role].flag]).length,
+    })),
+  },
+  {
+    name: 'Metadata Lists',
+    sections: [
+      { id: 'data-domains', list: 'dataDomains', icon: Shapes },
+      { id: 'data-types', list: 'dataTypes', icon: Type },
+      { id: 'dataset-types', list: 'datasetTypes', icon: Table2 },
+      { id: 'confidentiality-levels', list: 'confidentialityLevels', icon: Lock },
+      { id: 'element-categories', list: 'elementCategories', icon: Tags },
+    ].map((section) => ({
+      ...section,
+      name: LIST_INFO[section.list].title,
+      count: ({ lists }) => lists[section.list].filter((v) => !v.hidden).length,
+    })),
+  },
+];
+const SECTIONS = GROUPS.flatMap(({ sections }) => sections);
+
+/** The sections down the left side, in groups. On phones they are a row that scrolls sideways above the content. */
+const SectionNav = ({ activeId, data }) => (
+  <aside
+    className="lg:w-72 lg:shrink-0 lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:overflow-y-auto px-4 py-6 lg:p-6 bg-gray-50 border-b lg:border-b-0 lg:border-r border-gray-200"
+    data-testid="admin-sidebar"
+  >
+    <p className="px-2 lg:px-0 text-base font-semibold text-[#1A1A1A]">Admin Panel</p>
+
+    <nav className="mt-4 lg:mt-6 -mx-4 px-4 lg:mx-0 lg:px-0 overflow-x-auto" aria-label="Admin Panel sections">
+      <div className="flex lg:flex-col gap-2 lg:gap-6 w-max lg:w-auto">
+        {GROUPS.map((group) => (
+          <div key={group.name} className="flex lg:block gap-2">
+            <p className="hidden lg:block mb-2 px-4 text-xs font-semibold text-gray-500">{group.name}</p>
+            <ul className="flex lg:flex-col gap-2 lg:gap-1">
+              {group.sections.map(({ id, name, icon: Icon, count }) => {
+                const active = id === activeId;
+                return (
+                  <li key={id}>
+                    {/* Guarded, so a section with unsaved changes can ask before it is left. */}
+                    <GuardedLink
+                      href={`/admin?section=${id}`}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex items-center gap-3 min-h-12 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                        active ? 'bg-accent text-accent-foreground shadow-sm' : 'text-gray-600 hover:bg-white hover:text-[#1A1A1A]'
+                      }`}
+                      data-testid={`admin-nav-${id}`}
+                    >
+                      <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      <span className="flex-1">{name}</span>
+                      <span className={`text-xs ${active ? 'text-[#1A1A1A]' : 'text-gray-500'}`}>{count(data)}</span>
+                    </GuardedLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </nav>
+  </aside>
+);
+
+/**
+ * PRD 6.8: the Admin Panel. `data` holds { divisions, people, lists, openWork, currentUser }, with `usedBy` on each
+ * division and list value; `actions` holds the server actions each section calls.
+ */
+const AdminPanel = ({ sectionId, data, actions }) => {
+  const section = SECTIONS.find(({ id }) => id === sectionId) ?? SECTIONS[0];
+  const { divisions, people, lists, openWork, currentUser } = data;
+
+  let content;
+  if (section.id === 'divisions') {
+    content = (
+      <DivisionsSection
+        divisions={divisions}
+        people={people}
+        waiting={openWork.waiting}
+        onSave={actions.saveDivision}
+        onSetHidden={actions.setDivisionHidden}
+        onDelete={actions.deleteDivision}
+      />
+    );
+  } else if (section.id === 'users') {
+    content = (
+      <UsersSection
+        people={people}
+        divisions={divisions}
+        taken={openWork.taken}
+        currentUser={currentUser}
+        onSave={actions.savePerson}
+        onSetActive={actions.setPersonActive}
+      />
+    );
+  } else if (section.role) {
+    content = (
+      <RoleSection key={section.role} role={section.role} people={people} taken={openWork.taken} currentUser={currentUser} onSetRole={actions.setRole} />
+    );
+  } else {
+    content = (
+      <ListSection
+        key={section.list}
+        list={section.list}
+        values={lists[section.list]}
+        onSave={actions.saveListValue}
+        onReorder={actions.setListOrder}
+        onSetHidden={actions.setListValueHidden}
+        onDelete={actions.deleteListValue}
+      />
+    );
+  }
+
+  return (
+    <div className="lg:flex min-h-[calc(100dvh-4rem)] bg-white" data-testid="admin-panel-page">
+      <SectionNav activeId={section.id} data={data} />
+      <div className="flex-1 min-w-0 px-6 py-8 md:p-12">
+        <div className="max-w-5xl mx-auto animate-fade-in" data-testid={`admin-section-${section.id}`}>
+          {content}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminPanel;

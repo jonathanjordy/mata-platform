@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation';
-import { getCatalogAsset, getCatalogAssets } from '@/modules/catalog';
+import { getCatalogAsset, getCatalogAssetIds } from '@/modules/catalog';
 import TableDetail from '@/modules/catalog/views/TableDetail';
 
 export async function generateStaticParams() {
-  return (await getCatalogAssets()).map(({ id }) => ({ id }));
+  return (await getCatalogAssetIds()).map((id) => ({ id }));
 }
 
 export async function generateMetadata({ params }) {

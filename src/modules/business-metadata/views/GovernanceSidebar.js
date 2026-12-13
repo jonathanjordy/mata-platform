@@ -2,7 +2,7 @@ import Field from '@/components/Field';
 
 const Person = ({ name, division }) => (
   <>
-    <span className="block font-medium">{name}</span>
+    <span className="block font-medium">{name ?? 'N/A'}</span>
     {division && <span className="block text-xs text-gray-500">{division}</span>}
   </>
 );

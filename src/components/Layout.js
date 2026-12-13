@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Compass, Shield, Settings } from 'lucide-react';
+import { Menu, X, Compass, Shield, Settings, CircleHelp, ArrowUpRight } from 'lucide-react';
 import { GuardedLink, NavigationGuardProvider } from '@/components/NavigationGuard';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
 
@@ -12,14 +13,14 @@ const navGroups = [
     icon: Compass,
     items: [
       { name: 'Metadata Repository', path: '/repository' },
-      { name: 'Data Catalog', path: '/catalog' }
+      { name: 'Data Catalog', path: '/catalog' },
+      { name: 'Data Marketplace', path: '/marketplace' }
     ]
   },
   {
     label: 'Govern',
     icon: Shield,
     items: [
-      { name: 'Data Marketplace', path: '/marketplace' },
       { name: 'Approval Management', path: '/approval-management' }
     ]
   },
@@ -33,18 +34,22 @@ const navGroups = [
   }
 ];
 
-const Layout = ({ children }) => {
+/** The header and navigation around every page. `headerExtra` sits at the right end of the header. */
+const Layout = ({ headerExtra, children }) => {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
 
   const isActive = (path) => pathname === path || pathname.startsWith(path + '/');
+
+  // Help has its own header and topic list (src/app/help), and opens in a tab of its own.
+  if (isActive('/help')) return children;
 
   return (
     <NavigationGuardProvider>
       <div className="min-h-screen bg-white">
         {/* Header */}
         <header className="fixed top-0 left-0 right-0 bg-[#1A1A1A] border-b border-gray-800 z-50">
-          <div className="px-6 py-4 flex items-center justify-between">
+          <div className="px-6 py-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
@@ -118,8 +123,23 @@ const Layout = ({ children }) => {
                     </nav>
 
                     {/* Sidebar Footer */}
-                    <div className="p-4 border-t border-gray-200 bg-white">
-                      <div className="px-2 text-xs text-gray-500">GAMMA v1.0</div>
+                    <div className="border-t border-gray-200 bg-white">
+                      <div className="p-3">
+                        <Link
+                          href="/help"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setIsOpen(false)}
+                          data-testid="nav-link-help"
+                          className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-[#1A1A1A] transition-colors"
+                        >
+                          <CircleHelp className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <span className="flex-1">Help</span>
+                          <ArrowUpRight className="w-4 h-4 text-gray-500" aria-hidden="true" />
+                          <span className="sr-only">(opens in a new tab)</span>
+                        </Link>
+                      </div>
+                      <div className="px-7 py-3 border-t border-gray-200 text-xs text-gray-500">GAMMA v1.0</div>
                     </div>
                   </div>
                 </SheetContent>
@@ -128,6 +148,7 @@ const Layout = ({ children }) => {
                 <h1 className="text-xl font-bold text-white">GAMMA</h1>
               </GuardedLink>
             </div>
+            {headerExtra}
           </div>
         </header>
 

@@ -1,5 +1,8 @@
 import { JetBrains_Mono, Manrope } from 'next/font/google';
+import { getPeople } from '@/modules/admin';
+import DevUserSwitcher from '@/components/DevUserSwitcher';
 import Layout from '@/components/Layout';
+import { switchUser } from './actions';
 import './globals.css';
 
 const manrope = Manrope({
@@ -26,11 +29,18 @@ export const viewport = {
   themeColor: '#000000',
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
   return (
     <html lang="en" className={`${manrope.variable} ${jetbrainsMono.variable}`}>
       <body>
-        <Layout>{children}</Layout>
+        <Layout
+          headerExtra={
+            // Temporary, until there is a login.
+            <DevUserSwitcher people={(await getPeople()).filter((person) => person.active)} onSwitchUser={switchUser} />
+          }
+        >
+          {children}
+        </Layout>
       </body>
     </html>
   );

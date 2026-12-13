@@ -61,7 +61,7 @@
     "hero_search": {
       "style": "Centered, Minimalist",
       "animation": "Typewriter effect in placeholder",
-      "terms": ["dashboard keuangan", "data nasabah", "laporan arus kas"]
+      "terms": ["dashboard keuangan", "data pelanggan", "laporan arus kas"]
     },
     "cards": {
       "style": "Flat, white background, subtle border, no heavy shadow",
@@ -96,7 +96,7 @@
     "Implement the typewriter effect using a custom React hook or simple interval logic.",
     "Ensure the Lime Green (#A7D129) is used for 'Active' states and primary actions only. Do not overuse it.",
     "The 'Hamburger Menu' should open a sidebar drawer (Sheet component from Shadcn).",
-    "Mock data should be realistic financial/banking terms (e.g., 'Customer_Credit_Score', 'Daily_Transaction_Log').",
+    "Mock data should use realistic business terms (e.g., 'Customer Credit Score', 'Daily Transaction Log'). GAMMA is for any enterprise; product text must not assume a bank.",
     "For the Admin Panel, use a layout similar to ChatGPT: a dark or gray sidebar on the left, and a centered content area.",
     "Use 'lucide-react' for all icons.",
     "Ensure all interactive elements have data-testid attributes."

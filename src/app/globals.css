@@ -109,6 +109,16 @@ code {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-in {
+        animation: none;
+    }
+
+    .hover-lift:hover {
+        transform: none;
+    }
+}
+
 /* Badge Styles */
 .badge {
     display: inline-flex;
