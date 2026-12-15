@@ -6,11 +6,11 @@ import FindingMetadata, { sections as findingMetadataSections } from './FindingM
 import KeyTerms, { sections as keyTermsSections } from './KeyTerms';
 import Ownership, { sections as ownershipSections } from './Ownership';
 import Roles, { sections as rolesSections } from './Roles';
-import WhatIsGamma, { sections as whatIsGammaSections } from './WhatIsGamma';
+import WhatIsMata, { sections as whatIsMataSections } from './WhatIsMata';
 
 /** Each topic's text and its sections, by the slug in topics.js. */
 export const CONTENT = {
-  'what-is-gamma': { Content: WhatIsGamma, sections: whatIsGammaSections },
+  'what-is-mata': { Content: WhatIsMata, sections: whatIsMataSections },
   'key-terms': { Content: KeyTerms, sections: keyTermsSections },
   'datasets-and-data-elements': { Content: DatasetsAndElements, sections: datasetsSections },
   ownership: { Content: Ownership, sections: ownershipSections },

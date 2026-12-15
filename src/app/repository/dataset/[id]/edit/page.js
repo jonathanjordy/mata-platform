@@ -3,7 +3,7 @@ import { getFormOptions } from '@/modules/admin';
 import { getDataElementsForForm, getDatasetForEdit, getDivisions, getEditBlocker } from '@/modules/business-metadata';
 import EditUnavailable from '@/modules/business-metadata/views/EditUnavailable';
 import MetadataSubmission from '@/modules/business-metadata/views/MetadataSubmission';
-import { getCurrentUser } from '@/lib/currentUser';
+import { getCurrentUser } from '@/app/currentUser';
 import { sendDatasetEdit } from '../../../actions';
 
 export async function generateMetadata({ params }) {

@@ -3,6 +3,7 @@ import { getPeople } from '@/modules/admin';
 import DevUserSwitcher from '@/components/DevUserSwitcher';
 import Layout from '@/components/Layout';
 import { switchUser } from './actions';
+import { getCurrentUser } from './currentUser';
 import './globals.css';
 
 const manrope = Manrope({
@@ -19,10 +20,10 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata = {
   title: {
-    default: 'GAMMA | Enterprise Metadata Management & Data Marketplace',
-    template: '%s | GAMMA',
+    default: 'Mata | Enterprise Metadata Management Platform',
+    template: '%s | Mata',
   },
-  description: 'GAMMA - Enterprise Metadata Management & Data Marketplace',
+  description: 'Mata - Enterprise Metadata Management Platform',
 };
 
 export const viewport = {
@@ -30,13 +31,15 @@ export const viewport = {
 };
 
 export default async function RootLayout({ children }) {
+  const currentUserId = await getCurrentUser();
+  const people = (await getPeople()).filter((person) => person.active || person.id === currentUserId);
   return (
     <html lang="en" className={`${manrope.variable} ${jetbrainsMono.variable}`}>
       <body>
         <Layout
           headerExtra={
             // Temporary, until there is a login.
-            <DevUserSwitcher people={(await getPeople()).filter((person) => person.active)} onSwitchUser={switchUser} />
+            <DevUserSwitcher people={people} currentUserId={currentUserId} onSwitchUser={switchUser} />
           }
         >
           {children}

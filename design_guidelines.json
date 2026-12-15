@@ -96,7 +96,7 @@
     "Implement the typewriter effect using a custom React hook or simple interval logic.",
     "Ensure the Lime Green (#A7D129) is used for 'Active' states and primary actions only. Do not overuse it.",
     "The 'Hamburger Menu' should open a sidebar drawer (Sheet component from Shadcn).",
-    "Mock data should use realistic business terms (e.g., 'Customer Credit Score', 'Daily Transaction Log'). GAMMA is for any enterprise; product text must not assume a bank.",
+    "Mock data should use realistic business terms (e.g., 'Customer Credit Score', 'Daily Transaction Log'). Mata is for any enterprise; product text must not assume a bank.",
     "For the Admin Panel, use a layout similar to ChatGPT: a dark or gray sidebar on the left, and a centered content area.",
     "Use 'lucide-react' for all icons.",
     "Ensure all interactive elements have data-testid attributes."

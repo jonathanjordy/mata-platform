@@ -1,6 +1,6 @@
-# GAMMA database design
+# Mata database design
 
-Proposed, not built yet. One SQLite file, 29 tables now and 10 later, designed from what every page shows or collects.
+One PostgreSQL database, 28 tables now and 12 later, designed from what every page shows or collects. The 28 are built (`db/migrations/`, see `db/README.md`). Admin, Business Metadata and Approvals read and write theirs; the Catalog and the Marketplace still run on sample data.
 
 **How to read the diagrams:** `||--o{` means one row on the left has many rows on the right. `|o` means the link is optional. A table without columns listed belongs to another section.
 
@@ -14,132 +14,134 @@ erDiagram
     scans |o--o{ catalog_assets : ""
     catalog_assets ||--o{ catalog_columns : ""
     data_elements |o--o{ catalog_columns : ""
-    datasets ||--o{ dataset_elements : ""
-    data_elements ||--o{ dataset_elements : ""
+    datasets ||--o{ dataset_data_elements : ""
+    data_elements ||--o{ dataset_data_elements : ""
     datasets |o--o{ dataset_submissions : ""
     data_elements |o--o{ data_element_submissions : ""
-    dataset_submissions ||--|{ dataset_submission_elements : ""
-    approval_requests |o--o| approval_requests : ""
-    approval_requests ||--|{ approval_steps : ""
-    approval_requests ||--|{ approval_items : ""
+    dataset_submissions ||--|{ dataset_submission_data_elements : ""
+    approval_tickets |o--o| approval_tickets : ""
+    approval_tickets ||--|{ approval_steps : ""
+    approval_tickets ||--|{ approval_items : ""
     approval_steps ||--o{ approval_decisions : ""
     approval_items ||--o{ approval_decisions : ""
-    datasets ||--o| listings : ""
-    access_requests ||--o{ access_request_items : ""
-    listings ||--o{ access_request_items : ""
+    approval_tickets ||--o{ approval_events : ""
+    dataset_submissions |o--o{ metadata_drafts : ""
     dataset_submissions |o..o{ approval_items : ""
     data_element_submissions |o..o{ approval_items : ""
-    access_requests |o..o{ approval_items : ""
 ```
 
-Links to the shared lists (`divisions`, `people` and the lists people pick from) are left out to keep this readable. Dotted lines show what an approval request can cover: dataset and data element submissions, and access requests.
+Links to the shared lists (`divisions`, `users` and the lists people pick from) are left out to keep this readable. Dotted lines show what an approval ticket can cover: for now, only dataset and data element submissions.
 
 | Module | Tables |
 |---|---|
-| Shared lists (Admin) | `divisions`, `people`, `domains`, `data_types`, `dataset_types`, `confidentiality_levels`, `element_categories` |
-| Roles and permissions (Admin) | `roles`, `permissions`, `role_permissions`, `role_members`, `access_changes` |
+| Shared lists (Admin) | `divisions`, `users`, `data_domains`, `data_types`, `dataset_types`, `confidentiality_levels`, `element_categories` |
+| Roles and permissions (Admin) | `roles`, `permissions`, `role_permissions`, `role_members`, `access_change_log` |
 | Catalog | `data_sources`, `scans`, `catalog_assets`, `catalog_columns` |
-| Business Metadata: submissions | `dataset_submissions`, `data_element_submissions`, `dataset_submission_elements` |
-| Business Metadata: repository | `datasets`, `data_elements`, `dataset_elements` |
-| Approvals | `approval_requests`, `approval_items`, `approval_steps`, `approval_decisions` |
-| Marketplace | `listings`, `access_requests`, `access_request_items` |
+| Business Metadata: submissions | `dataset_submissions`, `data_element_submissions`, `dataset_submission_data_elements`, `metadata_drafts` |
+| Business Metadata: repository | `datasets`, `data_elements`, `dataset_data_elements` |
+| Approvals | `approval_tickets`, `approval_items`, `approval_steps`, `approval_decisions`, `approval_events` |
 | Catalog, later | `table_profiles`, `column_profiles`, `query_log`, `quality_scores`, `quality_jobs`, `lineage_nodes`, `lineage_edges`, `lineage_column_edges` |
-| Business Metadata, later | `metadata_drafts`, `element_relationships` |
+| Business Metadata, later | `element_relationships` |
+| Marketplace, later | `listings`, `access_requests`, `access_request_items` |
 
 Each module reads and writes only its own tables, and asks another module for data through `@/modules/<name>`. The shared lists are the exception: every module can read them.
 
 ## Shared lists
 
-Set in the Admin Panel (PRD 6.8, rules AD-1 to AD-8) and owned by the Admin module. The pages write the same division or domain in different ways, such as `Divisi Risk Management` and `Risk Dept`. Keeping each list in one place gives everyone the same spelling. Sign-in will find a person through `people.login`.
+Set in the Admin Panel (PRD 6.8, rules AD-1 to AD-8) and owned by the Admin module. The pages write the same division or domain in different ways, such as `Risk Management` and `Risk Dept`. Keeping each list in one place gives everyone the same spelling. Sign-in will find a user through `users.login`.
 
-In Add Metadata, people choose a division as the data owner of the dataset and of each new data element. GAMMA then fills in that division's data steward and data owner, the person who approves. Any division that isn't hidden can be chosen as a data owner or producer. One without a data steward or data owner skips that approval step (PRD AP-48).
+In Add Metadata, people choose a division as the data owner of the dataset and of each new data element. Mata then fills in that division's data steward and data owner, the person who approves. Any division that isn't hidden can be chosen as a data owner or producer. One without a data steward or data owner skips that approval step (PRD AP-48).
 
-Records point at a division or a list value by id, so renaming it renames it everywhere (AD-7). Nothing that records use is deleted: `hidden_at` takes it out of new picks and keeps it on the records that have it (AD-5). People are deactivated, never deleted (AD-6). `position` is the order forms offer a list in.
+Records point at a division or a list value by id, so renaming it renames it everywhere (AD-7). Nothing that records use is deleted: `hidden_at` takes it out of new picks and keeps it on the records that have it (AD-5). Users are deactivated, never deleted (AD-6). `position` is the order forms offer a list in.
 
 ```mermaid
 erDiagram
-    people |o--o{ divisions : "data steward"
-    people |o--o{ divisions : "data owner"
-    divisions ||--o{ people : "division"
+    users |o--o{ divisions : "data steward"
+    users |o--o{ divisions : "data owner"
+    divisions ||--o{ users : "division"
     divisions {
         integer id PK
-        text name UK "Divisi Kredit, Risk Dept"
+        text name UK "Finance, Risk Management"
         integer data_steward_id FK "replaced, never cleared (AD-2)"
         integer data_owner_id FK "person who approves for the division"
-        text hidden_at "optional"
+        timestamptz hidden_at "optional"
     }
-    people {
+    users {
         integer id PK
         text name
         integer division_id FK "the division they submit from"
         text login UK "what sign-in matches, once it is built (PRD open question 8)"
-        text deactivated_at "optional"
+        text password_hash "optional: scrypt hash, for those who sign in with a password Mata keeps"
+        boolean must_change_password "true asks for a new password at the next sign-in"
+        timestamptz deactivated_at "optional"
     }
-    domains {
+    data_domains {
         integer id PK
-        text name UK "Customer, Risk, Credit"
+        text name UK "Customer, Finance, Product"
         text description
         integer position
-        text hidden_at "optional"
+        timestamptz hidden_at "optional"
     }
     data_types {
         integer id PK
         text name UK "String, Decimal, DateTime"
         text description
         integer position
-        text hidden_at "optional"
+        timestamptz hidden_at "optional"
     }
     dataset_types {
         integer id PK
         text name UK "Dashboard, Table, View, Report"
         text description
         integer position
-        text hidden_at "optional"
+        timestamptz hidden_at "optional"
     }
     confidentiality_levels {
         integer id PK
         text name UK "C1 to C4, exactly four (AD-8)"
         text label "Public, Internal, Confidential, Restricted"
         text description
-        text hidden_at "optional"
+        timestamptz hidden_at "optional"
     }
     element_categories {
         integer id PK
         text name UK "Identifier, Financial Metric"
         text description
         integer position
-        text hidden_at "optional"
+        timestamptz hidden_at "optional"
     }
 ```
 
-Moving a division's data steward or data owner to someone else also moves the approval steps still waiting for them (AD-3), and leaving the metadata specialist council releases the tickets that person took (AD-4). Both are written in the ticket's history.
+A new install has one user: the first platform administrator, login `admin` and password `admin`, with `must_change_password` set so the first sign-in asks for a new password (`db/base`). `password_hash` holds `scrypt$N$r$p$salt$hash`, with the salt and hash in base64, never the password itself. It is empty for anyone without a password, such as every sample user.
+
+Moving a division's data steward or data owner to someone else also moves the approval steps still waiting for them (AD-3), and leaving the metadata specialist council releases the tickets that person took (AD-4). Both are written in the ticket's history, `approval_events`.
 
 ### Roles and permissions
 
 What each role may do (PRD 4.1, rules AC-1 to AC-7). Owned by the Admin module.
 
-`roles`, `permissions` and `role_permissions` are fixed. They are filled by the database updates that ship with each release of GAMMA, and the app never changes them (AC-1): the Admin module has no function that writes them, and triggers refuse any insert, update or delete outside a release update. The code checks permission keys such as `metadata.edit`, never role names, so this is the one place that says which role may do what.
+`roles`, `permissions` and `role_permissions` are fixed. They are filled by the database updates that ship with each release of Mata, and the app never changes them (AC-1): the Admin module has no function that writes them, and triggers refuse any insert, update or delete outside a release update. The code checks permission keys such as `metadata.edit`, never role names, so this is the one place that says which role may do what.
 
-`role_members` is what platform administrators change in the Admin Panel: who is a metadata specialist or a platform administrator. The other three roles take their members from elsewhere and have no rows in it, as `members_from` says:
+`role_members` is what platform administrators change in the Admin Panel: who is a metadata specialist or a platform administrator, the two roles whose `role_category` is `platform_role`. The other three roles take their members from elsewhere and have no rows in it, as `role_category` says:
 
-- **Platform user:** every active person (AC-2).
-- **Data steward** and **data owner:** the people a division names in `data_steward_id` and `data_owner_id`.
+- **Platform user** (`public_role`): every active user (AC-2).
+- **Data steward** and **data owner** (`division_role`): the users a division names in `data_steward_id` and `data_owner_id`.
 
-A deactivated person has no permissions. An active person has the permissions of the platform user role, of each of their roles in `role_members`, and of data steward or data owner if any division names them.
+A deactivated user has no permissions. An active user has the permissions of the platform user role, of each of their roles in `role_members`, and of data steward or data owner if any division names them.
 
 ```mermaid
 erDiagram
     roles ||--o{ role_permissions : ""
     permissions ||--o{ role_permissions : ""
     roles ||--o{ role_members : ""
-    people ||--o{ role_members : "member"
-    people ||--o{ access_changes : "changed by"
+    users ||--o{ role_members : "member"
+    users ||--o{ access_change_log : "changed by"
     roles {
         integer id PK
         text key UK "platform_user, data_steward, data_owner, metadata_specialist, platform_administrator"
         text name "Platform user, Data steward"
         text description
-        text members_from "everyone, divisions or role_members"
+        text role_category "public_role, division_role or platform_role"
     }
     permissions {
         integer id PK
@@ -152,26 +154,26 @@ erDiagram
         integer permission_id PK, FK
     }
     role_members {
-        integer person_id PK, FK
-        integer role_id PK, FK "only roles whose members_from is role_members"
-        integer granted_by FK "people"
-        text granted_at
+        integer user_id PK, FK
+        integer role_id PK, FK "only roles whose role_category is platform_role"
+        integer granted_by FK "users"
+        timestamptz granted_at
     }
-    access_changes {
+    access_change_log {
         integer id PK
-        integer changed_by FK "people"
-        text changed_at
+        integer changed_by FK "users"
+        timestamptz changed_at
         text change "role added, role removed, steward replaced, owner replaced"
-        integer person_id FK "whose access changed"
+        integer user_id FK "whose access changed"
         integer role_id FK
         integer division_id FK "optional, for a steward or owner"
-        integer before_person_id FK "optional, the steward or owner replaced"
+        integer before_user_id FK "optional, the steward or owner replaced"
     }
 ```
 
-Removing someone from a role deletes their `role_members` row; `access_changes` keeps the record of it (AC-7). The platform administrator role always keeps `admin.open`, and always has at least one member (AC-6, AD-1).
+Removing someone from a role deletes their `role_members` row; `access_change_log` keeps the record of it (AC-7). The platform administrator role always keeps `admin.open`, and always has at least one member (AC-6, AD-1).
 
-Approving isn't a permission (AC-4). An approval step points at the person who decides, through `approval_steps.person_id`, or at any metadata specialist, as Approvals describes.
+Approving isn't a permission (AC-4). An approval step points at the user who decides, through `approval_steps.user_id`, or at any metadata specialist, as Approvals describes.
 
 ## Catalog
 
@@ -187,7 +189,7 @@ erDiagram
     datasets |o--o{ catalog_assets : "linked dataset"
     data_sources {
         integer id PK
-        text name UK "core-banking-db"
+        text name UK "erp-db"
         text db_type "postgresql, mssql, oracle"
         text host
         integer port
@@ -200,8 +202,8 @@ erDiagram
         integer data_source_id FK
         text status "running, succeeded, failed"
         text started_by
-        text started_at
-        text finished_at "empty while running"
+        timestamptz started_at
+        timestamptz finished_at "empty while running"
         text error "why it failed"
     }
     catalog_assets {
@@ -220,7 +222,7 @@ erDiagram
         integer position "column order"
         text name
         text data_type
-        json tags "PII"
+        jsonb tags "PII"
         integer data_element_id FK "Glossary link"
     }
 ```
@@ -231,13 +233,13 @@ erDiagram
 
 ### What happens during a scan
 
-1. GAMMA adds a `scans` row with the status `running`. The database allows only one, so a second scan is refused.
-2. GAMMA runs the Python scanner and waits. Python never opens GAMMA's database.
+1. Mata adds a `scans` row with the status `running`. The database allows only one, so a second scan is refused.
+2. Mata runs the Python scanner and waits. Python never opens Mata's database.
 3. The scanner prints the tables and columns it found, then closes.
-4. GAMMA saves everything in one transaction: all of it or none of it. Anything written by people is left alone.
+4. Mata saves everything in one transaction: all of it or none of it. Anything written by people is left alone.
 5. The `scans` row becomes `succeeded`, or `failed` with the reason.
 
-A table whose `last_scan_id` is older than its data source's latest successful scan no longer exists there. If GAMMA restarts during a scan, it marks the unfinished one as failed.
+A table whose `last_scan_id` is older than its data source's latest successful scan no longer exists there. If Mata restarts during a scan, it marks the unfinished one as failed.
 
 ## Business Metadata
 
@@ -252,42 +254,42 @@ erDiagram
     divisions ||--o{ dataset_submissions : "owner division"
     dataset_types ||--o{ dataset_submissions : "type"
     confidentiality_levels ||--o{ dataset_submissions : "confidentiality"
-    domains ||--o{ data_element_submissions : "domain"
+    data_domains ||--o{ data_element_submissions : "domain"
     data_types ||--o{ data_element_submissions : "data type"
     confidentiality_levels ||--o{ data_element_submissions : "confidentiality"
     divisions ||--o{ data_element_submissions : "owner and producer division"
     datasets |o--o{ dataset_submissions : "changes or became"
     data_elements |o--o{ data_element_submissions : "changes or became"
-    dataset_submissions ||--|{ dataset_submission_elements : "dataset"
-    data_elements |o--o{ dataset_submission_elements : "picked from the repository"
-    data_element_submissions |o--o{ dataset_submission_elements : "new in this submission"
+    dataset_submissions ||--|{ dataset_submission_data_elements : "dataset"
+    data_elements |o--o{ dataset_submission_data_elements : "picked from the repository"
+    data_element_submissions |o--o{ dataset_submission_data_elements : "new in this submission"
     dataset_submissions {
         integer id PK
         integer dataset_id FK "optional: the repository dataset an edit changes, or the one a new dataset became once approved"
         text title
         text definition
         integer dataset_type_id FK
-        json aliases "optional"
+        jsonb aliases "optional"
         integer confidentiality_level_id FK
         integer owner_division_id FK
         integer owner_id FK "from the division, when submitted; empty when it has none (AP-48)"
         integer steward_id FK "from the division, when submitted; empty when it has none (AP-48)"
-        text created_at
-        text updated_at "changes when the submitter edits it before resubmitting"
-        text published_at "when it was copied into the repository; empty until then"
+        timestamptz created_at
+        timestamptz updated_at "changes when the submitter edits it before resubmitting"
+        timestamptz published_at "when it was copied into the repository; empty until then"
     }
     data_element_submissions {
         integer id PK
         integer data_element_id FK "optional: the repository data element an edit changes, or the one a new data element became once approved"
         text name
         text definition
-        json aliases "optional"
+        jsonb aliases "optional"
         text example
         integer data_type_id FK
         text length
-        integer is_pii "0 or 1"
+        boolean is_pii
         integer confidentiality_level_id FK
-        integer domain_id FK
+        integer data_domain_id FK
         integer owner_division_id FK
         integer producer_division_id FK "information only"
         integer owner_id FK "from the division, when submitted; empty when it has none (AP-48)"
@@ -299,11 +301,11 @@ erDiagram
         text restore_criteria "optional"
         text logs_criteria "optional"
         text sla_rules "optional"
-        text created_at
-        text updated_at
-        text published_at "when it was copied into the repository; empty until then"
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz published_at "when it was copied into the repository; empty until then"
     }
-    dataset_submission_elements {
+    dataset_submission_data_elements {
         integer id PK
         integer dataset_submission_id FK
         integer data_element_id FK "set when picked from the repository"
@@ -312,14 +314,37 @@ erDiagram
     }
 ```
 
-- A submission row is one record as it was sent. Add Metadata saves one `dataset_submissions` row, one `data_element_submissions` row per new data element, and one `dataset_submission_elements` row per data element in the dataset, new or picked. Exactly one of `data_element_id` and `data_element_submission_id` is set on each.
-- An edit (PRD 6.2, 7.9) is saved the same way, with `dataset_id` or `data_element_id` pointing at the repository record it changes. A dataset edit's `dataset_submission_elements` are its data elements after the change. At most one edit per record waits at a time (AP-44): a record has at most one unpublished submission whose ticket is still open.
-- When the submitter edits a rejected or retracted ticket (AP-34 to AP-40), its submission rows are changed in place. Approvals keeps every revision's decisions, so nothing is lost. Deleting a new data element (AP-22) removes its `dataset_submission_elements` row; the `data_element_submissions` row stays for the ticket's history.
+- A submission row is one record as it was sent. Add Metadata saves one `dataset_submissions` row, one `data_element_submissions` row per new data element, and one `dataset_submission_data_elements` row per data element in the dataset, new or picked. Exactly one of `data_element_id` and `data_element_submission_id` is set on each.
+- An edit (PRD 6.2, 7.9) is saved the same way, with `dataset_id` or `data_element_id` pointing at the repository record it changes. A dataset edit's `dataset_submission_data_elements` are its data elements after the change. At most one edit per record waits at a time (AP-44): a record has at most one unpublished submission whose ticket is still open.
+- When the submitter edits a rejected or retracted ticket (AP-34 to AP-40), its submission rows are changed in place. Approvals keeps every revision's decisions, so nothing is lost. Deleting a new data element (AP-22) removes its `dataset_submission_data_elements` row and sets `deleted_at` on its approval item; the `data_element_submissions` row stays for the ticket's history.
 - `owner_id` and `steward_id` are copied from the owner division when the form is submitted, so a later change of staff doesn't rewrite who was asked to approve. Either is empty when the division has nobody in that role; that step is then skipped (PRD AP-48). Drafts never hold them.
 - A new data element's `name` must not match a repository `data_elements.name`, ignoring case and extra spaces (PRD AP-49). Waiting submissions aren't checked against each other; approval checks again.
 - `producer_division_id` is only a label. It plays no part in approvals.
 - Add Metadata requires every field except the ones marked optional, including a dataset's confidentiality level.
 - A rejected, retracted, archived or cancelled submission is never copied. Its rows stay, so the ticket can still show what was sent.
+
+#### Drafts
+
+The drafts of Add Metadata. Drafts are saved in the database. Until login exists, a draft's owner is the user chosen in the temporary user switcher, so drafts aren't private yet.
+
+```mermaid
+erDiagram
+    users ||--o{ metadata_drafts : "saved by"
+    dataset_submissions |o--o{ metadata_drafts : "submission"
+    metadata_drafts {
+        integer id PK
+        integer saved_by_id FK "users"
+        integer dataset_submission_id FK "only when editing a rejected submission"
+        integer step "step it opens on"
+        integer furthest_step "last step reached"
+        jsonb form "everything entered so far, without approvers"
+        timestamptz saved_at
+    }
+```
+
+- The form is stored as it is, because a draft can be half filled in. Nothing is added to the submission tables until it is submitted.
+- A draft keeps no approvers. Opening it checks it again (PRD 6.3): a choice no longer offered is cleared, and a picked data element no longer in `data_elements` is marked unavailable until it is removed.
+- Submitting a draft deletes it.
 
 ### Repository
 
@@ -328,37 +353,37 @@ erDiagram
     divisions ||--o{ datasets : "owner division"
     dataset_types ||--o{ datasets : "type"
     confidentiality_levels ||--o{ datasets : "confidentiality"
-    domains ||--o{ data_elements : "domain"
+    data_domains ||--o{ data_elements : "domain"
     data_types ||--o{ data_elements : "data type"
     confidentiality_levels ||--o{ data_elements : "confidentiality"
     divisions ||--o{ data_elements : "owner and producer division"
-    datasets ||--o{ dataset_elements : "dataset"
-    data_elements ||--o{ dataset_elements : "data element"
+    datasets ||--o{ dataset_data_elements : "dataset"
+    data_elements ||--o{ dataset_data_elements : "data element"
     datasets {
         integer id PK
         text title
         text definition
         integer dataset_type_id FK
-        json aliases "optional"
+        jsonb aliases "optional"
         integer confidentiality_level_id FK
         integer owner_division_id FK
         integer owner_id FK
         integer steward_id FK
         text status "active, archived (planned)"
-        text created_at "when its first submission was approved"
-        text updated_at "when its latest submission was approved: Last Updated"
+        timestamptz created_at "when its first submission was approved"
+        timestamptz updated_at "when its latest submission was approved: Last Updated"
     }
     data_elements {
         integer id PK
         text name UK "unique, ignoring case and extra spaces (PRD AP-49)"
         text definition
-        json aliases "optional"
+        jsonb aliases "optional"
         text example
         integer data_type_id FK
         text length
-        integer is_pii "0 or 1"
+        boolean is_pii
         integer confidentiality_level_id FK
-        integer domain_id FK
+        integer data_domain_id FK
         integer owner_division_id FK
         integer producer_division_id FK "information only"
         integer owner_id FK
@@ -371,10 +396,10 @@ erDiagram
         text logs_criteria "optional"
         text sla_rules "optional"
         text status "active, archived (planned)"
-        text created_at "when its first submission was approved"
-        text updated_at "when its latest submission was approved: Last Updated"
+        timestamptz created_at "when its first submission was approved"
+        timestamptz updated_at "when its latest submission was approved: Last Updated"
     }
-    dataset_elements {
+    dataset_data_elements {
         integer dataset_id PK, FK
         integer data_element_id PK, FK
         integer position
@@ -390,43 +415,48 @@ erDiagram
 
 ```mermaid
 erDiagram
-    people ||--o{ approval_requests : "submitted by"
-    approval_requests |o--o| approval_requests : "linked ticket"
-    approval_requests ||--|{ approval_items : "request"
-    approval_requests ||--|{ approval_steps : "request"
+    users ||--o{ approval_tickets : "submitted by"
+    approval_tickets |o--o| approval_tickets : "linked ticket"
+    approval_tickets ||--|{ approval_items : "ticket"
+    approval_tickets ||--|{ approval_steps : "ticket"
     approval_steps ||--o{ approval_decisions : "step"
     approval_items ||--o{ approval_decisions : "item"
-    people |o--o{ approval_steps : "approver"
+    users |o--o{ approval_steps : "approver"
     divisions |o--o{ approval_steps : "division"
-    approval_requests {
+    approval_tickets ||--o{ approval_events : "ticket"
+    approval_items |o--o{ approval_events : "item"
+    users |o--o{ approval_events : "done by"
+    approval_tickets {
         integer id PK
         text kind "dataset, data_element"
         integer number "counts up per kind: DG-DS-1, DG-DE-1"
-        text type "Submission, Edit, Deletion, Archival, Unarchival, Access"
+        text type "Submission, Edit, Deletion, Archival, Unarchival"
         integer submitted_by_id FK
-        integer linked_request_id FK "the other ticket of the same submission"
+        integer linked_ticket_id FK "the other ticket of the same submission"
         integer revision "1, then +1 each time it is resubmitted"
         text status "waiting, approved, rejected, retracted, archived, cancelled"
-        text archived_at "PRD AP-32, final"
-        text submitted_at
-        text decided_at
+        timestamptz archived_at "PRD AP-32, final"
+        timestamptz submitted_at
+        timestamptz decided_at
     }
     approval_items {
         integer id PK
-        integer request_id FK
-        text subject_type "dataset_submission, data_element_submission, access_request"
-        integer subject_id "id of that row"
+        integer ticket_id FK
+        text subject_type "dataset_submission, data_element_submission"
+        integer subject_submission_id "id of that submission row"
         integer division_id FK "owner division: the branch it goes through"
-        text status "pending, approved, rejected"
+        text status "pending, approved, rejected, retracted"
         integer changed_in_revision "PRD AP-39: the revision that added or changed it"
-        integer is_added "1 when it joined in that revision"
+        boolean is_added "when it joined in that revision"
+        timestamptz deleted_at "optional: the submitter deleted it while editing (PRD AP-22)"
+        integer deleted_by_id FK "optional: users"
     }
     approval_steps {
         integer id PK
-        integer request_id FK
+        integer ticket_id FK
         text role "data_steward, data_owner, metadata_specialist"
         integer division_id FK "empty for the metadata specialist"
-        integer person_id FK "who approves, empty until a specialist takes it"
+        integer user_id FK "who approves, empty until a specialist takes it"
         text status "pending, approved, rejected"
     }
     approval_decisions {
@@ -434,17 +464,31 @@ erDiagram
         integer item_id PK, FK
         integer revision PK "which version of the ticket it was"
         text decision "approved, rejected, retracted (by the submitter, PRD AP-30)"
-        integer is_automatic "1 when the submitter is that division's steward"
-        integer is_skipped "1 when the division has nobody in that role (PRD AP-48)"
+        boolean is_automatic "when the submitter is that division's steward"
+        boolean is_skipped "when the division has nobody in that role (PRD AP-48)"
         text reason "why it was rejected"
         integer decided_by_id FK "empty for a skipped step"
-        text decided_at
+        timestamptz decided_at
+    }
+    approval_events {
+        integer id PK
+        integer ticket_id FK
+        integer revision "the ticket's revision when it happened"
+        text event "taken, released, steps_handed_over, retracted, archived, resubmitted, opened_on_resubmit, item_deleted, item_removed_from_dataset, cancelled"
+        integer actor_id FK "users; empty when Mata did it itself"
+        timestamptz happened_at
+        integer other_ticket_id FK "optional: the linked ticket it happened to as well, or the one being resubmitted"
+        integer item_id FK "optional: the item deleted or removed"
+        integer step_id FK "optional: the step handed over"
+        integer from_user_id FK "optional: the steward or owner replaced, or the specialist who left"
+        integer to_user_id FK "optional: the new steward or owner"
+        jsonb changes "optional, resubmitted: what changed, by id"
     }
 ```
 
 The business rules (who approves, in which order, what happens on rejection) are in section 7 of [PRD.md](PRD.md). This section shows how the tables carry them.
 
-Outgoing Submission and Incoming Approval are the same tickets seen by two people: the one who submitted it and the one who has to approve it. `subject_type` and `subject_id` say what is being approved, so this module works for any other one.
+Outgoing Submission and Incoming Approval are the same tickets seen by two people: the one who submitted it and the one who has to approve it. `subject_type` and `subject_submission_id` say what is being approved. For now approvals cover only dataset and data element submissions; access requests come with the Marketplace, later.
 
 ### Two tickets per submission
 
@@ -465,8 +509,8 @@ Add Metadata creates two tickets, linked to each other:
 Approval runs in branches, one per owner division, and each branch goes in order:
 
 1. **Data steward** of the division. In a data element ticket, the steward decides on all of their division's data elements on one screen, but approves or rejects each one.
-2. **Data owner** (head of the division), once their steward has approved. Branches don't wait for each other: Divisi Kredit's owner can act while Divisi Risk Management's steward hasn't yet.
-3. **Metadata specialist**, once every owner has approved. Several people are metadata specialists, and any one of them can take the ticket, so `person_id` stays empty until one does. One specialist's approval is enough.
+2. **Data owner** (head of the division), once their steward has approved. Branches don't wait for each other: the Finance owner can act while the Risk Management steward hasn't yet.
+3. **Metadata specialist**, once every owner has approved. Several people are metadata specialists, and any one of them can take the ticket, so `user_id` stays empty until one does. One specialist's approval is enough.
 
 The metadata specialist reviews a submission as a whole:
 
@@ -480,21 +524,21 @@ A step opens only when the one before it in its branch is approved; this is work
 
 - A division without a data steward or data owner skips that step: its decision is written as approved with `is_skipped` set and nobody in `decided_by_id`, and the chain shows N/A (PRD AP-48). With neither, the item goes straight to the metadata specialist.
 - A metadata specialist can't approve a new data element whose name a repository data element already has (PRD AP-49): another submission with that name was approved first.
-- If the submitter is the data steward of a division, that division's steward step is approved automatically, with `is_automatic` set. This works for each branch on its own: a Divisi Kredit steward submitting a Divisi Risk Management data element doesn't skip Risk's steward. On the dataset ticket it counts only if they are the steward of the dataset's owner division.
+- If the submitter is the data steward of a division, that division's steward step is approved automatically, with `is_automatic` set. This works for each branch on its own: a Finance steward submitting a Risk Management data element doesn't skip the Risk Management steward. On the dataset ticket it counts only if they are the steward of the dataset's owner division.
 - The data owner step is never automatic, even if the submitter is that data owner.
 - A metadata specialist can't take a ticket they submitted. Another specialist must.
 - If the same person is both the steward and the owner of a division, they approve twice.
 
 ### What happens when Add Metadata is submitted
 
-1. GAMMA saves the dataset in `dataset_submissions` and its new data elements in `data_element_submissions`, and lists all of its data elements, new and picked, in `dataset_submission_elements`. Nothing is added to the repository yet.
+1. Mata saves the dataset in `dataset_submissions` and its new data elements in `data_element_submissions`, and lists all of its data elements, new and picked, in `dataset_submission_data_elements`. Nothing is added to the repository yet.
 2. It adds the dataset ticket, with one item (the dataset) and three steps (steward, owner, specialist).
 3. If there are new data elements, it adds the data element ticket, with an item for each and a steward and owner step for each owner division, plus one specialist step. It links the two tickets.
 4. It records the automatic steward approvals.
 
 These steps are saved together: all of them or none.
 
-For example, a dataset owned by Divisi Kredit has five new data elements: two owned by Divisi Kredit, and one each by Divisi Risk Management, Divisi Treasury and Divisi Operasional. That makes a dataset ticket such as DG-DS-12 with three steps, and a data element ticket such as DG-DE-31 with five items and nine steps: four branches of two, and the specialist.
+For example, a dataset owned by Finance has five new data elements: two owned by Finance, and one each by Risk Management, Sales and Operations. That makes a dataset ticket such as DG-DS-12 with three steps, and a data element ticket such as DG-DE-31 with five items and nine steps: four branches of two, and the specialist.
 
 ### What happens when an edit is sent
 
@@ -510,53 +554,49 @@ The ticket page compares each proposed version with the repository record it poi
 The decision that approves the last item of a ticket also copies the ticket's submissions into the repository (AP-28, AP-43), in the same transaction:
 
 1. **A data element ticket:** for each of its submissions, a new data element is inserted into `data_elements`, and its id written back to `data_element_submissions.data_element_id`; an edit overwrites the row it points at instead.
-2. **A dataset ticket**, always approved after its data element ticket (AP-12): the dataset is inserted into `datasets`, or an edit overwrites its row, and its `dataset_elements` are replaced by the submission's list. New data elements are found through their `data_element_id`, which step 1 set.
+2. **A dataset ticket**, always approved after its data element ticket (AP-12): the dataset is inserted into `datasets`, or an edit overwrites its row, and its `dataset_data_elements` are replaced by the submission's list. New data elements are found through their `data_element_id`, which step 1 set.
 3. Both set `updated_at` on the repository row (and `created_at` on a new one) to the time of the approval, and `published_at` on the submission.
 
 If PRD open question 6 is settled as proposed, step 1 waits until the dataset ticket is approved too, so data elements never join the repository without their dataset.
 
 ### When something is rejected
 
-- Each decision is on one item. A rejected data element doesn't undo the others: Divisi Kredit's approved data elements stay approved.
+- Each decision is on one item. A rejected data element doesn't undo the others: Finance's approved data elements stay approved.
 - The ticket shows **Rejected** while any item is rejected and waits for the submitter. It isn't concluded until every item is approved.
 - The submitter can open it, see who rejected what and why, then either:
   - **Edit and resubmit.** Same ID, `revision` goes up by one. An edited or rejected item starts its branch again from the steward (automatic if the submitter is that steward). Items left unchanged keep their approvals.
-  - **Delete the data element** while editing. This removes it from the ticket and unlinks it from the dataset, so the rest can continue. For example, if a new data element turns out to exist already, the submitter edits the dataset, takes the new one out and picks the existing one instead. A dataset can't lose its last data element.
+  - **Delete the data element** while editing. This takes it out of the ticket and unlinks it from the dataset, so the rest can continue. Its approval item stays, with `deleted_at` and `deleted_by_id` set, so the ticket can still show it and its decisions. For example, if a new data element turns out to exist already, the submitter edits the dataset, takes the new one out and picks the existing one instead. A dataset can't lose its last data element.
 - If every new data element is deleted, the data element ticket becomes `cancelled` and the dataset ticket no longer waits for it.
 - A rejected dataset ticket is edited and resubmitted the same way, and starts again from the steward.
 - Decisions are kept for every revision, so the ticket shows its full history.
+- A retraction by the submitter (AP-30) is written as a `retracted` decision on each waiting item, at the step it was waiting at, and the item's status becomes `retracted`.
 
-This is for submissions only. If another type of request is rejected, such as a deletion, the dataset or data element stays as it was.
+This is for submissions only. If another type of ticket is rejected, such as a deletion, the dataset or data element stays as it was.
+
+### Ticket history
+
+A ticket's page shows everything that happened to it, newest first (AP-25, AP-27). Most of it is read from the other tables: the submission from `approval_tickets.submitted_at`, and every decision, automatic approval and skipped step from `approval_decisions`. `approval_events` keeps the rest, one row per ticket it happened to:
+
+| `event` | When | Also set |
+|---|---|---|
+| `taken` | A metadata specialist makes the first specialist decision, which takes the ticket and its linked one (AP-11) | `other_ticket_id` when the linked ticket was taken too |
+| `released` | The specialist who took it left the council (AD-4) | `from_user_id`: who left |
+| `steps_handed_over` | A division's data steward or data owner was replaced, so its waiting step moved (AD-3) | `step_id`, `from_user_id`, `to_user_id` |
+| `retracted` | The submitter took it back (AP-30) | `other_ticket_id` when the linked ticket was retracted too |
+| `archived` | The submitter archived it (AP-32) | `other_ticket_id` when the linked ticket was archived too |
+| `resubmitted` | The submitter sent an edited version (AP-38) | `changes` |
+| `opened_on_resubmit` | A data element ticket was opened because new data elements were added while resubmitting its dataset ticket | `other_ticket_id`: the dataset ticket |
+| `item_deleted` | The submitter deleted a new data element (AP-22) | `item_id` |
+| `item_removed_from_dataset` | The same deletion, written on the dataset ticket | `item_id`: the item in the data element ticket |
+| `cancelled` | Mata cancelled a data element ticket with no data elements left (AP-24) | |
+
+- `actor_id` is who did it. It is empty when Mata did it itself, such as a cancellation; the page then shows Mata.
+- `changes` lists what a resubmission changed, by id, so a later rename shows the new name: `{"changed": [item ids], "added": [item ids], "deleted": [item ids], "added_from_repository": [data element ids], "taken_out": [data element ids]}`. Each list is left out when empty, and the whole column is empty for a resubmission without changes.
+- The page writes the sentences, such as "took this ticket and DG-DE-4", from these columns. The table holds no text, so the wording can change without touching the data.
 
 ### Status
 
 The ticket list shows one short status: **Waiting for approval**, **Approved**, **Rejected** or **Cancelled**, and whether it is a dataset (DS) or data element (DE) ticket. The details are inside the ticket: where each branch is, which items were rejected and why, and "Waiting for data elements" on a dataset ticket whose specialist step hasn't opened yet.
-
-## Marketplace
-
-```mermaid
-erDiagram
-    datasets ||--o| listings : "dataset"
-    people ||--o{ access_requests : "requested by"
-    access_requests ||--o{ access_request_items : "access request"
-    listings ||--o{ access_request_items : "listing"
-    listings {
-        integer id PK
-        integer dataset_id FK, UK
-        text published_at
-    }
-    access_requests {
-        integer id PK
-        integer requested_by_id FK
-        text requested_at
-    }
-    access_request_items {
-        integer access_request_id PK, FK
-        integer listing_id PK, FK
-    }
-```
-
-A listing is a dataset that has been published. Its title, description, owner and confidentiality come from the dataset, so they can't go out of date. The cart stays in the browser until the request is sent.
 
 ## Catalog, later
 
@@ -583,8 +623,8 @@ erDiagram
         integer null_cells
         text primary_key_status
         text foreign_key_status
-        text table_created_at
-        text profiled_at
+        timestamptz table_created_at
+        timestamptz profiled_at
     }
     column_profiles {
         integer column_id PK, FK
@@ -598,7 +638,7 @@ erDiagram
         integer asset_id FK
         text sql_text
         text run_by
-        text run_at
+        timestamptz run_at
         integer latency_ms
     }
     quality_scores {
@@ -615,7 +655,7 @@ erDiagram
         text rule
         text status
         text result
-        text last_run_at
+        timestamptz last_run_at
     }
     lineage_nodes {
         integer id PK
@@ -623,7 +663,7 @@ erDiagram
         text label
         text type "table, etl, api"
         text system
-        json columns
+        jsonb columns
     }
     lineage_edges {
         integer from_node_id PK, FK
@@ -640,7 +680,7 @@ erDiagram
 
 ## Business Metadata, later
 
-Links from one data element to another, such as Credit Score *is derived from* Monthly Income. Nothing can enter or approve them yet, so a data element page shows only the datasets that use it (see the Later list in [TODO.md](TODO.md)).
+Links from one data element to another, such as Customer Lifetime Value *is derived from* Order Amount. Nothing can enter or approve them yet, so a data element page shows only the datasets that use it (see the Later list in [TODO.md](TODO.md)).
 
 ```mermaid
 erDiagram
@@ -653,60 +693,71 @@ erDiagram
     }
 ```
 
-The drafts of Add Metadata. They stay in each person's browser until there is login, because GAMMA has to know whose draft it is.
+## Marketplace, later
+
+The Data Marketplace runs on sample data for now. These tables are kept for when it gets a database; until then, approvals cover only dataset and data element submissions.
 
 ```mermaid
 erDiagram
-    people ||--o{ metadata_drafts : "saved by"
-    dataset_submissions |o--o{ metadata_drafts : "submission"
-    metadata_drafts {
+    datasets ||--o| listings : "dataset"
+    users ||--o{ access_requests : "requested by"
+    access_requests ||--o{ access_request_items : "access request"
+    listings ||--o{ access_request_items : "listing"
+    listings {
         integer id PK
-        integer saved_by_id FK
-        integer dataset_submission_id FK "only when editing a rejected submission"
-        integer step "step it opens on"
-        integer furthest_step "last step reached"
-        json form "everything entered so far, without approvers"
-        text saved_at
+        integer dataset_id FK, UK
+        timestamptz published_at
+    }
+    access_requests {
+        integer id PK
+        integer requested_by_id FK
+        timestamptz requested_at
+    }
+    access_request_items {
+        integer access_request_id PK, FK
+        integer listing_id PK, FK
     }
 ```
 
-- The form is stored as it is, because a draft can be half filled in. Nothing is added to the submission tables until it is submitted.
-- A draft keeps no approvers. Opening it checks it again (PRD 6.3): a choice no longer offered is cleared, and a picked data element no longer in `data_elements` is marked unavailable until it is removed.
-- Submitting a draft deletes it.
+A listing is a dataset that has been published. Its title, description, owner and confidentiality come from the dataset, so they can't go out of date. The cart stays in the browser until the request is sent.
+
+An access request isn't a submission. When this is built, `approval_items.subject_submission_id` must be revisited so an item can point at an access request, and the `access_request` item type and the `Access` ticket type added back.
 
 ## Calculated or not stored
 
 | Shown on the page | Where it comes from |
 |---|---|
-| Home page totals | Counts of datasets, data elements and the domains they use |
-| Used in Datasets, on a data element page | `dataset_elements`, counting only `active` datasets |
+| Home page totals | Counts of datasets, data elements and the data domains they use |
+| Used in Datasets, on a data element page | `dataset_data_elements`, counting only `active` datasets |
 | Last Updated, in the repository and on record pages | `datasets.updated_at` or `data_elements.updated_at`: when the latest submission was approved |
-| Ticket ID, such as DG-DS-12 or DG-DE-31 | `DG-`, then `DS` or `DE` from `approval_requests.kind`, then `approval_requests.number` |
-| Governance panel: submitted by and their division, submitted date | The record's oldest published submission and its approval request |
-| Governance panel: data steward, data owner, metadata specialist, approved date | The record's newest published submission: who approved each step of its request, and when |
+| Ticket ID, such as DG-DS-12 or DG-DE-31 | `DG-`, then `DS` or `DE` from `approval_tickets.kind`, then `approval_tickets.number` |
+| A ticket's history | `approval_tickets.submitted_at`, `approval_decisions` and `approval_events`, newest first (see Ticket history) |
+| Governance panel: submitted by and their division, submitted date | The record's oldest published submission and its approval ticket |
+| Governance panel: data steward, data owner, metadata specialist, approved date | The record's newest published submission: who approved each step of its ticket, and when |
 | Approvers and data stewards in Add Metadata | `divisions`, through the owner division of the dataset and of each new data element |
 | "New" tag in Add Metadata | Data elements created in that form |
-| Number on the Load Draft button | Count of that person's `metadata_drafts` |
-| Marketplace "requests this month" | Count of `access_request_items` |
+| Number on the Load Draft button | Count of that user's `metadata_drafts` |
+| Marketplace "requests this month" | Later: count of `access_request_items` (Marketplace, later). Sample data until then |
 | Column count and data type distribution | `catalog_columns` |
 | Top users, scans in 30 days, read/write ratio, latency | `query_log` |
 | Column profile's Tests and Status | `quality_jobs` for that column |
 | How many records use a division or list value, in the Admin Panel | Counts of `datasets` and `data_elements` that point at it, plus submissions not yet published |
-| Every role a person holds, in the Admin Panel's Users table, and what they may do | Their `role_members` rows, plus data steward or data owner of each division that names them, then `role_permissions` |
-| Data Sample rows | Not stored, because they would copy real customer data into GAMMA |
+| Every role a user holds, in the Admin Panel's Users table, and what they may do | Their `role_members` rows, plus data steward or data owner of each division that names them, then `role_permissions` |
+| Data Sample rows | Not stored, because they would copy real customer data into Mata |
 
 ## Questions to settle
 
-1. **Who is using GAMMA?** Without login, Approval Management can't tell outgoing requests from incoming ones. What `people.login` holds depends on how people sign in: the organization's single sign-on or a password kept by GAMMA (PRD open question 8).
-2. **Are Marketplace listings always datasets?** This design says yes, but none of the 14 sample listings matches a dataset.
+1. **Who is using Mata?** Without login, Approval Management can't tell outgoing tickets from incoming ones. What `users.login` holds depends on how people sign in: the organization's single sign-on or a password kept by Mata (PRD open question 8).
+2. **Are Marketplace listings always datasets?** This design (Marketplace, later) says yes, but none of the 14 sample listings matches a dataset.
 3. **Does changing a dataset's data elements restart its ticket?** Deleting a rejected data element, or swapping it for an existing one, changes the dataset. This design says no: the steward and owner keep their approval, and the metadata specialist sees the final list anyway. Editing any of the dataset's own fields does restart it.
 4. **Does the current owner approve an edit that moves a record to another division?** This design asks only the division that owns it after the change (PRD open question 9).
 5. **What is the first part of a catalog path?** In `core-banking-db / production / public`, this design reads it as data source / database / schema. The sample data calls `production` a schema in one place.
 
 ## Build order
 
-1. **Catalog:** its 4 tables plus the shared lists (`divisions`, `people` and the five pick lists) and the roles and permissions, filled with the fixed roles, permissions and which role has which. This is enough to scan and save. The Glossary link is added in step 2.
-2. **Business Metadata:** the submission tables and the repository tables.
-3. **Approvals:** Add Metadata can save submissions once steps 2 and 3 are both done, and approving a ticket can copy them into the repository.
-4. **Marketplace**
-5. **Drafts:** `metadata_drafts`, once login is built.
+All 28 tables are built (`db/migrations/`). The app moved onto them in this order (14 Dec 2026):
+
+1. **Admin:** the shared lists (`divisions`, `users` and the five pick lists) and the roles and permissions, filled with the fixed roles, permissions and which role has which.
+2. **Business Metadata and Approvals, together:** the submission tables and the repository tables, and the tickets with their items, steps, decisions and events. Add Metadata saves both in one transaction, which Business Metadata opens and passes to Approvals; approving a ticket copies it into the repository in the same transaction. A module writes only its own tables; it may read another's, to show names and what a record is. Drafts are kept in `metadata_drafts` too.
+
+The Catalog's 4 tables are built but stay unused for now: the catalog pages keep their sample data until the catalog is picked up again.

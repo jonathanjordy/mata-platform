@@ -1,62 +1,52 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useState } from 'react';
 
-// Unfinished Add Metadata forms. They stay in this browser until GAMMA has a database and login,
-// so this is the only file that has to change when they move to the server.
-// A draft is { id, savedAt, step, reached, form }.
+// Unfinished Add Metadata forms (PRD 6.3), kept on the server for the person who saved them. The page passes the
+// person's drafts and the server actions that change them; this keeps the list in step while the form is open.
+// A draft is { id, savedAt, step, reached, form }, with `savedAt` an ISO time.
 
-const storageKey = 'gamma.metadata-drafts';
-const noDrafts = [];
-const listeners = new Set();
+const NO_DRAFTS = [];
+const newestFirst = (drafts) => [...drafts].sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 
-let lastRead = { text: null, drafts: noDrafts };
-
-const parse = (text) => {
-  try {
-    const drafts = JSON.parse(text);
-    return Array.isArray(drafts) ? drafts : noDrafts;
-  } catch {
-    return noDrafts;
-  }
+/** Unwraps what a server action returned, which is { error } when it didn't work. */
+const unwrap = (result) => {
+  if (!result || result.error) throw new Error(result?.error ?? 'The draft could not be saved.');
+  return result;
 };
 
-const readDrafts = () => {
-  let text = null;
-  try {
-    text = window.localStorage.getItem(storageKey);
-  } catch {
-    // The browser blocks storage, so there are no drafts.
-  }
-  if (text !== lastRead.text) lastRead = { text, drafts: parse(text) };
-  return lastRead.drafts;
-};
+/**
+ * The person's drafts, newest first, with `save`, `remove` and `restore`, each of which throws if the server refuses.
+ * `actions` is { save, remove, restore }, the server actions. When the page is loaded again with another list, such as
+ * after switching user, that list replaces this one.
+ */
+export const useDrafts = (initialDrafts = NO_DRAFTS, actions = null) => {
+  const [state, setState] = useState({ from: initialDrafts, drafts: newestFirst(initialDrafts) });
+  if (state.from !== initialDrafts) setState({ from: initialDrafts, drafts: newestFirst(initialDrafts) });
 
-/** Throws if the browser blocks storage or has run out of room. */
-const writeDrafts = (drafts) => {
-  window.localStorage.setItem(storageKey, JSON.stringify(drafts));
-  listeners.forEach((listener) => listener());
-};
+  const update = (change) => setState((current) => ({ ...current, drafts: newestFirst(change(current.drafts)) }));
+  const putIn = (draft) => update((drafts) => [draft, ...drafts.filter(({ id }) => id !== draft.id)]);
 
-const subscribe = (listener) => {
-  listeners.add(listener);
-  window.addEventListener('storage', listener); // Drafts saved in another tab
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener('storage', listener);
+  return {
+    drafts: state.drafts,
+    /** Saves `work` ({ id, step, reached, form }); without an id it is a new draft. Returns the draft as saved. */
+    save: async (work) => {
+      const { draft } = unwrap(await actions.save(work));
+      putIn(draft);
+      return draft;
+    },
+    remove: async (id) => {
+      unwrap(await actions.remove(id));
+      update((drafts) => drafts.filter((draft) => draft.id !== id));
+    },
+    /** Puts back a draft deleted a moment ago. Returns it, with its new id. */
+    restore: async (deleted) => {
+      const { draft } = unwrap(await actions.restore(deleted));
+      putIn(draft);
+      return draft;
+    },
   };
 };
-
-/** Every saved draft, newest first. */
-export const useDrafts = () => useSyncExternalStore(subscribe, readDrafts, () => noDrafts);
-
-/** Saves a draft, replacing the one with the same id. Without an id it is a new one. */
-export const saveDraft = ({ id = `draft-${Date.now()}`, savedAt = Date.now(), ...work }) => {
-  const others = readDrafts().filter((draft) => draft.id !== id);
-  writeDrafts([...others, { id, savedAt, ...work }].sort((a, b) => b.savedAt - a.savedAt));
-};
-
-export const deleteDraft = (id) => writeDrafts(readDrafts().filter((draft) => draft.id !== id));
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
@@ -67,4 +57,4 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 });
 
 /** When a draft was last saved, such as "11 Dec 2026, 14:30". */
-export const formatSavedAt = (draft) => dateFormat.format(draft.savedAt);
+export const formatSavedAt = (draft) => dateFormat.format(new Date(draft.savedAt));

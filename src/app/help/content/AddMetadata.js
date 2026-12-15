@@ -70,7 +70,7 @@ const AddMetadata = () => (
           ask your division’s data steward.
         </li>
         <li>
-          Search GAMMA for the dataset and its data elements first. Reuse data elements that already exist instead of
+          Search Mata for the dataset and its data elements first. Reuse data elements that already exist instead of
           creating copies.
         </li>
         <li>
@@ -154,7 +154,7 @@ const AddMetadata = () => (
 
     <Section id="drafts" title={title.drafts}>
       <P>
-        If you leave the form before submitting, GAMMA offers to save what you entered as a draft. Next time, choose{' '}
+        If you leave the form before submitting, Mata offers to save what you entered as a draft. Next time, choose{' '}
         <Ui>Load Draft</Ui> to carry on where you stopped.
       </P>
       <P>
@@ -163,13 +163,17 @@ const AddMetadata = () => (
         through and marked No longer available: remove it to continue. Who approves is looked up again, so it is always
         the division’s current data steward and data owner.
       </P>
-      <Callout title="Drafts stay in this browser">
-        <p>For now, drafts are kept in the browser you used. They aren’t visible on another computer or to anyone else.</p>
+      <Callout title="Your drafts">
+        <p>
+          Drafts are saved in Mata, so you find them on any computer, and sending a draft for approval removes it. Until
+          sign-in exists, drafts belong to whoever is picked in the yellow switcher at the top right, so they aren’t
+          private yet.
+        </p>
       </Callout>
     </Section>
 
     <Section id="after" title={title.after}>
-      <P>GAMMA creates the approval tickets and shows their IDs:</P>
+      <P>Mata creates the approval tickets and shows their IDs:</P>
       <List>
         <li>
           A <strong className="font-semibold text-[#1A1A1A]">dataset ticket</strong>, such as <Code>DG-DS-12</Code>, every

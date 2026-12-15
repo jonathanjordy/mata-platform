@@ -287,15 +287,6 @@ export const RowMenu = ({ label, actions, testId }) => {
   );
 };
 
-/** A read-only value inside a form, such as a name that can't change. */
-export const FixedValue = ({ label, value, hint }) => (
-  <div>
-    <p className="text-sm font-medium text-[#1A1A1A]">{label}</p>
-    <p className="mt-2 text-sm text-gray-900">{value}</p>
-    {hint && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
-  </div>
-);
-
 /** A form in a pop-up. Its title stays at the top and its actions at the bottom while the fields scroll. */
 export const FormDialog = ({ open, title, description, error, isBusy, submitLabel, onCancel, onSubmit, testId, children }) => (
   <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>

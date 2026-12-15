@@ -20,13 +20,13 @@ const CombineDiagram = () => (
   <Diagram
     height={206}
     testId="diagram-filters-combine"
-    label="Two filters. In Data Owner, Divisi Treasury or Direktorat Keuangan are picked. In Confidentiality, C3 is picked. The list shows datasets owned by either division and rated C3."
+    label="Two filters. In Data Owner, Sales or Finance are picked. In Confidentiality, C3 is picked. The list shows datasets owned by either division and rated C3."
     caption="Picking more values in one filter widens the list: an item with any of them is shown. Each further filter narrows it: an item must also match that one."
   >
     <Area x={0} y={20} w={228} h={176} title="Data Owner" />
-    <Box x={18} y={54} w={192} h={44} title="Divisi Treasury" />
+    <Box x={18} y={54} w={192} h={44} title="Sales" />
     <Label x={114} y={114} text="or" background="#F9FAFB" />
-    <Box x={18} y={130} w={192} h={44} title="Direktorat Keuangan" />
+    <Box x={18} y={130} w={192} h={44} title="Finance" />
 
     <Text x={260} y={113} anchor="middle" size={13}>and</Text>
 
@@ -74,7 +74,7 @@ const FindingMetadata = () => (
       <Callout title="Looking for something by an alias or a domain?">
         <p>
           Use the search bar on the home page instead. It looks through both lists at once, including aliases and domains,
-          and shows why each result matched. See <DocLink href={`${topicHref('what-is-gamma')}#finding-your-way`}>Finding your way around</DocLink>.
+          and shows why each result matched. See <DocLink href={`${topicHref('what-is-mata')}#finding-your-way`}>Finding your way around</DocLink>.
         </p>
       </Callout>
     </Section>

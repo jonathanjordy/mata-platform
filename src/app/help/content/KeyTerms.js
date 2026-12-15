@@ -35,14 +35,14 @@ const KeyTerms = () => (
           ],
           [
             'Data element',
-            'One piece of business information with one meaning, such as Credit Score. A data element can belong to several datasets.',
+            'One piece of business information with one meaning, such as Customer ID. A data element can belong to several datasets.',
           ],
           ['Metadata', 'Data about data: what it means, where it lives, who owns it and how carefully it must be handled.'],
           ['Business metadata', 'What data means: definitions, owners, confidentiality and rules. It lives in the Metadata Repository.'],
           ['Technical metadata', 'Where data lives: data sources, databases, schemas, tables and columns. It lives in the Data Catalog.'],
           [
             'Business name',
-            'The name of a dataset or data element, in plain words, such as Monthly Credit Risk Report. Never with underscores.',
+            'The name of a dataset or data element, in plain words, such as Monthly Receivables Report. Never with underscores.',
           ],
           [
             'Technical name',
@@ -52,7 +52,7 @@ const KeyTerms = () => (
             </>,
           ],
           ['Alias', 'Another name people know a dataset or data element by. Search finds aliases too.'],
-          ['Data domain', 'The business subject area a data element belongs to, such as Customer, Risk or Credit.'],
+          ['Data domain', 'The business subject area a data element belongs to, such as Customer, Finance or Product.'],
           ['Confidentiality level', 'How carefully data must be handled, from C1 (public) to C4 (restricted). Every dataset and data element has one.'],
           ['PII', 'Personally identifiable information. Marks a data element that describes a person, such as an email address.'],
           ['Glossary link', 'The link from a column in the Data Catalog to the data element it holds.'],
@@ -66,7 +66,7 @@ const KeyTerms = () => (
           [
             'Division',
             <>
-              A unit of the organization, such as Divisi Kredit. Every dataset and data element is owned by one.{' '}
+              A unit of the organization, such as Finance. Every dataset and data element is owned by one.{' '}
               <DocLink href={topicHref('ownership')}>More about ownership</DocLink>
             </>,
           ],

@@ -9,7 +9,6 @@ import {
   ConfirmDialog,
   EmptyRow,
   FilterMenu,
-  FixedValue,
   FormDialog,
   HeaderRow,
   IconButton,
@@ -30,7 +29,6 @@ import {
 /** Every role someone holds, as short labels. */
 const rolesOf = (person) => [
   ...(person.isPlatformAdministrator ? ['Platform administrator'] : []),
-  ...(person.isCatalogAdministrator ? ['Catalog administrator'] : []),
   ...(person.isMetadataSpecialist ? ['Metadata specialist'] : []),
   ...person.stewardOf.map((division) => `Data steward · ${division}`),
   ...person.ownerOf.map((division) => `Data owner · ${division}`),
@@ -38,7 +36,7 @@ const rolesOf = (person) => [
 
 const PersonDialog = ({ editing, divisions, isBusy, onSave, onClose }) => {
   const person = editing === 'new' ? null : editing;
-  const [name, setName] = useState('');
+  const [name, setName] = useState(person?.name ?? '');
   const [divisionId, setDivisionId] = useState(person?.divisionId ?? '');
   const [errors, setErrors] = useState({});
   const [error, setError] = useState(null);
@@ -50,11 +48,11 @@ const PersonDialog = ({ editing, divisions, isBusy, onSave, onClose }) => {
 
   const submit = async () => {
     const found = {};
-    if (!person && !name.trim()) found.name = 'Enter their name.';
+    if (!name.trim()) found.name = 'Enter their name.';
     if (!divisionId) found.divisionId = 'Select their division.';
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    const result = await onSave({ id: person?.id, name: person?.name ?? name, divisionId });
+    const result = await onSave({ id: person?.id, name, divisionId });
     if (result.error) setError(result.error);
     else onClose();
   };
@@ -65,8 +63,8 @@ const PersonDialog = ({ editing, divisions, isBusy, onSave, onClose }) => {
       title={person ? `Edit ${person.name}` : 'Add Person'}
       description={
         person
-          ? 'Move them to another division. Their roles are set in Divisions and in the Roles sections.'
-          : 'Add someone who uses GAMMA. Give them roles afterwards, in Divisions and in the Roles sections.'
+          ? 'Change their name or move them to another division. Their roles are set in Divisions and in the Roles sections.'
+          : 'Add someone who uses Mata. Give them roles afterwards, in Divisions and in the Roles sections.'
       }
       error={error}
       isBusy={isBusy}
@@ -75,21 +73,18 @@ const PersonDialog = ({ editing, divisions, isBusy, onSave, onClose }) => {
       onSubmit={submit}
       testId="person-dialog"
     >
-      {person ? (
-        <FixedValue label="Name" value={person.name} hint="Names can’t be changed yet." />
-      ) : (
-        <TextField
-          id="person-name"
-          label="Name"
-          required
-          value={name}
-          error={errors.name}
-          onChange={(value) => {
-            setName(value);
-            setErrors((current) => ({ ...current, name: undefined }));
-          }}
-        />
-      )}
+      <TextField
+        id="person-name"
+        label="Name"
+        required
+        value={name}
+        error={errors.name}
+        hint={person ? 'A new name shows everywhere they appear, including tickets they sent or decided on.' : undefined}
+        onChange={(value) => {
+          setName(value);
+          setErrors((current) => ({ ...current, name: undefined }));
+        }}
+      />
       <SearchSelectField
         id="person-division"
         label="Division"
@@ -137,7 +132,6 @@ const FILTERS = [
     label: 'Roles',
     options: [
       { id: 'platform-administrator', label: 'Platform administrator', test: (person) => person.isPlatformAdministrator },
-      { id: 'catalog-administrator', label: 'Catalog administrator', test: (person) => person.isCatalogAdministrator },
       { id: 'metadata-specialist', label: 'Metadata specialist', test: (person) => person.isMetadataSpecialist },
       { id: 'data-steward', label: 'Data steward', test: (person) => person.stewardOf.length > 0 },
       { id: 'data-owner', label: 'Data owner', test: (person) => person.ownerOf.length > 0 },
@@ -146,17 +140,17 @@ const FILTERS = [
   },
 ];
 
-const CAN_DEACTIVATE = 'They can no longer use GAMMA';
+const CAN_DEACTIVATE = 'They can no longer use Mata';
 
 /** AD-6: why someone can't be deactivated, or what deactivating does. */
 const deactivateHint = (person, currentUser) => {
-  if (person.name === currentUser) return 'You can’t deactivate yourself';
+  if (person.id === currentUser) return 'You can’t deactivate yourself';
   const divisions = [...person.stewardOf, ...person.ownerOf];
   if (divisions.length > 0) return `First choose someone else to look after ${divisions.join(', ')}`;
   return CAN_DEACTIVATE;
 };
 
-/** PRD 6.8: everyone who uses GAMMA, with their division and every role they hold. */
+/** PRD 6.8: everyone who uses Mata, with their division and every role they hold. */
 const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActive }) => {
   const { run, isBusy, message, setMessage } = useAdminAction();
   const [query, setQuery] = useState('');
@@ -174,13 +168,12 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
   const askDeactivate = (person) => {
     const groups = [
       person.isMetadataSpecialist && 'the metadata specialist council',
-      person.isCatalogAdministrator && 'the catalog administrators',
       person.isPlatformAdministrator && 'the platform administrators',
     ].filter(Boolean);
-    const tickets = taken[person.name] ?? 0;
+    const tickets = taken[person.id] ?? 0;
     setConfirm({
       title: `Deactivate ${person.name}?`,
-      description: 'They can no longer use GAMMA. Their name stays on everything they submitted or decided. You can reactivate them later.',
+      description: 'They can no longer use Mata. Their name stays on everything they submitted or decided. You can reactivate them later.',
       warning:
         [
           groups.length > 0 && `They leave ${groups.join(', ')}, and don’t get those roles back if reactivated.`,
@@ -208,7 +201,7 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
     <>
       <SectionHeader
         title="Users"
-        description="Everyone who uses GAMMA, the division they work in, and every role they hold."
+        description="Everyone who uses Mata, the division they work in, and every role they hold."
         action={
           <Button onClick={() => setEditing('new')} data-testid="add-person-button">
             <Plus className="w-5 h-5" aria-hidden="true" />
@@ -243,7 +236,7 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
                 <td className="px-4 sm:px-6 py-4 align-top">
                   <p className={`text-sm font-medium ${person.active ? 'text-[#1A1A1A]' : 'text-gray-500'}`}>
                     {person.name}
-                    {person.name === currentUser && <span className="font-normal text-gray-500"> (you)</span>}
+                    {person.id === currentUser && <span className="font-normal text-gray-500"> (you)</span>}
                   </p>
                   <p className="md:hidden mt-0.5 text-xs text-gray-500">{person.division}</p>
                   {roles.length > 0 && (
@@ -298,7 +291,7 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
                             disabled: deactivateHint(person, currentUser) !== CAN_DEACTIVATE,
                             onSelect: () => askDeactivate(person),
                           }
-                        : { id: 'reactivate', label: 'Reactivate', hint: 'They can use GAMMA again', icon: UserCheck, onSelect: () => reactivate(person) },
+                        : { id: 'reactivate', label: 'Reactivate', hint: 'They can use Mata again', icon: UserCheck, onSelect: () => reactivate(person) },
                     ]}
                   />
                 </td>

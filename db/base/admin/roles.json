@@ -1,0 +1,37 @@
+[
+  {
+    "$key": "role:platform_user",
+    "key": "platform_user",
+    "name": "Platform user",
+    "description": "Every active person. Searches and browses metadata",
+    "role_category": "public_role"
+  },
+  {
+    "$key": "role:data_steward",
+    "key": "data_steward",
+    "name": "Data steward",
+    "description": "Looks after a division’s data day to day. First approver for the division",
+    "role_category": "division_role"
+  },
+  {
+    "$key": "role:data_owner",
+    "key": "data_owner",
+    "name": "Data owner",
+    "description": "Head of a division, accountable for its data. Second approver for the division",
+    "role_category": "division_role"
+  },
+  {
+    "$key": "role:metadata_specialist",
+    "key": "metadata_specialist",
+    "name": "Metadata specialist",
+    "description": "Member of the council that looks after the whole repository. Final approver",
+    "role_category": "platform_role"
+  },
+  {
+    "$key": "role:platform_administrator",
+    "key": "platform_administrator",
+    "name": "Platform administrator",
+    "description": "Manages divisions, people, roles and the pick lists in the Admin Panel",
+    "role_category": "platform_role"
+  }
+]

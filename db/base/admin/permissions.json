@@ -1,0 +1,32 @@
+[
+  {
+    "$key": "permission:metadata.view",
+    "key": "metadata.view",
+    "name": "See metadata",
+    "description": "Search, and browse the Metadata Repository and its dataset and data element pages"
+  },
+  {
+    "$key": "permission:metadata.submit",
+    "key": "metadata.submit",
+    "name": "Add metadata",
+    "description": "Add a new dataset and its data elements, and follow the tickets they sent"
+  },
+  {
+    "$key": "permission:metadata.edit",
+    "key": "metadata.edit",
+    "name": "Edit metadata",
+    "description": "Change an approved dataset or data element"
+  },
+  {
+    "$key": "permission:approvals.open",
+    "key": "approvals.open",
+    "name": "Open Approval Management",
+    "description": "Open Approval Management"
+  },
+  {
+    "$key": "permission:admin.open",
+    "key": "admin.open",
+    "name": "Open the Admin Panel",
+    "description": "Manage divisions, people, roles and the pick lists"
+  }
+]

@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useSyncExternalStore, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Bug } from 'lucide-react';
-import { CURRENT_USER_COOKIE, DEFAULT_USER } from '@/lib/devUser';
 
 const GROUPS = ['Platform administrators', 'Metadata specialists', 'Data stewards', 'Data owners', 'Other people'];
 
@@ -16,33 +15,24 @@ const groupOf = (person) => {
   return 'Other people';
 };
 
-const noSubscription = () => () => {};
-
-const readCookie = () => {
-  const match = document.cookie.split('; ').find((part) => part.startsWith(`${CURRENT_USER_COOKIE}=`));
-  return match ? decodeURIComponent(match.split('=')[1]) : DEFAULT_USER;
-};
-
 /**
- * TEMPORARY. Picks who is "logged in" while GAMMA has no login, for building and debugging the platform. It is
- * meant to look out of place, so nobody mistakes it for a feature. Delete it when login is built.
+ * TEMPORARY. Picks who is "logged in" while Mata has no login, for building and debugging the platform. It is
+ * meant to look out of place, so nobody mistakes it for a feature. Delete it when login is built. `people` are the
+ * active people, plus the current user if they were deactivated; `currentUserId` is who is using Mata now.
  */
-const DevUserSwitcher = ({ people: everyone, onSwitchUser }) => {
+const DevUserSwitcher = ({ people: everyone, currentUserId, onSwitchUser }) => {
   const router = useRouter();
-  // The cookie can only be read in the browser, so the server renders an empty choice first.
-  const savedUser = useSyncExternalStore(noSubscription, readCookie, () => null);
   const [chosen, setChosen] = useState(null); // Picked here, shown before the page has refreshed
   const [isSwitching, startSwitching] = useTransition();
-  const user = chosen ?? savedUser;
+  const user = chosen ?? currentUserId ?? '';
 
-  const people = everyone.map((person) => ({ name: person.name, group: groupOf(person) }));
-  if (user && !people.some(({ name }) => name === user)) people.push({ name: user, group: 'Other people' });
+  const people = everyone.map((person) => ({ id: person.id, name: person.name, group: groupOf(person) }));
 
   const handleChange = (event) => {
-    const name = event.target.value;
-    setChosen(name);
+    const id = event.target.value;
+    setChosen(id);
     startSwitching(async () => {
-      await onSwitchUser(name);
+      await onSwitchUser(id);
       router.refresh();
     });
   };
@@ -59,7 +49,7 @@ const DevUserSwitcher = ({ people: everyone, onSwitchUser }) => {
       </label>
       <select
         id="dev-user-select"
-        value={user ?? ''}
+        value={user}
         onChange={handleChange}
         disabled={!user || isSwitching}
         aria-label="Temporary: logged in as"
@@ -71,8 +61,8 @@ const DevUserSwitcher = ({ people: everyone, onSwitchUser }) => {
           <optgroup key={group} label={group}>
             {people
               .filter((person) => person.group === group)
-              .map(({ name }) => (
-                <option key={name} value={name}>
+              .map(({ id, name }) => (
+                <option key={id} value={id}>
                   {name}
                 </option>
               ))}

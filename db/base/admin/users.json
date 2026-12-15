@@ -1,0 +1,11 @@
+[
+  {
+    "$key": "user:admin",
+    "name": "Mata Administrator",
+    "division_id": null,
+    "login": "admin",
+    "password_hash": "scrypt$16384$8$1$6sVW56LaYxlicaZoAP3qOQ==$e4YVmMkLfcTyOVhLxBM581BACXz4enkES+PF0r5bYDcS8NhXzsEibV6yp2HZBZvrsQbiu0AvAOUa5azlxvB1lg==",
+    "must_change_password": 1,
+    "deactivated_at": null
+  }
+]

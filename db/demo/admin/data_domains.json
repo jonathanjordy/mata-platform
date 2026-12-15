@@ -1,0 +1,44 @@
+[
+  {
+    "$key": "domain:customer",
+    "name": "Customer",
+    "description": "Who the organization’s customers are: identity, contact details, profile and segment",
+    "position": 1,
+    "hidden_at": null
+  },
+  {
+    "$key": "domain:operations",
+    "name": "Operations",
+    "description": "Day-to-day running of the business: transactions, balances, channels and branches",
+    "position": 2,
+    "hidden_at": null
+  },
+  {
+    "$key": "domain:risk",
+    "name": "Risk",
+    "description": "Measuring and managing credit, market, liquidity and operational risk",
+    "position": 3,
+    "hidden_at": null
+  },
+  {
+    "$key": "domain:credit",
+    "name": "Credit",
+    "description": "Loans and credit products: applications, exposure, collateral and repayment",
+    "position": 4,
+    "hidden_at": null
+  },
+  {
+    "$key": "domain:product",
+    "name": "Product",
+    "description": "The organization’s products, their features, prices and performance",
+    "position": 5,
+    "hidden_at": null
+  },
+  {
+    "$key": "domain:compliance",
+    "name": "Compliance",
+    "description": "Regulatory reporting, legal requirements, audits and policy checks",
+    "position": 6,
+    "hidden_at": null
+  }
+]

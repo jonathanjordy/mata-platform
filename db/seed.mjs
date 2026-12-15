@@ -1,0 +1,307 @@
+#!/usr/bin/env node
+/**
+ * Fills Mata's PostgreSQL database from the JSON files next to this script (see db/README.md).
+ *
+ *   node db/seed.mjs                 base data only: what every install needs
+ *   node db/seed.mjs --demo          base data and the sample company
+ *   node db/seed.mjs --check         checks the files without a database: every table known, every pointer resolved
+ *   node db/seed.mjs --reset         a fresh start: deletes every record, demo data and anything people added, then
+ *                                    loads the base data again (with --demo, the demo data too). Asks first, unless
+ *                                    --yes is given, and keeps a copy of every table in a backup schema
+ *
+ * The database is the one in DATABASE_URL (or .env at the repo root), and its tables must exist: run
+ * `npm run db:migrate` first. The base data is loaded once, into an empty database. The demo data is loaded only into
+ * a database that holds nothing but the base data, so it never mixes with an organization's own records. Everything
+ * is saved in one transaction: all of it or none of it.
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import {
+  ALL_TABLES, HERE, ROOT, TABLES, DbError,
+  allowFixedTables, backUp, commit, confirm, connect, databaseUrl, describe, existingTables, quote, run,
+} from './connect.mjs';
+
+// How a base row is found again once it is in the database, so demo data can point at it on a later run.
+const NATURAL_KEYS = {
+  roles: 'key',
+  permissions: 'key',
+  users: 'login',
+  data_domains: 'name',
+  data_types: 'name',
+  dataset_types: 'name',
+  confidentiality_levels: 'name',
+  element_categories: 'name',
+  divisions: 'name',
+};
+
+// ---------- Reading and checking the files ----------
+
+const isPointer = (value) => typeof value === 'string' && value.startsWith('@') && !value.startsWith('@@');
+
+/** One set of seed files (base or demo), in loading order. */
+function readSet(name) {
+  const folder = join(HERE, name);
+  const found = new Map();
+  for (const moduleName of readdirSync(folder)) {
+    if (!statSync(join(folder, moduleName)).isDirectory()) continue;
+    if (!TABLES[moduleName]) throw new DbError(`${name}/${moduleName}: not a module. Expected one of: ${Object.keys(TABLES).join(', ')}`);
+    for (const file of readdirSync(join(folder, moduleName))) {
+      const table = file.replace(/\.json$/, '');
+      if (!file.endsWith('.json') || !TABLES[moduleName].includes(table)) {
+        throw new DbError(`${name}/${moduleName}/${file}: not a table of the ${moduleName} module. Expected one of: ${TABLES[moduleName].join(', ')}`);
+      }
+      const path = join(folder, moduleName, file);
+      let rows;
+      try {
+        rows = JSON.parse(readFileSync(path, 'utf8'));
+      } catch (error) {
+        throw new DbError(`${relative(ROOT, path)}: ${error.message}`);
+      }
+      if (!Array.isArray(rows) || rows.some((row) => row === null || typeof row !== 'object' || Array.isArray(row))) {
+        throw new DbError(`${relative(ROOT, path)}: must be a list of rows, each an object`);
+      }
+      found.set(table, { table, path: relative(ROOT, path), rows });
+    }
+  }
+  const files = ALL_TABLES.filter((table) => found.has(table)).map((table) => found.get(table));
+  return { name, files };
+}
+
+/** Throws unless every key is unique and every pointer names a key of this set or an earlier one. */
+function check(sets) {
+  const known = new Map();
+  for (const set of sets) {
+    for (const { path, rows } of set.files) {
+      rows.forEach((row, i) => {
+        if (!('$key' in row)) return;
+        if (typeof row.$key !== 'string' || !row.$key) throw new DbError(`${path}, row ${i + 1}: $key must be a non-empty text`);
+        if (known.has(row.$key)) throw new DbError(`${path}, row ${i + 1}: $key ${row.$key} is already used in ${known.get(row.$key)}`);
+        known.set(row.$key, path);
+      });
+    }
+    for (const { path, rows } of set.files) {
+      rows.forEach((row, i) => {
+        for (const [column, value] of Object.entries(row)) {
+          if (isPointer(value) && !known.has(value.slice(1))) {
+            throw new DbError(`${path}, row ${i + 1}: ${column} points at ${value}, which no ${set.name} file${set.name === 'demo' ? ' or base file' : ''} defines`);
+          }
+        }
+      });
+    }
+  }
+}
+
+// ---------- Loading ----------
+
+/**
+ * A JSON value as it is sent to PostgreSQL: lists and objects as JSON text for the jsonb columns. 0 and 1 go as they
+ * are, and PostgreSQL reads them as false and true in the boolean columns.
+ */
+const toSql = (value) => {
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'object') return JSON.stringify(value);
+  if (typeof value === 'string' && value.startsWith('@@')) return value.slice(1);
+  return value;
+};
+
+const count = async (client, table) => Number((await client.query(`SELECT count(*) AS n FROM ${quote(table)}`)).rows[0].n);
+
+/** The tables with an id column: only their rows can be pointed at. */
+async function tablesWithIds(client) {
+  const { rows } = await client.query(
+    "SELECT table_name FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'id'",
+  );
+  return new Set(rows.map(({ table_name: name }) => name));
+}
+
+/** Inserts a set's rows. `ids` maps each $key to the id its row got, and gains this set's keys. */
+async function load(client, set, ids, withIds) {
+  const later = [];
+  let total = 0;
+  for (const { table, path, rows } of set.files) {
+    for (const [i, row] of rows.entries()) {
+      const columns = Object.keys(row).filter((column) => column !== '$key');
+      const pending = [];
+      const values = columns.map((column) => {
+        const value = row[column];
+        if (!isPointer(value)) return toSql(value);
+        const key = value.slice(1);
+        if (ids.has(key)) return ids.get(key);
+        pending.push({ column, key });
+        return null;
+      });
+      if ((row.$key || pending.length) && !withIds.has(table)) {
+        throw new DbError(`${path}, row ${i + 1}: ${table} has no id column, so its rows can't have a $key or point at a row loaded after them`);
+      }
+      const returning = withIds.has(table) ? ' RETURNING id' : '';
+      const sql = `INSERT INTO ${quote(table)} (${columns.map(quote).join(', ')}) ` +
+        `VALUES (${columns.map((_, n) => `$${n + 1}`).join(', ')})${returning}`;
+      let result;
+      try {
+        result = await client.query(sql, values);
+      } catch (error) {
+        throw new DbError(`${path}, row ${i + 1}: ${error.message}`);
+      }
+      const id = result.rows[0]?.id;
+      if (row.$key) ids.set(row.$key, id);
+      pending.forEach((pointer) => later.push({ ...pointer, table, id, path, row: i + 1 }));
+    }
+    total += rows.length;
+  }
+  for (const { table, column, key, id, path, row } of later) {
+    try {
+      await client.query(`UPDATE ${quote(table)} SET ${quote(column)} = $1 WHERE id = $2`, [ids.get(key), id]);
+    } catch (error) {
+      throw new DbError(`${path}, row ${row}: ${error.message}`);
+    }
+  }
+  return total;
+}
+
+/** Finds the base rows already in the database, so demo data can point at them. */
+async function findBase(client, base, ids) {
+  for (const { table, path, rows } of base.files) {
+    const column = NATURAL_KEYS[table];
+    for (const [i, row] of rows.entries()) {
+      if (!row.$key) continue;
+      const found = column &&
+        (await client.query(`SELECT id FROM ${quote(table)} WHERE ${quote(column)} = $1`, [row[column]])).rows[0];
+      if (!found) {
+        throw new DbError(
+          `${path}, row ${i + 1}: ${row.$key} isn't in the database any more (renamed or removed?). ` +
+            'Demo data can only be added to a fresh install.',
+        );
+      }
+      ids.set(row.$key, found.id);
+    }
+  }
+}
+
+// ---------- Starting over ----------
+
+/** Asks before a reset, unless --yes was given. Refuses when nobody can be asked, such as in a container. */
+async function confirmReset(opts) {
+  if (opts.yes) return;
+  const ok = await confirm(
+    `This deletes every record in ${describe(databaseUrl())}: the demo data and anything people added, including ` +
+      `changes to the base lists. Then it loads the base data again${opts.demo ? ' and the demo data' : ''}. ` +
+      'A copy of every table is kept first, in a backup schema.',
+    'reset',
+  ).catch((error) => {
+    throw new DbError(`--reset deletes every record. ${error.message}`);
+  });
+  if (!ok) throw new DbError('Nothing was changed.');
+}
+
+/** Empties every table the seed files know, inside the open transaction. New ids start from 1 again. */
+async function empty(client, existing) {
+  const tables = ALL_TABLES.filter((table) => existing.has(table));
+  let total = 0;
+  for (const table of tables) total += await count(client, table);
+  try {
+    await client.query(`TRUNCATE ${tables.map(quote).join(', ')} RESTART IDENTITY`);
+  } catch (error) {
+    // Another table points at one of these, so emptying them would leave it pointing at nothing.
+    if (error.code === '0A000') {
+      throw new DbError(`${error.message}. ${error.detail ?? ''} Add that table to TABLES in db/connect.mjs.`);
+    }
+    throw error;
+  }
+  return total;
+}
+
+// ---------- Command line ----------
+
+function options(argv) {
+  const result = { demo: false, check: false, reset: false, yes: false };
+  for (const arg of argv) {
+    if (arg === '--demo') result.demo = true;
+    else if (arg === '--check') result.check = true;
+    else if (arg === '--reset') result.reset = true;
+    else if (arg === '--yes') result.yes = true;
+    else if (arg === '--db') throw new DbError('--db is gone: set DATABASE_URL to seed another database.');
+    else throw new DbError(`Unknown option ${arg}. Use --demo, --check, --reset or --yes.`);
+  }
+  return result;
+}
+
+const rowsIn = (set) => set.files.reduce((sum, { rows }) => sum + rows.length, 0);
+
+async function main() {
+  const opts = options(process.argv.slice(2));
+  const base = readSet('base');
+  const demo = readSet('demo');
+  check([base, demo]);
+
+  if (opts.check) {
+    for (const set of [base, demo]) {
+      console.log(`${set.name}: ${set.files.length} tables, ${rowsIn(set)} rows`);
+      for (const { table, rows } of set.files) console.log(`  ${table.padEnd(34)} ${rows.length}`);
+    }
+    console.log('Every table is known and every pointer resolves.');
+    return;
+  }
+
+  const client = await connect();
+  try {
+    const sets = opts.demo ? [base, demo] : [base];
+    const existing = await existingTables(client);
+    const missing = sets.flatMap((set) => set.files.map(({ table }) => table)).filter((table) => !existing.has(table));
+    if (missing.length) {
+      throw new DbError(`The database has no table ${[...new Set(missing)].join(', ')}. Run npm run db:migrate first.`);
+    }
+    if (opts.reset) await confirmReset(opts);
+
+    const ids = new Map();
+    const withIds = await tablesWithIds(client);
+    const report = [];
+    await client.query('BEGIN');
+    try {
+      await allowFixedTables(client);
+      // Divisions and users point at each other, so every foreign key is checked once, at commit.
+      await client.query('SET CONSTRAINTS ALL DEFERRED');
+      if (opts.reset) {
+        const copy = await backUp(client, 'reset');
+        report.push(`Copy of every table before the reset: backup schema ${copy.name} (${copy.rows} rows).`);
+        report.push(`Deleted: ${await empty(client, existing)} rows.`);
+      }
+
+      let installed = false;
+      for (const { table } of base.files) if ((await count(client, table)) > 0) installed = true;
+      if (installed) {
+        await findBase(client, base, ids);
+        report.push('Base data: already in the database.');
+      } else {
+        report.push(`Base data: ${await load(client, base, ids, withIds)} rows.`);
+      }
+
+      if (opts.demo) {
+        const baseTables = new Set(base.files.map(({ table }) => table));
+        const used = [];
+        for (const { table } of demo.files) {
+          if (!baseTables.has(table) && (await count(client, table)) > 0) used.push(table);
+        }
+        const baseUsers = base.files.find(({ table }) => table === 'users')?.rows.length ?? 0;
+        if (used.length || (await count(client, 'users')) > baseUsers) {
+          const where = used.length ? ` (${used.slice(0, 3).join(', ')}${used.length > 3 ? ` and ${used.length - 3} more` : ''})` : '';
+          throw new DbError(
+            `The database already holds records${where}. ` +
+              'Demo data is loaded only into a fresh install, so it never mixes with real data. ' +
+              'To start over with it, use --reset --demo.',
+          );
+        }
+        report.push(`Demo data: ${await load(client, demo, ids, withIds)} rows.`);
+      }
+      await commit(client);
+      report.forEach((line) => console.log(line));
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      if (error instanceof DbError) throw new DbError(`${error.message} Nothing was changed.`);
+      throw error;
+    }
+  } finally {
+    await client.end();
+  }
+}
+
+run(main, 'Seeding failed');

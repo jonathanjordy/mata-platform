@@ -12,9 +12,13 @@ next-env.d.ts
 # Testing
 /coverage
 
+# Local data files (Mata's old SQLite file)
+/data/
+
 # Secrets
 *.env
 *.env.*
+!.env.example
 *token.json*
 *credentials.json*
 *.pem
@@ -32,3 +36,8 @@ npm-debug.log*
 .idea/
 .vscode/
 .DS_Store
+
+# AI tools: local state only. .claude/launch.json and settings.json are shared.
+.hallmark/
+.claude/settings.local.json
+.claude/worktrees/

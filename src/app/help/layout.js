@@ -3,7 +3,7 @@ import HelpShell from './HelpShell';
 export const metadata = {
   title: {
     default: 'Help',
-    template: '%s | GAMMA Help',
+    template: '%s | Mata Help',
   },
 };
 

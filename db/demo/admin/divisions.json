@@ -1,0 +1,191 @@
+[
+  {
+    "$key": "division:direktorat-keuangan",
+    "name": "Direktorat Keuangan",
+    "data_steward_id": "@user:budi.santoso",
+    "data_owner_id": "@user:ratna.kusuma",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:direktorat-operasional",
+    "name": "Direktorat Operasional",
+    "data_steward_id": "@user:fitri.handayani",
+    "data_owner_id": "@user:yusuf.hidayat",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-branch-network",
+    "name": "Divisi Branch Network",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-compliance",
+    "name": "Divisi Compliance",
+    "data_steward_id": "@user:kartika.sari",
+    "data_owner_id": "@user:teguh.santosa",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-core-banking-operations",
+    "name": "Divisi Core Banking Operations",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-corporate-banking",
+    "name": "Divisi Corporate Banking",
+    "data_steward_id": "@user:joko.widodo",
+    "data_owner_id": "@user:surya.wibowo",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-data-governance",
+    "name": "Divisi Data Governance",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-credit-assessment",
+    "name": "Divisi Credit Assessment",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-credit-risk-analytics",
+    "name": "Divisi Credit Risk Analytics",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-customer-data",
+    "name": "Divisi Customer Data",
+    "data_steward_id": "@user:ani.wijaya",
+    "data_owner_id": "@user:dian.safitri",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-customer-experience",
+    "name": "Divisi Customer Experience",
+    "data_steward_id": "@user:indah.permata",
+    "data_owner_id": "@user:nadia.putri",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-customer-onboarding",
+    "name": "Divisi Customer Onboarding",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-customer-service",
+    "name": "Divisi Customer Service",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-digital-banking",
+    "name": "Divisi Digital Banking",
+    "data_steward_id": "@user:hendra.gunawan",
+    "data_owner_id": "@user:linda.halim",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-it-core-banking",
+    "name": "Divisi IT Core Banking",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-it-operations",
+    "name": "Divisi IT Operations",
+    "data_steward_id": "@user:dewi.lestari",
+    "data_owner_id": "@user:reza.firmansyah",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-kyc-operations",
+    "name": "Divisi KYC Operations",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-kartu-kredit",
+    "name": "Divisi Kartu Kredit",
+    "data_steward_id": "@user:dewi.lestari",
+    "data_owner_id": "@user:maya.anggraini",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-kredit",
+    "name": "Divisi Kredit",
+    "data_steward_id": "@user:hendra.gunawan",
+    "data_owner_id": "@user:hana.wijayanti",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-loan-origination",
+    "name": "Divisi Loan Origination",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-product-development",
+    "name": "Divisi Product Development",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-product-management",
+    "name": "Divisi Product Management",
+    "data_steward_id": "@user:indah.permata",
+    "data_owner_id": "@user:irfan.maulana",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-risk-analytics",
+    "name": "Divisi Risk Analytics",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-risk-management",
+    "name": "Divisi Risk Management",
+    "data_steward_id": "@user:eko.prasetyo",
+    "data_owner_id": "@user:bambang.susilo",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-transaction-processing",
+    "name": "Divisi Transaction Processing",
+    "data_steward_id": null,
+    "data_owner_id": null,
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-treasury",
+    "name": "Divisi Treasury",
+    "data_steward_id": "@user:ani.wijaya",
+    "data_owner_id": "@user:diana.sutanto",
+    "hidden_at": null
+  },
+  {
+    "$key": "division:divisi-wealth-management",
+    "name": "Divisi Wealth Management",
+    "data_steward_id": "@user:ani.wijaya",
+    "data_owner_id": "@user:agus.setiawan",
+    "hidden_at": null
+  }
+]

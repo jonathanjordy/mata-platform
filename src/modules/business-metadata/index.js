@@ -1,69 +1,216 @@
 import 'server-only';
-import { sampleStore } from '@/lib/sampleStore';
-import { canEditMetadata, canSubmitMetadata, getDivisions as getAllDivisions, getPerson } from '@/modules/admin';
+import { isDuplicate, lockFor, query, transaction } from '@/lib/db';
+import { canEditMetadata, canSubmitMetadata, getDivisions as getAllDivisions } from '@/modules/admin';
 import {
   createElementEditTicket,
   createSubmissionTickets,
-  getApprovedTickets,
+  getApprovalHistory,
   getOpenEdits,
   getSubmissionForEdit,
   resubmitElementEditTicket,
   resubmitSubmission,
 } from '@/modules/approvals';
-import * as seed from './mockData';
-import { DATASET_FIELDS, ELEMENT_FIELDS, OPERATIONAL_FIELDS, fieldChanges, isChanged, nameKey, pick } from './submissionFields';
+import { DATASET_FIELDS, ELEMENT_FIELDS, fieldChanges, isChanged, nameKey, pick } from './submissionFields';
 
 // The Business Metadata module's public functions: the only way the rest of the app gets its data.
 
-// Two kinds of records live in memory until there is a database: the repository, which everyone browses, and what was
-// sent for approval (datasets, new data elements and proposed edits). An approved ticket's records are copied into the
-// repository (see publish, below). Reloading a page brings back the sample data, so nothing done while trying GAMMA
-// out is kept (see sampleStore).
-const stores = {
-  datasets: sampleStore('gammaRepositoryDatasets', seed.datasets),
-  dataElements: sampleStore('gammaRepositoryElements', seed.dataElements),
-  datasetAliases: sampleStore('gammaRepositoryDatasetAliases', seed.datasetAliases),
-  datasetLinkedElements: sampleStore('gammaRepositoryDatasetElements', seed.datasetLinkedElements),
-  datasetGovernance: sampleStore('gammaRepositoryDatasetGovernance', seed.datasetGovernance),
-  dataElementGovernance: sampleStore('gammaRepositoryElementGovernance', seed.dataElementGovernance),
-  dataElementOperationalMetadata: sampleStore('gammaRepositoryElementOperations', seed.dataElementOperationalMetadata),
-  submitted: sampleStore('gammaSubmittedElements', seed.submittedElements),
-  submittedSets: sampleStore('gammaSubmittedDatasets', seed.submittedDatasets),
+// Two sets of tables in PostgreSQL (docs/ERD.md, Business Metadata): the repository, which everyone browses, and the
+// submissions, what was sent for approval (datasets, new data elements and proposed edits). The decision that approves
+// a ticket copies its submissions into the repository, in the same transaction (publishApproved, below).
+//
+// Sending something for approval saves the submissions here, then passes the transaction to the Approvals module,
+// which opens the tickets in it: both are saved, or neither.
+//
+// Records come out with the field names of the Add Metadata form, ids as text, and names rather than ids for
+// divisions, people and list values, so the pages read them as they always have.
+
+// Business Metadata and Approvals changes wait for each other, so checks such as "no other edit is waiting" hold.
+const LOCK = 'mata.metadata';
+
+const text = (id) => (id == null ? null : String(id));
+const omit = (record, keys) => Object.fromEntries(Object.entries(record).filter(([key]) => !keys.includes(key)));
+/** A record id from an address or a form, or null if it can't be one. */
+const toId = (value) => (/^\d+$/.test(String(value ?? '')) ? Number(value) : null);
+
+const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+/** A date as the repository shows it, such as "15 Jan 2025". */
+const shortDate = (date) => (date ? dateFormat.format(new Date(date)) : null);
+
+/** A data element name as it is compared for uniqueness in SQL, the same way as nameKey (PRD AP-49). */
+const nameKeySql = (expression) => `lower(regexp_replace(btrim(${expression}), '\\s+', ' ', 'g'))`;
+
+// ---------- Reading rows ----------
+
+const DATASET_SELECT = (table) => `
+  SELECT r.*, ty.name AS type, cl.name AS confidentiality_level, dv.name AS owner_division, st.name AS steward
+    FROM ${table} r
+    JOIN dataset_types ty ON ty.id = r.dataset_type_id
+    JOIN confidentiality_levels cl ON cl.id = r.confidentiality_level_id
+    JOIN divisions dv ON dv.id = r.owner_division_id
+    LEFT JOIN users st ON st.id = r.steward_id`;
+
+const ELEMENT_SELECT = (table) => `
+  SELECT r.*, dt.name AS data_type, dm.name AS data_domain, cl.name AS confidentiality_level,
+         ow.name AS owner_division, pr.name AS producer_division, st.name AS steward
+    FROM ${table} r
+    JOIN data_types dt ON dt.id = r.data_type_id
+    JOIN data_domains dm ON dm.id = r.data_domain_id
+    JOIN confidentiality_levels cl ON cl.id = r.confidentiality_level_id
+    JOIN divisions ow ON ow.id = r.owner_division_id
+    JOIN divisions pr ON pr.id = r.producer_division_id
+    LEFT JOIN users st ON st.id = r.steward_id`;
+
+// A submission is an edit when it points at a repository record that was there before it was published. A new
+// record's first submission points at it too, once approved, but the record was made when it was published.
+const IS_EDIT = (records, column) => `
+  CASE WHEN r.${column} IS NULL THEN false
+       WHEN r.published_at IS NULL THEN true
+       ELSE EXISTS (SELECT 1 FROM ${records} x WHERE x.id = r.${column} AND x.created_at < r.published_at) END AS is_edit`;
+
+const DATASET_SUBMISSION_SELECT = DATASET_SELECT('dataset_submissions').replace(
+  'SELECT r.*,',
+  `SELECT r.*, ${IS_EDIT('datasets', 'dataset_id')},`,
+);
+const ELEMENT_SUBMISSION_SELECT = ELEMENT_SELECT('data_element_submissions').replace(
+  'SELECT r.*,',
+  `SELECT r.*, ${IS_EDIT('data_elements', 'data_element_id')},`,
+);
+
+/** A dataset's fields as the Add Metadata form names them. */
+const datasetFields = (row) => ({
+  title: row.title,
+  definition: row.definition,
+  aliases: row.aliases ?? [],
+  type: row.type,
+  ownerDivision: row.owner_division,
+  confidentialityLevel: row.confidentiality_level,
+});
+
+/** A data element's fields as the Add Metadata form names them. Optional ones are empty text when not filled in. */
+const elementFields = (row) => ({
+  name: row.name,
+  definition: row.definition,
+  aliases: row.aliases ?? [],
+  example: row.example,
+  dataType: row.data_type,
+  length: row.length,
+  isPII: row.is_pii,
+  dataDomain: row.data_domain,
+  confidentialityLevel: row.confidentiality_level,
+  dataOwner: row.owner_division,
+  dataProducer: row.producer_division,
+  businessLogic: row.business_logic ?? '',
+  formulation: row.formulation ?? '',
+  dataRetention: row.data_retention ?? '',
+  backupCriteria: row.backup_criteria ?? '',
+  restoreCriteria: row.restore_criteria ?? '',
+  logsCriteria: row.logs_criteria ?? '',
+  slaRules: row.sla_rules ?? '',
+});
+
+/** A repository dataset as the pages show it. */
+const datasetRecord = (row) => ({ id: text(row.id), ...datasetFields(row), lastUpdated: shortDate(row.updated_at) });
+
+/** A repository data element as lists show it; its operational metadata and producer are shown apart. */
+const elementRecord = (row) => ({
+  id: text(row.id),
+  ...omit(elementFields(row), ['dataProducer', 'backupCriteria', 'restoreCriteria', 'logsCriteria', 'slaRules']),
+  lastUpdated: shortDate(row.updated_at),
+});
+
+/** A repository data element with every field of the Add Metadata form, for Pick Existing and the edit form. */
+const elementForForm = (row) => ({ id: text(row.id), ...elementFields(row), dataSteward: row.steward, lastUpdated: shortDate(row.updated_at) });
+
+const operationalOf = (row) => ({
+  backupCriteria: row.backup_criteria ?? '',
+  restoreCriteria: row.restore_criteria ?? '',
+  logsCriteria: row.logs_criteria ?? '',
+  slaRules: row.sla_rules ?? '',
+});
+
+const datasetRows = (db, where = '', params = []) =>
+  db.query(`${DATASET_SELECT('datasets')} WHERE r.status = 'active' ${where} ORDER BY r.id`, params);
+const elementRows = (db, where = '', params = []) =>
+  db.query(`${ELEMENT_SELECT('data_elements')} WHERE r.status = 'active' ${where} ORDER BY r.id`, params);
+
+/** Each repository dataset's data elements, in order: { [dataset id]: [data element ids] }. */
+const linksOf = async (db, datasetIds) => {
+  const rows = await db.query(
+    `SELECT dataset_id, data_element_id FROM dataset_data_elements
+      ${datasetIds ? 'WHERE dataset_id = ANY($1::int[])' : ''} ORDER BY dataset_id, position`,
+    datasetIds ? [datasetIds.map(Number)] : [],
+  );
+  const links = {};
+  for (const { dataset_id: datasetId, data_element_id: elementId } of rows) (links[datasetId] ??= []).push(text(elementId));
+  return links;
 };
-const datasets = stores.datasets.data;
-const dataElements = stores.dataElements.data;
-const datasetAliases = stores.datasetAliases.data;
-const datasetLinkedElements = stores.datasetLinkedElements.data;
-const datasetGovernance = stores.datasetGovernance.data;
-const dataElementGovernance = stores.dataElementGovernance.data;
-const dataElementOperationalMetadata = stores.dataElementOperationalMetadata.data;
-const submitted = stores.submitted.data;
-const submittedSets = stores.submittedSets.data;
+
 /**
- * Brings the stores up to date. Every approved ticket whose records aren't in the repository yet is copied there
- * (PRD AP-28, AP-43): on sample data that happens on the first read after the decision, which is the page that shows
- * it, and it covers the sample tickets that start out approved.
+ * The governance panel of repository records (docs/ERD.md, Calculated or not stored): who first submitted each one and
+ * when, from its oldest published submission, and who approved it and when, from its newest. `kind` is dataset or
+ * data_element. Returns { [id]: governance }; a record without an approved submission gets empty fields.
  */
-const sync = async () => {
-  await Promise.all(Object.values(stores).map((store) => store.sync()));
-  (await getApprovedTickets()).forEach(publish);
+const governanceOf = async (db, kind, ids) => {
+  const [table, column, subject] =
+    kind === 'dataset'
+      ? ['dataset_submissions', 'dataset_id', 'dataset_submission']
+      : ['data_element_submissions', 'data_element_id', 'data_element_submission'];
+  const rows = await db.query(
+    `SELECT id, ${column} AS record_id FROM ${table}
+      WHERE published_at IS NOT NULL AND ${column} = ANY($1::int[]) ORDER BY published_at, id`,
+    [ids.map(Number)],
+  );
+  const history = rows.length ? await getApprovalHistory(subject, rows.map(({ id }) => id)) : {};
+  const published = {};
+  for (const row of rows) (published[row.record_id] ??= []).push(row.id);
+
+  return Object.fromEntries(
+    ids.map((id) => {
+      const submissions = published[id] ?? [];
+      const first = history[submissions[0]] ?? {};
+      const last = history[submissions.at(-1)] ?? {};
+      return [
+        String(id),
+        {
+          submittedBy: first.submittedBy ?? null,
+          submittedByDivision: first.submittedByDivision ?? null,
+          submittedDate: shortDate(first.submittedAt),
+          dataSteward: last.steward ?? null,
+          dataOwnerName: last.owner ?? null,
+          metadataSpecialist: last.specialist ?? null,
+          approvedDate: shortDate(last.approvedAt),
+        },
+      ];
+    }),
+  );
 };
 
-const nextNumber = (records) => Math.max(100, ...records.map(({ id }) => Number(id.split('-')[1]))) + 1;
+// ---------- Checking a form ----------
 
-// Divisions, with their data steward and data owner, come from the Admin module. Loaded at the start of each
-// submission, so a change in the Admin Panel applies to the next one.
-let divisions = [];
-const loadDivisions = async () => (divisions = await getAllDivisions());
+const read = { query };
 
 /**
  * The division's data steward and data owner, who approve for it, looked up when the form is sent, never kept from a
- * draft. Either may be null: that step is then skipped (PRD AP-48).
+ * draft. Either may be null: that step is then skipped (PRD AP-48). `divisions` is the Admin module's list.
  */
-const approversOf = (name) => {
+const approversOf = (divisions, name) => {
   const division = divisions.find((candidate) => candidate.name === name);
   if (!division?.canOwnData) throw new Error(`${name || 'This division'} can't own data any more. Pick another data owner.`);
-  return { division: name, steward: division.dataSteward ?? null, owner: division.dataOwner ?? null };
+  return {
+    division: name,
+    divisionId: division.id,
+    steward: division.dataSteward ?? null,
+    stewardId: division.dataStewardId ?? null,
+    owner: division.dataOwner ?? null,
+    ownerId: division.dataOwnerId ?? null,
+  };
+};
+
+/** A data producer is only a label, so any division counts, hidden or not. */
+const producerOf = (divisions, name) => {
+  const division = divisions.find((candidate) => candidate.name === name);
+  if (!division) throw new Error(`${name || 'The data producer'} isn't a division any more. Pick another data producer.`);
+  return division.id;
 };
 
 /** Refuses `person` unless they may add metadata (PRD 4.1, `metadata.submit`). */
@@ -74,59 +221,181 @@ const checkCanSubmit = async (person) => {
 };
 
 /** Refuses data elements picked from the repository that aren't in it any more (PRD 6.3). */
-const checkPicked = (elements) => {
-  const gone = elements.find((element) => !dataElements.some(({ id }) => id === element.id));
+const checkPicked = async (db, elements) => {
+  const ids = elements.map(({ id }) => toId(id));
+  const found = new Set(
+    (await db.query(`SELECT id FROM data_elements WHERE status = 'active' AND id = ANY($1::int[])`, [ids.filter(Boolean)])).map(({ id }) => id),
+  );
+  const gone = elements.find((_, index) => !found.has(ids[index]));
   if (gone) throw new Error(`${gone.name} is no longer available in the repository. Remove it from the dataset.`);
 };
 
 /**
  * PRD AP-49: data element names are unique. Refuses a new or changed data element whose name a repository data element
- * already has (other than the one it is, or edits), or that another one in the same form has. Each of `elements` is
- * { id, name, editOf }. Data elements waiting in other submissions aren't checked: the metadata specialist catches those.
+ * already has (other than the ones in its `exclude`: the record it edits, or the one it became), or that another one
+ * in the same form has. Each of `elements` is { name, exclude }. Data elements waiting in other submissions aren't
+ * checked: the metadata specialist catches those, and the database refuses a second one when it is approved.
  */
-const checkNames = (elements) => {
+const checkNames = async (db, elements) => {
   const seen = new Set();
-  for (const element of elements) {
-    const key = nameKey(element.name);
-    const taken = dataElements.find(({ id, name }) => nameKey(name) === key && id !== element.id && id !== element.editOf);
+  for (const { name, exclude = [] } of elements) {
+    const rows = await db.query(`SELECT id, name FROM data_elements WHERE ${nameKeySql('name')} = ${nameKeySql('$1')}`, [name ?? '']);
+    const taken = rows.find(({ id }) => !exclude.some((other) => String(other) === String(id)));
     if (taken) {
       throw new Error(`A data element called ${taken.name} is already in the repository. Pick it instead, or choose another name.`);
     }
-    if (seen.has(key)) throw new Error(`Two new data elements are called ${element.name.trim()}. Give each its own name.`);
+    const key = nameKey(name);
+    if (seen.has(key)) throw new Error(`Two new data elements are called ${name.trim()}. Give each its own name.`);
     seen.add(key);
   }
 };
 
-/** Keeps a new data element from the form and returns the record, with the id it is saved under. */
-const saveNewElement = (element) => {
-  const record = { ...pick(element, ELEMENT_FIELDS), id: `de-${nextNumber(submitted)}`, dataSteward: approversOf(element.dataOwner).steward };
-  submitted.push(record);
-  return record;
+// ---------- Saving a form ----------
+
+const LISTS = {
+  type: ['dataset_types', 'dataset type'],
+  confidentialityLevel: ['confidentiality_levels', 'confidentiality level'],
+  dataType: ['data_types', 'data type'],
+  dataDomain: ['data_domains', 'data domain'],
 };
 
+/** The ids of every list value, by name, so a form's choices can be saved as ids. */
+const listIds = async (db) => {
+  const ids = {};
+  for (const [field, [table]] of Object.entries(LISTS)) {
+    ids[field] = new Map((await db.query(`SELECT id, name FROM ${table}`)).map(({ id, name }) => [name, id]));
+  }
+  return ids;
+};
+const idIn = (ids, field, value) => {
+  const id = ids[field].get(value);
+  if (!id) throw new Error(`${value || 'Nothing'} isn't a ${LISTS[field][1]} Mata offers any more. Pick another one.`);
+  return id;
+};
+
+/** Empty optional text is stored as nothing. */
+const optional = (value) => (typeof value === 'string' ? value.trim() || null : (value ?? null));
+
+const DATASET_COLUMNS = ['title', 'definition', 'aliases', 'dataset_type_id', 'confidentiality_level_id', 'owner_division_id', 'owner_id', 'steward_id'];
+const datasetValues = (form, ids, approvers) => [
+  form.title.trim(),
+  form.definition ?? '',
+  JSON.stringify(form.aliases ?? []),
+  idIn(ids, 'type', form.type),
+  idIn(ids, 'confidentialityLevel', form.confidentialityLevel),
+  approvers.divisionId,
+  approvers.ownerId,
+  approvers.stewardId,
+];
+
+const ELEMENT_COLUMNS = [
+  'name', 'definition', 'aliases', 'example', 'data_type_id', 'length', 'is_pii', 'confidentiality_level_id',
+  'data_domain_id', 'owner_division_id', 'producer_division_id', 'owner_id', 'steward_id', 'business_logic',
+  'formulation', 'data_retention', 'backup_criteria', 'restore_criteria', 'logs_criteria', 'sla_rules',
+];
+const elementValues = (form, ids, approvers, producerId) => [
+  form.name.trim(),
+  form.definition ?? '',
+  JSON.stringify(form.aliases ?? []),
+  form.example ?? '',
+  idIn(ids, 'dataType', form.dataType),
+  String(form.length ?? ''),
+  form.isPII === true,
+  idIn(ids, 'confidentialityLevel', form.confidentialityLevel),
+  idIn(ids, 'dataDomain', form.dataDomain),
+  approvers.divisionId,
+  producerId,
+  approvers.ownerId,
+  approvers.stewardId,
+  optional(form.businessLogic),
+  optional(form.formulation),
+  optional(form.dataRetention),
+  optional(form.backupCriteria),
+  optional(form.restoreCriteria),
+  optional(form.logsCriteria),
+  optional(form.slaRules),
+];
+
+const placeholders = (count, from = 1) => Array.from({ length: count }, (_, index) => `$${index + from}`).join(', ');
+
+const insertRow = async (db, table, columns, values) =>
+  (await db.query(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders(values.length)}) RETURNING id`, values))[0].id;
+
+const updateRow = (db, table, id, columns, values) =>
+  db.query(`UPDATE ${table} SET ${columns.map((column, index) => `${column} = $${index + 2}`).join(', ')}, updated_at = now() WHERE id = $1`, [id, ...values]);
+
+/**
+ * Saves a new data element from the form, as a submission. `editOf` is the repository data element an edit changes.
+ * Returns what the Approvals module needs for its item: { submissionId, divisionId, stewardId, ownerId }.
+ */
+const saveNewElement = async (db, element, { ids, divisions }, editOf = null) => {
+  const approvers = approversOf(divisions, element.dataOwner);
+  const values = elementValues(element, ids, approvers, producerOf(divisions, element.dataProducer));
+  const submissionId = await insertRow(db, 'data_element_submissions', [...ELEMENT_COLUMNS, 'data_element_id'], [...values, editOf]);
+  return { submissionId, ...approvers };
+};
+
+/**
+ * Lists a submitted dataset's data elements, in the form's order (AP-3). Each of `entries` is { elementId }, picked from
+ * the repository, or { submissionId }, new in this submission.
+ */
+const saveDatasetElements = async (db, datasetSubmissionId, entries) => {
+  await db.query('DELETE FROM dataset_submission_data_elements WHERE dataset_submission_id = $1', [datasetSubmissionId]);
+  for (const [index, entry] of entries.entries()) {
+    await db.query(
+      `INSERT INTO dataset_submission_data_elements (dataset_submission_id, data_element_id, data_element_submission_id, position)
+       VALUES ($1, $2, $3, $4)`,
+      [datasetSubmissionId, toId(entry.elementId), toId(entry.submissionId), index + 1],
+    );
+  }
+};
+
+/**
+ * Saves a finished dataset form (Add Metadata, or an edit of a repository dataset when `editOf` is set) and opens its
+ * tickets, in one transaction. Returns the ticket ids.
+ */
+const saveDatasetForm = async (db, form, person, { divisions, editOf = null, type = 'Submission' }) => {
+  const picked = form.elements.filter((element) => !element.isCustom);
+  const newElements = form.elements.filter((element) => element.isCustom);
+  await checkPicked(db, picked);
+  await checkNames(db, newElements.map(({ name }) => ({ name })));
+  // Check every owner before keeping anything, so a bad one keeps nothing.
+  const datasetApprovers = approversOf(divisions, form.ownerDivision);
+  newElements.forEach(({ dataOwner }) => approversOf(divisions, dataOwner));
+
+  // Keep everything the form said, so approvers can look at it and the submitter can edit it (PRD AP-34).
+  const context = { ids: await listIds(db), divisions };
+  const datasetId = await insertRow(db, 'dataset_submissions', [...DATASET_COLUMNS, 'dataset_id'], [
+    ...datasetValues(form, context.ids, datasetApprovers),
+    editOf,
+  ]);
+  const saved = new Map();
+  for (const element of newElements) saved.set(element, await saveNewElement(db, element, context));
+  await saveDatasetElements(
+    db,
+    datasetId,
+    form.elements.map((element) => (element.isCustom ? { submissionId: saved.get(element).submissionId } : { elementId: element.id })),
+  );
+
+  return createSubmissionTickets(
+    { type, submittedBy: person, dataset: { submissionId: datasetId, ...datasetApprovers }, newElements: [...saved.values()] },
+    db,
+  );
+};
+
+// ---------- The repository ----------
+
 export async function getDatasets() {
-  await sync();
-  return datasets;
+  return (await datasetRows(read)).map(datasetRecord);
 }
 
 export async function getDataElements() {
-  await sync();
-  return dataElements;
+  return (await elementRows(read)).map(elementRecord);
 }
-
-/** Every repository data element, with the same fields as a new one in the Add Metadata form. Doesn't sync. */
-const elementsForForm = () =>
-  dataElements.map((element) => ({
-    ...element,
-    dataProducer: dataElementGovernance[element.id]?.dataProducer,
-    dataSteward: dataElementGovernance[element.id]?.dataSteward,
-    ...dataElementOperationalMetadata[element.id],
-  }));
 
 /** Every data element, with the same fields as a new one in the Add Metadata form. */
 export async function getDataElementsForForm() {
-  await sync();
-  return elementsForForm();
+  return (await elementRows(read)).map(elementForForm);
 }
 
 /**
@@ -138,219 +407,73 @@ export async function getDivisions() {
 }
 
 /**
- * How many records use each division and each list value, for the Admin Panel: a value in use can only be hidden
- * (PRD AD-5). Counts datasets and data elements, in the repository and waiting for approval.
+ * How many records use each division and each list value, by id, for the Admin Panel: a value in use can only be
+ * hidden (PRD AD-5). Counts datasets and data elements, in the repository and waiting for approval; a submission that
+ * was approved is counted once, as the repository record it became.
  */
 export async function getUsage() {
-  await sync();
-  // A submitted record that was approved is counted once, as the repository record it became.
-  const waiting = (record) => !record.publishedAt;
-  const elements = [
-    ...dataElements.map((element) => ({ ...element, dataProducer: dataElementGovernance[element.id]?.dataProducer })),
-    ...submitted.filter(waiting),
-  ];
-  const sets = [...datasets, ...submittedSets.filter(waiting)];
+  const sets = await query(
+    `SELECT owner_division_id AS owner, dataset_type_id AS type, confidentiality_level_id AS level FROM datasets
+     UNION ALL
+     SELECT owner_division_id, dataset_type_id, confidentiality_level_id FROM dataset_submissions WHERE published_at IS NULL`,
+  );
+  const elements = await query(
+    `SELECT owner_division_id AS owner, producer_division_id AS producer, data_domain_id AS domain,
+            data_type_id AS data_type, confidentiality_level_id AS level FROM data_elements
+     UNION ALL
+     SELECT owner_division_id, producer_division_id, data_domain_id, data_type_id, confidentiality_level_id
+       FROM data_element_submissions WHERE published_at IS NULL`,
+  );
   const count = (records, field) =>
     records.reduce((counts, record) => {
-      for (const value of new Set([field(record)].flat().filter(Boolean))) counts[value] = (counts[value] ?? 0) + 1;
+      for (const value of new Set([field(record)].flat().filter((id) => id != null).map(String))) counts[value] = (counts[value] ?? 0) + 1;
       return counts;
     }, {});
 
   return {
-    divisions: count([...sets, ...elements], (record) => [record.ownerDivision ?? record.dataOwner, record.dataProducer]),
-    dataDomains: count(elements, (element) => element.dataDomain),
-    dataTypes: count(elements, (element) => element.dataType),
+    divisions: count([...sets, ...elements], (record) => [record.owner, record.producer]),
+    dataDomains: count(elements, (element) => element.domain),
+    dataTypes: count(elements, (element) => element.data_type),
     datasetTypes: count(sets, (dataset) => dataset.type),
-    confidentialityLevels: count([...sets, ...elements], (record) => record.confidentialityLevel),
+    confidentialityLevels: count([...sets, ...elements], (record) => record.level),
     // Data elements have no category for now; the Admin Panel's list is kept for when they do.
     elementCategories: {},
   };
 }
 
-/**
- * Sends a finished Add Metadata form for approval, as `submittedBy`. Opens a dataset ticket, and a data element
- * ticket for the new data elements if there are any (PRD 7.1). Returns the ticket ids.
- */
-export async function submitMetadata(form, submittedBy) {
-  await sync();
-  await loadDivisions();
-  await checkCanSubmit(submittedBy);
-  const { title, ownerDivision, elements } = form;
-  if (elements.length === 0) throw new Error('A dataset needs at least one data element.');
-
-  // Data elements picked from the repository are already approved.
-  const newElements = elements.filter((element) => element.isCustom);
-  checkPicked(elements.filter((element) => !element.isCustom));
-  checkNames(newElements.map(({ name }) => ({ name })));
-  // Check every owner before keeping anything, so a bad one keeps nothing.
-  [ownerDivision, ...newElements.map(({ dataOwner }) => dataOwner)].forEach(approversOf);
-
-  // Keep everything the form said, so approvers can look at it and the submitter can edit it (PRD AP-34).
-  const dataset = { ...pick(form, DATASET_FIELDS), id: `ds-${nextNumber(submittedSets)}` };
-  submittedSets.push(dataset);
-  const saved = newElements.map(saveNewElement);
-
-  return createSubmissionTickets({
-    submittedBy,
-    submittedByDivision: (await getPerson(submittedBy))?.division ?? null,
-    dataset: { id: dataset.id, name: title, ...approversOf(ownerDivision) },
-    existingElements: elements.filter((element) => !element.isCustom).map(({ id, name }) => ({ id, name })),
-    newElements: saved.map(({ id, name, dataOwner }) => ({ elementId: id, name, ...approversOf(dataOwner) })),
-  });
-}
-
-/**
- * A submission as the Add Metadata form holds it, for editing (PRD AP-34): the dataset's fields and its data elements,
- * in order. `elements` lists each as { id, isNew }: a repository data element, or a new one waiting for approval.
- */
-export async function getSubmissionForm({ datasetId, elements }) {
-  await sync();
-  const dataset = submittedSets.find(({ id }) => id === datasetId);
-  if (!dataset) return null;
-  const repository = await getDataElementsForForm();
-  return {
-    ...pick(dataset, DATASET_FIELDS),
-    elements: elements
-      .map(({ id, isNew }) =>
-        isNew
-          ? { ...submitted.find((record) => record.id === id), isCustom: true }
-          : repository.find((element) => element.id === id)
-      )
-      .filter((element) => element?.id),
-  };
-}
-
-/**
- * Resubmits an edited submission as `person` (PRD AP-38). Saves the changed fields, then tells the Approvals module
- * what changed so it can restart only those items. Returns { ids, revision }.
- */
-export async function resubmitMetadata({ ticketId, form }, person) {
-  await sync();
-  await loadDivisions();
-  await checkCanSubmit(person);
-  const edit = await getSubmissionForEdit(ticketId, person);
-  if (!edit) throw new Error("You can't edit this submission. Reload the ticket to see where it is.");
-  if (form.elements.length === 0) throw new Error('A dataset needs at least one data element.');
-  checkPicked(form.elements.filter(({ isCustom }) => !isCustom));
-  // A new data element keeps its id once approved, so it doesn't clash with itself.
-  checkNames(form.elements.filter(({ isCustom }) => isCustom).map(({ id, name }) => ({ id, name })));
-
-  const dataset = submittedSets.find(({ id }) => id === edit.datasetId);
-  const datasetChanged = isChanged(dataset, form, DATASET_FIELDS);
-  const datasetApprovers = approversOf(form.ownerDivision);
-
-  // Check every owner before changing anything, so a bad one changes nothing.
-  form.elements.filter(({ isCustom }) => isCustom).forEach(({ dataOwner }) => approversOf(dataOwner));
-
-  Object.assign(dataset, pick(form, DATASET_FIELDS));
-  const elements = form.elements
-    .filter(({ isCustom }) => isCustom)
-    .map((element) => {
-      const record = edit.newElementIds.includes(element.id) && submitted.find(({ id }) => id === element.id);
-      if (!record) {
-        const saved = saveNewElement(element);
-        return { elementId: saved.id, name: saved.name, changed: true, ...approversOf(saved.dataOwner) };
-      }
-      const changed = isChanged(record, element, ELEMENT_FIELDS);
-      Object.assign(record, pick(element, ELEMENT_FIELDS), { dataSteward: approversOf(element.dataOwner).steward });
-      return { elementId: record.id, name: record.name, changed, ...approversOf(record.dataOwner) };
-    });
-
-  return resubmitSubmission(
-    {
-      ticketId,
-      dataset: { name: form.title, ...datasetApprovers, changed: datasetChanged },
-      existingElements: form.elements.filter(({ isCustom }) => !isCustom).map(({ id, name }) => ({ id, name })),
-      elements,
-    },
-    person
-  );
-}
-
-/**
- * PRD AP-49: submitted data elements whose name a repository data element already has, so a metadata specialist can't
- * approve them: { [submitted id]: the repository data element's name }. Happens when another submission with the same
- * name was approved first. `ids` are submitted data element ids, as tickets name them.
- */
-export async function getNameClashes(ids) {
-  await sync();
-  return Object.fromEntries(
-    submitted
-      .filter((record) => ids.includes(record.id) && !record.publishedAt)
-      .map((record) => {
-        const taken = dataElements.find(
-          ({ id, name }) => nameKey(name) === nameKey(record.name) && id !== record.id && id !== record.editOf
-        );
-        return taken && [record.id, taken.name];
-      })
-      .filter(Boolean)
-  );
-}
-
-/**
- * Data elements sent through Add Metadata and not in the repository yet, by id: { [id]: element }. The proposed
- * version of an edit (PRD 6.2) is included too, without `isCustom`, since the data element itself isn't new.
- */
-export async function getSubmittedDataElements(ids) {
-  await sync();
-  return Object.fromEntries(
-    submitted
-      .filter(({ id }) => ids.includes(id))
-      .map((element) => [element.id, { ...element, isCustom: !element.editOf }])
-  );
-}
-
-/**
- * A dataset as it was sent through Add Metadata or an edit, for approvers to look at on its ticket (PRD AP-29), or null:
- * { id, title, definition, aliases, type, ownerDivision, confidentialityLevel, isNew }. `isNew` is false for the
- * proposed version of an edit, since the dataset itself is already in the repository.
- */
-export async function getSubmittedDataset(id) {
-  await sync();
-  const record = submittedSets.find((candidate) => candidate.id === id);
-  if (!record) return null;
-  return { ...pick(record, DATASET_FIELDS), aliases: record.aliases ?? [], id: record.id, isNew: !record.editOf };
-}
-
 /** A dataset with its aliases, governance and linked data elements, or null if there is none. */
 export async function getDataset(id) {
-  await sync();
-  const dataset = datasets.find((item) => item.id === id);
-  if (!dataset) return null;
-
-  const linkedElementIds = datasetLinkedElements[id] ?? [];
+  const datasetId = toId(id);
+  const [row] = datasetId ? await datasetRows(read, 'AND r.id = $1', [datasetId]) : [];
+  if (!row) return null;
+  const elementIds = (await linksOf(read, [datasetId]))[datasetId] ?? [];
+  const elements = (await elementRows(read, 'AND r.id = ANY($1::int[])', [elementIds.map(Number)])).map(elementRecord);
 
   return {
-    ...dataset,
-    aliases: datasetAliases[id] ?? [],
-    governance: datasetGovernance[id],
-    linkedElements: dataElements.filter((element) => linkedElementIds.includes(element.id)),
+    ...datasetRecord(row),
+    governance: (await governanceOf(read, 'dataset', [datasetId]))[datasetId],
+    linkedElements: elementIds.map((elementId) => elements.find((element) => element.id === elementId)).filter(Boolean),
   };
 }
 
 /**
  * A data element with the datasets it is part of, its operational metadata and governance, or null if there is none.
- * `usedInDatasets` is read from the datasets' own element lists, so it always matches their pages. Only repository
- * datasets count: one still waiting for approval isn't there yet.
+ * `usedInDatasets` is read from the datasets' own element lists, so it always matches their pages.
  */
 export async function getDataElement(id) {
-  await sync();
-  const dataElement = dataElements.find((item) => item.id === id);
-  if (!dataElement) return null;
+  const elementId = toId(id);
+  const [row] = elementId ? await elementRows(read, 'AND r.id = $1', [elementId]) : [];
+  if (!row) return null;
+  const usedIn = await datasetRows(read, 'AND r.id IN (SELECT dataset_id FROM dataset_data_elements WHERE data_element_id = $1)', [elementId]);
 
   return {
-    ...dataElement,
-    usedInDatasets: datasets
-      .filter((dataset) => datasetLinkedElements[dataset.id]?.includes(id))
-      .map(({ id: datasetId, title, type, ownerDivision, confidentialityLevel }) => ({
-        id: datasetId,
-        title,
-        type,
-        ownerDivision,
-        confidentialityLevel,
-      })),
-    operationalMetadata: dataElementOperationalMetadata[id],
-    governance: dataElementGovernance[id],
+    ...elementRecord(row),
+    usedInDatasets: usedIn.map((dataset) => {
+      const { id: datasetId, title, type, ownerDivision, confidentialityLevel } = datasetRecord(dataset);
+      return { id: datasetId, title, type, ownerDivision, confidentialityLevel };
+    }),
+    operationalMetadata: operationalOf(row),
+    governance: { ...(await governanceOf(read, 'data_element', [elementId]))[elementId], dataProducer: row.producer_division },
   };
 }
 
@@ -378,33 +501,33 @@ const matchOf = (item, text) => {
 /**
  * Datasets and data elements matching the query, best match first, each with `match`: { field, alias } saying why it
  * came up. Datasets carry their aliases, governance and data elements, and data elements everything their quick look
- * shows and how many datasets use them. Only repository items count: one waiting for approval isn't there
- * yet.
+ * shows and how many datasets use them. Only repository items count: one waiting for approval isn't there yet.
  */
 export async function searchMetadata(query) {
   const text = query.trim().toLowerCase();
   if (!text) return [];
-  await sync();
+
+  const datasets = (await datasetRows(read)).map(datasetRecord);
+  const elements = (await elementRows(read)).map(elementForForm);
+  const links = await linksOf(read);
+  const governance = await governanceOf(read, 'dataset', datasets.map(({ id }) => id));
+  const usedIn = (elementId) => datasets.filter((dataset) => links[dataset.id]?.includes(elementId)).length;
 
   const sets = datasets.map((dataset) => ({
     ...dataset,
     itemType: 'Dataset',
-    aliases: datasetAliases[dataset.id] ?? [],
-    dataSteward: datasetGovernance[dataset.id]?.dataSteward,
-    elementCount: datasetLinkedElements[dataset.id]?.length ?? 0,
+    dataSteward: governance[dataset.id]?.dataSteward,
+    elementCount: links[dataset.id]?.length ?? 0,
     // For the quick look.
-    governance: datasetGovernance[dataset.id] ?? null,
-    linkedElements: dataElements
-      .filter((element) => datasetLinkedElements[dataset.id]?.includes(element.id))
+    governance: governance[dataset.id] ?? null,
+    linkedElements: (links[dataset.id] ?? [])
+      .map((elementId) => elements.find((element) => element.id === elementId))
+      .filter(Boolean)
       .map(({ id, name, dataType, dataOwner, confidentialityLevel }) => ({ id, name, dataType, dataOwner, confidentialityLevel })),
   }));
-  const elements = (await getDataElementsForForm()).map((element) => ({
-    ...element,
-    itemType: 'Data Element',
-    usedInCount: datasets.filter((dataset) => datasetLinkedElements[dataset.id]?.includes(element.id)).length,
-  }));
+  const found = elements.map((element) => ({ ...element, itemType: 'Data Element', usedInCount: usedIn(element.id) }));
 
-  return [...sets, ...elements]
+  return [...sets, ...found]
     .map((item) => ({ item, match: matchOf(item, text) }))
     .filter(({ match }) => match)
     .sort((a, b) => a.match.rank - b.match.rank || nameOf(a.item).localeCompare(nameOf(b.item)))
@@ -412,28 +535,189 @@ export async function searchMetadata(query) {
 }
 
 export async function getMetadataStats() {
-  await sync();
+  const [stats] = await query(
+    `SELECT (SELECT count(*)::int FROM datasets WHERE status = 'active') AS datasets,
+            count(*)::int AS data_elements, count(DISTINCT data_domain_id)::int AS data_domains
+       FROM data_elements WHERE status = 'active'`,
+  );
+  return { datasets: stats.datasets, dataElements: stats.data_elements, dataDomains: stats.data_domains };
+}
+
+// ---------- Add Metadata ----------
+
+/**
+ * Sends a finished Add Metadata form for approval, as `submittedBy`. Opens a dataset ticket, and a data element
+ * ticket for the new data elements if there are any (PRD 7.1). Returns the ticket ids.
+ */
+export async function submitMetadata(form, submittedBy) {
+  await checkCanSubmit(submittedBy);
+  if (form.elements.length === 0) throw new Error('A dataset needs at least one data element.');
+  const divisions = await getAllDivisions();
+  return transaction(async (db) => {
+    await lockFor(db, LOCK);
+    return saveDatasetForm(db, form, submittedBy, { divisions });
+  });
+}
+
+/** A submitted dataset's fields as the form holds them, or null. */
+const datasetSubmissionForm = async (db, id) => {
+  const [row] = toId(id) ? await db.query(`${DATASET_SUBMISSION_SELECT} WHERE r.id = $1`, [toId(id)]) : [];
+  return row ? { id: text(row.id), ...datasetFields(row), isEdit: row.is_edit, publishedAt: row.published_at, datasetId: text(row.dataset_id) } : null;
+};
+
+/** Submitted data elements as the form holds them, by id: { [id]: element }. */
+const elementSubmissionForms = async (db, ids) => {
+  const rows = await db.query(`${ELEMENT_SUBMISSION_SELECT} WHERE r.id = ANY($1::int[])`, [ids.map(toId).filter(Boolean)]);
+  return Object.fromEntries(
+    rows.map((row) => [
+      text(row.id),
+      {
+        id: text(row.id),
+        ...elementFields(row),
+        dataSteward: row.steward,
+        editOf: row.is_edit ? text(row.data_element_id) : null,
+        becameId: row.is_edit ? null : text(row.data_element_id),
+        publishedAt: row.published_at,
+      },
+    ]),
+  );
+};
+
+/**
+ * A submission as the Add Metadata form holds it, for editing (PRD AP-34): the dataset's fields and its data elements,
+ * in order. `elements` lists each as { id, isNew }: a repository data element, or a new one waiting for approval.
+ */
+export async function getSubmissionForm({ datasetId, elements }) {
+  const dataset = await datasetSubmissionForm(read, datasetId);
+  if (!dataset) return null;
+  const repository = await getDataElementsForForm();
+  const submitted = await elementSubmissionForms(read, elements.filter(({ isNew }) => isNew).map(({ id }) => id));
   return {
-    datasets: datasets.length,
-    dataElements: dataElements.length,
-    dataDomains: new Set(dataElements.map((element) => element.dataDomain)).size,
+    ...pick(dataset, DATASET_FIELDS),
+    elements: elements
+      .map(({ id, isNew }) => {
+        if (!isNew) return repository.find((element) => element.id === id);
+        return submitted[id] && { ...omit(submitted[id], ['editOf', 'becameId', 'publishedAt']), isCustom: true };
+      })
+      .filter((element) => element?.id),
   };
 }
 
-// Editing what is already in the repository (PRD 6.2). An edit is kept like a submission, as a proposed version with
-// `editOf` naming the repository record, and goes through approval in an Edit ticket. The repository record stays as
-// it is until then.
+/**
+ * Resubmits an edited submission as `person` (PRD AP-38). Saves the changed fields, then tells the Approvals module
+ * what changed so it can restart only those items, all in one transaction. Returns { ids, revision }.
+ */
+export async function resubmitMetadata({ ticketId, form }, person) {
+  await checkCanSubmit(person);
+  const divisions = await getAllDivisions();
+  return transaction(async (db) => {
+    await lockFor(db, LOCK);
+    const edit = await getSubmissionForEdit(ticketId, person, db);
+    if (!edit) throw new Error("You can't edit this submission. Reload the ticket to see where it is.");
+    if (form.elements.length === 0) throw new Error('A dataset needs at least one data element.');
+    const picked = form.elements.filter(({ isCustom }) => !isCustom);
+    const custom = form.elements.filter(({ isCustom }) => isCustom);
+    await checkPicked(db, picked);
 
-// These three don't sync, so the copy of an approved edit (publish, run while syncing) can use them too.
-const repositoryElement = (id) => elementsForForm().find((element) => element.id === id) ?? null;
+    const isKept = (element) => edit.newElementIds.includes(String(element.id));
+    const kept = await elementSubmissionForms(db, custom.filter(isKept).map(({ id }) => id));
+    // A new data element doesn't clash with the repository record it became, if it was approved already.
+    await checkNames(db, custom.map(({ id, name }) => ({ name, exclude: isKept({ id }) ? [kept[id]?.becameId].filter(Boolean) : [] })));
 
-/** A repository dataset as the Add Metadata form holds it. */
-const datasetForm = (dataset) => {
-  const repository = elementsForForm();
+    const dataset = await datasetSubmissionForm(db, edit.datasetId);
+    const datasetChanged = isChanged(dataset, form, DATASET_FIELDS);
+    // Check every owner before changing anything, so a bad one changes nothing.
+    const datasetApprovers = approversOf(divisions, form.ownerDivision);
+    custom.forEach(({ dataOwner }) => approversOf(divisions, dataOwner));
+
+    const context = { ids: await listIds(db), divisions };
+    await updateRow(db, 'dataset_submissions', toId(edit.datasetId), DATASET_COLUMNS, datasetValues(form, context.ids, datasetApprovers));
+    const elements = [];
+    const submissionIds = new Map();
+    for (const element of custom) {
+      if (!isKept(element)) {
+        const saved = await saveNewElement(db, element, context);
+        submissionIds.set(element, saved.submissionId);
+        elements.push({ ...saved, changed: true });
+        continue;
+      }
+      const approvers = approversOf(divisions, element.dataOwner);
+      const changed = isChanged(kept[element.id], element, ELEMENT_FIELDS);
+      await updateRow(db, 'data_element_submissions', toId(element.id), ELEMENT_COLUMNS, elementValues(element, context.ids, approvers, producerOf(divisions, element.dataProducer)));
+      submissionIds.set(element, toId(element.id));
+      elements.push({ submissionId: toId(element.id), ...approvers, changed });
+    }
+
+    const result = await resubmitSubmission(
+      {
+        ticketId,
+        dataset: { ...datasetApprovers, changed: datasetChanged },
+        existingElements: picked.map(({ id }) => ({ id })),
+        elements,
+      },
+      person,
+      db,
+    );
+    // After the tickets, which compare the dataset's data elements before and after for the history.
+    await saveDatasetElements(
+      db,
+      toId(edit.datasetId),
+      form.elements.map((element) => (element.isCustom ? { submissionId: submissionIds.get(element) } : { elementId: element.id })),
+    );
+    return result;
+  });
+}
+
+/**
+ * PRD AP-49: submitted data elements whose name a repository data element already has, so a metadata specialist can't
+ * approve them: { [submitted id]: the repository data element's name }. Happens when another submission with the same
+ * name was approved first. `ids` are submitted data element ids, as tickets name them.
+ */
+export async function getNameClashes(ids) {
+  const rows = await query(
+    `SELECT s.id, d.name AS taken
+       FROM data_element_submissions s
+       JOIN data_elements d ON ${nameKeySql('d.name')} = ${nameKeySql('s.name')} AND d.id IS DISTINCT FROM s.data_element_id
+      WHERE s.id = ANY($1::int[]) AND s.published_at IS NULL`,
+    [ids.map(toId).filter(Boolean)],
+  );
+  return Object.fromEntries(rows.map(({ id, taken }) => [text(id), taken]));
+}
+
+/**
+ * Data elements sent through Add Metadata or an edit, by id: { [id]: element }. `isCustom` is set on new ones, not
+ * on the proposed version of an edit (PRD 6.2), since the data element itself isn't new.
+ */
+export async function getSubmittedDataElements(ids) {
+  const forms = await elementSubmissionForms(read, ids);
+  return Object.fromEntries(
+    Object.entries(forms).map(([id, element]) => [id, { ...omit(element, ['becameId', 'publishedAt']), isCustom: !element.editOf }]),
+  );
+}
+
+/**
+ * A dataset as it was sent through Add Metadata or an edit, for approvers to look at on its ticket (PRD AP-29), or null:
+ * { id, title, definition, aliases, type, ownerDivision, confidentialityLevel, isNew }. `isNew` is false for the
+ * proposed version of an edit, since the dataset itself is already in the repository.
+ */
+export async function getSubmittedDataset(id) {
+  const record = await datasetSubmissionForm(read, id);
+  if (!record) return null;
+  return { ...pick(record, DATASET_FIELDS), id: record.id, isNew: !record.isEdit };
+}
+
+// ---------- Editing what is approved (PRD 6.2) ----------
+
+// An edit is kept like a submission, as a proposed version pointing at the repository record it changes, and goes
+// through approval in an Edit ticket. The repository record stays as it is until then.
+
+/** A repository dataset as the Add Metadata form holds it, with its data elements in order. */
+const datasetForm = async (db, row) => {
+  const elementIds = (await linksOf(db, [row.id]))[row.id] ?? [];
+  const elements = (await elementRows(db, 'AND r.id = ANY($1::int[])', [elementIds.map(Number)])).map(elementForForm);
   return {
-    ...pick(dataset, DATASET_FIELDS),
-    aliases: datasetAliases[dataset.id] ?? [],
-    elements: (datasetLinkedElements[dataset.id] ?? []).map((id) => repository.find((element) => element.id === id)).filter(Boolean),
+    ...datasetFields(row),
+    elements: elementIds.map((elementId) => elements.find((element) => element.id === elementId)).filter(Boolean),
   };
 };
 
@@ -444,11 +728,11 @@ const elementForm = (element) => ({
 });
 
 /** Refuses an edit `person` may not make, or one of a record that already has an edit waiting. */
-const checkCanEdit = async (id, name, person) => {
+const checkCanEdit = async (db, id, name, person) => {
   if (!(await canEditMetadata(person))) {
     throw new Error('Only data stewards, data owners and metadata specialists can edit metadata.');
   }
-  const ticketId = (await getOpenEdits())[id];
+  const ticketId = (await getOpenEdits(db))[id];
   if (ticketId) throw new Error(`${name} already has changes waiting for approval in ${ticketId}.`);
 };
 
@@ -457,13 +741,14 @@ const checkCanEdit = async (id, name, person) => {
  * datasets and data elements by name, and which of them already have an edit waiting ({ [id]: ticket id }).
  */
 export async function getEditChoices(person) {
-  await sync();
   const byName = (a, b) => a.name.localeCompare(b.name);
+  const datasets = (await datasetRows(read)).map(datasetRecord);
+  const elements = (await elementRows(read)).map(elementRecord);
   return {
     canSubmit: await canSubmitMetadata(person),
     canEdit: await canEditMetadata(person),
     datasets: datasets.map(({ id, title, type, ownerDivision }) => ({ id, name: title, detail: `${type} · ${ownerDivision}` })).sort(byName),
-    elements: dataElements.map(({ id, name, dataType, dataOwner }) => ({ id, name, detail: `${dataType} · ${dataOwner}` })).sort(byName),
+    elements: elements.map(({ id, name, dataType, dataOwner }) => ({ id, name, detail: `${dataType} · ${dataOwner}` })).sort(byName),
     openEdits: await getOpenEdits(),
   };
 }
@@ -480,24 +765,25 @@ export async function getEditBlocker(id, person) {
 
 /** A repository dataset ready to edit in the Add Metadata steps: { id, name, form }, or null if there is none. */
 export async function getDatasetForEdit(id) {
-  await sync();
-  const dataset = datasets.find((item) => item.id === id);
-  return dataset ? { id, name: dataset.title, form: datasetForm(dataset) } : null;
+  const datasetId = toId(id);
+  const [row] = datasetId ? await datasetRows(read, 'AND r.id = $1', [datasetId]) : [];
+  return row ? { id: text(row.id), name: row.title, form: await datasetForm(read, row) } : null;
 }
 
-/** A repository data element ready to edit: { id, name, form, usedInDatasets }, or null if there is none. */
+/** A repository data element ready to edit: { id, name, form, usedInDatasets, takenNames }, or null if there is none. */
 export async function getDataElementForEdit(id) {
-  await sync();
-  const element = repositoryElement(id);
-  if (!element) return null;
-  const usedIn = datasets.filter((dataset) => datasetLinkedElements[dataset.id]?.includes(id));
+  const elementId = toId(id);
+  const [row] = elementId ? await elementRows(read, 'AND r.id = $1', [elementId]) : [];
+  if (!row) return null;
+  const usedIn = await datasetRows(read, 'AND r.id IN (SELECT dataset_id FROM dataset_data_elements WHERE data_element_id = $1)', [elementId]);
+  const others = await query('SELECT name FROM data_elements WHERE id <> $1 ORDER BY name', [elementId]);
   return {
-    id,
-    name: element.name,
-    form: elementForm(element),
-    usedInDatasets: usedIn.map(({ id: datasetId, title }) => ({ id: datasetId, name: title })),
+    id: text(row.id),
+    name: row.name,
+    form: elementForm(elementForForm(row)),
+    usedInDatasets: usedIn.map(({ id: datasetId, title }) => ({ id: text(datasetId), name: title })),
     // PRD AP-49: names it can't take, for the form to warn about before sending.
-    takenNames: dataElements.filter((other) => other.id !== id).map(({ name }) => name),
+    takenNames: others.map(({ name }) => name),
   };
 }
 
@@ -506,35 +792,20 @@ export async function getDataElementForEdit(id) {
  * dataset, and one for any new data elements, exactly as Add Metadata does. Returns the ticket ids.
  */
 export async function submitDatasetEdit({ datasetId, form }, person) {
-  await sync();
-  await loadDivisions();
-  const dataset = datasets.find(({ id }) => id === datasetId);
-  if (!dataset) throw new Error('This dataset is no longer in the repository.');
-  await checkCanEdit(datasetId, dataset.title, person);
-  if (form.elements.length === 0) throw new Error('A dataset needs at least one data element.');
+  const divisions = await getAllDivisions();
+  return transaction(async (db) => {
+    await lockFor(db, LOCK);
+    const [row] = toId(datasetId) ? await datasetRows(db, 'AND r.id = $1', [toId(datasetId)]) : [];
+    if (!row) throw new Error('This dataset is no longer in the repository.');
+    await checkCanEdit(db, text(row.id), row.title, person);
+    if (form.elements.length === 0) throw new Error('A dataset needs at least one data element.');
 
-  const before = datasetForm(dataset);
-  const ids = (elements) => elements.map(({ id }) => id).join();
-  if (!isChanged(before, form, DATASET_FIELDS) && ids(before.elements) === ids(form.elements)) {
-    throw new Error('Nothing has changed yet. Change something before sending it for approval.');
-  }
-
-  const newElements = form.elements.filter((element) => element.isCustom);
-  checkPicked(form.elements.filter((element) => !element.isCustom));
-  checkNames(newElements.map(({ name }) => ({ name })));
-  [form.ownerDivision, ...newElements.map(({ dataOwner }) => dataOwner)].forEach(approversOf);
-
-  const proposed = { ...pick(form, DATASET_FIELDS), id: `ds-${nextNumber(submittedSets)}`, editOf: datasetId };
-  submittedSets.push(proposed);
-  const saved = newElements.map(saveNewElement);
-
-  return createSubmissionTickets({
-    type: 'Edit',
-    submittedBy: person,
-    submittedByDivision: (await getPerson(person))?.division ?? null,
-    dataset: { id: proposed.id, editOf: datasetId, name: form.title, ...approversOf(form.ownerDivision) },
-    existingElements: form.elements.filter((element) => !element.isCustom).map(({ id, name }) => ({ id, name })),
-    newElements: saved.map(({ id, name, dataOwner }) => ({ elementId: id, name, ...approversOf(dataOwner) })),
+    const before = await datasetForm(db, row);
+    const ids = (elements) => elements.map(({ id }) => id).join();
+    if (!isChanged(before, form, DATASET_FIELDS) && ids(before.elements) === ids(form.elements)) {
+      throw new Error('Nothing has changed yet. Change something before sending it for approval.');
+    }
+    return saveDatasetForm(db, form, person, { divisions, editOf: row.id, type: 'Edit' });
   });
 }
 
@@ -543,31 +814,25 @@ export async function submitDatasetEdit({ datasetId, form }, person) {
  * it after the change approves it. Returns the ticket ids.
  */
 export async function submitElementEdit({ elementId, form }, person) {
-  await sync();
-  await loadDivisions();
-  const element = repositoryElement(elementId);
-  if (!element) throw new Error('This data element is no longer in the repository.');
-  await checkCanEdit(elementId, element.name, person);
-  if (!isChanged(elementForm(element), form, ELEMENT_FIELDS)) {
-    throw new Error('Nothing has changed yet. Change something before sending it for approval.');
-  }
-  checkNames([{ name: form.name, editOf: elementId }]);
+  const divisions = await getAllDivisions();
+  return transaction(async (db) => {
+    await lockFor(db, LOCK);
+    const [row] = toId(elementId) ? await elementRows(db, 'AND r.id = $1', [toId(elementId)]) : [];
+    if (!row) throw new Error('This data element is no longer in the repository.');
+    await checkCanEdit(db, text(row.id), row.name, person);
+    if (!isChanged(elementForm(elementForForm(row)), form, ELEMENT_FIELDS)) {
+      throw new Error('Nothing has changed yet. Change something before sending it for approval.');
+    }
+    await checkNames(db, [{ name: form.name, exclude: [row.id] }]);
 
-  const approvers = approversOf(form.dataOwner);
-  const proposed = saveNewElement(form);
-  proposed.editOf = elementId;
-  const ticketId = await createElementEditTicket({
-    submittedBy: person,
-    submittedByDivision: (await getPerson(person))?.division ?? null,
-    element: { elementId: proposed.id, editOf: elementId, name: proposed.name, ...approvers },
+    const saved = await saveNewElement(db, form, { ids: await listIds(db), divisions }, row.id);
+    return [await createElementEditTicket({ submittedBy: person, element: saved }, db)];
   });
-  return [ticketId];
 }
 
-/** The proposed version of a data element Edit ticket, for editing it again (PRD AP-34): { form, of, usedInDatasets }. */
+/** The proposed version of a data element Edit ticket, for editing it again (PRD AP-34): { form, original, usedInDatasets }. */
 export async function getElementEditForm({ elementId, of }) {
-  await sync();
-  const record = submitted.find(({ id }) => id === elementId);
+  const record = (await elementSubmissionForms(read, [elementId]))[elementId];
   const original = await getDataElementForEdit(of);
   if (!record || !original) return null;
   return { form: elementForm(record), original, usedInDatasets: original.usedInDatasets };
@@ -575,123 +840,231 @@ export async function getElementEditForm({ elementId, of }) {
 
 /** Resubmits an edited data element Edit ticket as `person` (PRD AP-38). Returns { ids, revision }. */
 export async function resubmitElementEdit({ ticketId, form }, person) {
-  await sync();
-  await loadDivisions();
-  const edit = await getSubmissionForEdit(ticketId, person);
-  const record = edit?.elementEdit && submitted.find(({ id }) => id === edit.elementEdit.elementId);
-  if (!record) throw new Error("You can't edit this ticket. Reload it to see where it is.");
-  checkNames([{ name: form.name, editOf: record.editOf }]);
+  const divisions = await getAllDivisions();
+  return transaction(async (db) => {
+    await lockFor(db, LOCK);
+    const edit = await getSubmissionForEdit(ticketId, person, db);
+    const record = edit?.elementEdit && (await elementSubmissionForms(db, [edit.elementEdit.elementId]))[edit.elementEdit.elementId];
+    if (!record) throw new Error("You can't edit this ticket. Reload it to see where it is.");
+    await checkNames(db, [{ name: form.name, exclude: [record.editOf] }]);
 
-  const approvers = approversOf(form.dataOwner);
-  const changed = isChanged(record, form, ELEMENT_FIELDS);
-  Object.assign(record, pick(form, ELEMENT_FIELDS), { dataSteward: approvers.steward });
-  return resubmitElementEditTicket({ ticketId, element: { name: record.name, ...approvers, changed } }, person);
+    const approvers = approversOf(divisions, form.dataOwner);
+    const changed = isChanged(record, form, ELEMENT_FIELDS);
+    await updateRow(db, 'data_element_submissions', toId(record.id), ELEMENT_COLUMNS, elementValues(form, await listIds(db), approvers, producerOf(divisions, form.dataProducer)));
+    return resubmitElementEditTicket({ ticketId, element: { ...approvers, changed } }, person, db);
+  });
 }
+
+/** A published dataset submission's data elements, as the repository records they are or became: [{ id, name }]. */
+const submittedDatasetElements = async (db, submissionId) =>
+  (
+    await db.query(
+      `SELECT coalesce(l.data_element_id, s.data_element_id) AS id, coalesce(d.name, s.name) AS name
+         FROM dataset_submission_data_elements l
+         LEFT JOIN data_elements d ON d.id = l.data_element_id
+         LEFT JOIN data_element_submissions s ON s.id = l.data_element_submission_id
+        WHERE l.dataset_submission_id = $1 ORDER BY l.position`,
+      [submissionId],
+    )
+  ).map(({ id, name }) => ({ id: text(id), name }));
 
 /**
  * What an Edit ticket changes, for its approvers (PRD 6.2). `edit` is the ticket's { kind, of, recordId }, and
- * `elements` a dataset ticket's data elements as { name, elementId }. Returns { name, href, fields, added, removed }:
- * each changed field as { label, before, after }, and for a dataset the names of the data elements it gains and
- * loses. Null if either version is gone.
+ * `elements` a dataset ticket's data elements as { name, elementId, isNew }. Returns { name, href, fields, added,
+ * removed }: each changed field as { label, before, after }, and for a dataset the names of the data elements it gains
+ * and loses. Null if either version is gone. Once the edit is approved, the repository holds the change, so it is
+ * compared with the version it replaced: the record's published submission before it (AP-46).
  */
 export async function getEditChanges(edit, elements = []) {
-  await sync();
   if (edit.kind === 'dataset') {
-    const dataset = datasets.find(({ id }) => id === edit.of);
-    const proposed = submittedSets.find(({ id }) => id === edit.recordId);
-    if (!dataset || !proposed) return null;
-    // Once approved, the repository holds the change, so compare with the version it replaced.
-    const before = proposed.before ?? datasetForm(dataset);
-    const now = elements.map(({ elementId }) => elementId);
+    const [row] = toId(edit.of) ? await datasetRows(read, 'AND r.id = $1', [toId(edit.of)]) : [];
+    const proposed = await datasetSubmissionForm(read, edit.recordId);
+    if (!row || !proposed) return null;
+    let before;
+    if (proposed.publishedAt) {
+      const [previous] = await query(
+        `${DATASET_SUBMISSION_SELECT} WHERE r.dataset_id = $1 AND r.published_at < $2 ORDER BY r.published_at DESC LIMIT 1`,
+        [row.id, proposed.publishedAt],
+      );
+      if (previous) before = { ...datasetFields(previous), elements: await submittedDatasetElements(read, previous.id) };
+    }
+    before ??= await datasetForm(read, row);
+    // A new data element is new to the dataset; a repository one is new if the version before didn't have it.
+    const kept = elements.filter(({ isNew }) => !isNew).map(({ elementId }) => elementId);
     return {
-      name: dataset.title, // As the repository has it now: after approval, the changed one
-      href: `/repository/dataset/${dataset.id}`,
+      name: row.title, // As the repository has it now: after approval, the changed one
+      href: `/repository/dataset/${row.id}`,
       fields: fieldChanges(before, proposed, DATASET_FIELDS),
-      added: elements.filter(({ elementId }) => !before.elements.some(({ id }) => id === elementId)).map(({ name }) => name),
-      removed: before.elements.filter(({ id }) => !now.includes(id)).map(({ name }) => name),
+      added: elements.filter(({ isNew, elementId }) => isNew || !before.elements.some(({ id }) => id === elementId)).map(({ name }) => name),
+      removed: before.elements.filter(({ id }) => !kept.includes(id)).map(({ name }) => name),
     };
   }
-  const element = repositoryElement(edit.of);
-  const proposed = submitted.find(({ id }) => id === edit.recordId);
-  if (!element || !proposed) return null;
+
+  const [row] = toId(edit.of) ? await elementRows(read, 'AND r.id = $1', [toId(edit.of)]) : [];
+  const proposed = (await elementSubmissionForms(read, [edit.recordId]))[edit.recordId];
+  if (!row || !proposed) return null;
+  let before;
+  if (proposed.publishedAt) {
+    const [previous] = await query(
+      `${ELEMENT_SUBMISSION_SELECT} WHERE r.data_element_id = $1 AND r.published_at < $2 ORDER BY r.published_at DESC LIMIT 1`,
+      [row.id, proposed.publishedAt],
+    );
+    if (previous) before = elementFields(previous);
+  }
   return {
-    name: element.name,
-    href: `/repository/element/${element.id}`,
-    fields: fieldChanges(proposed.before ?? elementForm(element), proposed, ELEMENT_FIELDS),
+    name: row.name,
+    href: `/repository/element/${row.id}`,
+    fields: fieldChanges(before ?? elementForm(elementForForm(row)), proposed, ELEMENT_FIELDS),
     added: [],
     removed: [],
   };
 }
 
-// Approved tickets join the repository (PRD AP-28, AP-43). Everything the repository shows comes from the submission
-// and its ticket: the fields from what the form said, Last Updated from the date the ticket was approved, and the
-// governance panel from who submitted and approved it.
-
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-/** A ticket's ISO time as the repository shows dates, such as "15 Jan 2025". */
-const repositoryDate = (iso) => dateFormat.format(new Date(iso));
+// ---------- Publishing approved tickets ----------
 
 /**
- * The governance panel of an approved record. An edit keeps who first submitted the record and when, and takes the
- * approvers of the edit, since they approved the version now shown.
+ * Copies what an approved ticket covers into the repository (PRD AP-28, AP-43), in the transaction `db` of the decision
+ * that approved it: the Approvals module calls this from `decide`, given { kind, approvedAt, records }, where each of
+ * `records` is { recordId, editOf }. A new dataset or data element becomes a repository record, and its submission
+ * points at it; an approved edit overwrites the record it changes, which keeps its id. Last Updated is the approval.
  */
-const governanceOf = (approval, record, previous) => ({
-  ...(previous ?? {
-    submittedBy: approval.submittedBy,
-    submittedByDivision: approval.submittedByDivision,
-    submittedDate: repositoryDate(approval.submittedAt),
-  }),
-  dataSteward: record.steward,
-  dataOwnerName: record.owner,
-  metadataSpecialist: record.specialist,
-  approvedDate: repositoryDate(approval.approvedAt),
-});
+export async function publishApproved({ kind, approvedAt, records }, db) {
+  for (const { recordId, editOf } of records) {
+    if (kind === 'dataset') await publishDataset(db, toId(recordId), toId(editOf), approvedAt);
+    else await publishElement(db, toId(recordId), toId(editOf), approvedAt);
+  }
+}
 
-/** Puts a repository record in place: an edit replaces `editOf` and keeps its id, anything else is added. */
-const putRecord = (list, id, fields) => {
-  const existing = list.find((item) => item.id === id);
-  if (existing) Object.assign(existing, fields);
-  else list.push({ id, ...fields });
+const publishDataset = async (db, submissionId, editOf, at) => {
+  const [submission] = await db.query('SELECT * FROM dataset_submissions WHERE id = $1', [submissionId]);
+  if (!submission || submission.published_at) return;
+  const values = DATASET_COLUMNS.map((column) => (column === 'aliases' ? JSON.stringify(submission.aliases) : submission[column]));
+  let id = editOf;
+  if (editOf) {
+    await db.query(
+      `UPDATE datasets SET ${DATASET_COLUMNS.map((column, index) => `${column} = $${index + 2}`).join(', ')}, updated_at = $${values.length + 2} WHERE id = $1`,
+      [editOf, ...values, at],
+    );
+  } else {
+    id = await insertRow(db, 'datasets', [...DATASET_COLUMNS, 'created_at', 'updated_at'], [...values, at, at]);
+  }
+  await db.query('UPDATE dataset_submissions SET dataset_id = $2, published_at = $3 WHERE id = $1', [submissionId, id, at]);
+
+  // Its data elements: picked ones, and new ones as the repository records they became (approved first, AP-12).
+  await db.query('DELETE FROM dataset_data_elements WHERE dataset_id = $1', [id]);
+  await db.query(
+    `INSERT INTO dataset_data_elements (dataset_id, data_element_id, position)
+     SELECT $1, element_id, row_number() OVER (ORDER BY position)
+       FROM (SELECT coalesce(l.data_element_id, s.data_element_id) AS element_id, l.position
+               FROM dataset_submission_data_elements l
+               LEFT JOIN data_element_submissions s ON s.id = l.data_element_submission_id
+              WHERE l.dataset_submission_id = $2) listed
+      WHERE element_id IS NOT NULL
+     ON CONFLICT DO NOTHING`,
+    [id, submissionId],
+  );
 };
 
-/**
- * Copies what an approved ticket covers into the repository (PRD AP-28, AP-43), once: `approval` is what the Approvals
- * module's getApprovedTickets gives for it. New datasets and data elements keep the id they were submitted under; an
- * approved edit replaces the repository record it changes, which keeps its own id.
- */
-function publish(approval) {
-  const lastUpdated = repositoryDate(approval.approvedAt);
-
-  for (const record of approval.records) {
-    const id = record.editOf ?? record.recordId;
-
-    if (approval.kind === 'dataset') {
-      const proposed = submittedSets.find((item) => item.id === record.recordId);
-      if (!proposed || proposed.publishedAt) continue;
-      const replaced = record.editOf && datasets.find((item) => item.id === id);
-      // The version an edit replaced, so its ticket can still show what changed (AP-46).
-      if (replaced) {
-        const before = datasetForm(replaced);
-        proposed.before = { ...before, elements: before.elements.map(({ id: elementId, name }) => ({ id: elementId, name })) };
-      }
-      const { aliases, ...fields } = pick(proposed, DATASET_FIELDS);
-      putRecord(datasets, id, { ...fields, lastUpdated });
-      datasetAliases[id] = aliases ?? [];
-      datasetLinkedElements[id] = approval.elementIds;
-      datasetGovernance[id] = governanceOf(approval, record, record.editOf && datasetGovernance[id]);
-      proposed.publishedAt = approval.approvedAt;
-      continue;
+const publishElement = async (db, submissionId, editOf, at) => {
+  const [submission] = await db.query('SELECT * FROM data_element_submissions WHERE id = $1', [submissionId]);
+  if (!submission || submission.published_at) return;
+  const values = ELEMENT_COLUMNS.map((column) => (column === 'aliases' ? JSON.stringify(submission.aliases) : submission[column]));
+  let id = editOf;
+  try {
+    if (editOf) {
+      await db.query(
+        `UPDATE data_elements SET ${ELEMENT_COLUMNS.map((column, index) => `${column} = $${index + 2}`).join(', ')}, updated_at = $${values.length + 2} WHERE id = $1`,
+        [editOf, ...values, at],
+      );
+    } else {
+      id = await insertRow(db, 'data_elements', [...ELEMENT_COLUMNS, 'created_at', 'updated_at'], [...values, at, at]);
     }
-
-    const proposed = submitted.find((item) => item.id === record.recordId);
-    if (!proposed || proposed.publishedAt) continue;
-    const replaced = record.editOf && repositoryElement(id);
-    if (replaced) proposed.before = elementForm(replaced);
-    const { dataProducer, ...fields } = pick(proposed, ELEMENT_FIELDS);
-    OPERATIONAL_FIELDS.forEach((field) => delete fields[field]);
-    putRecord(dataElements, id, { ...fields, lastUpdated });
-    dataElementOperationalMetadata[id] = pick(proposed, OPERATIONAL_FIELDS);
-    dataElementGovernance[id] = { ...governanceOf(approval, record, record.editOf && dataElementGovernance[id]), dataProducer };
-    proposed.publishedAt = approval.approvedAt;
+  } catch (error) {
+    // PRD AP-49: another data element with this name was approved first.
+    if (isDuplicate(error)) {
+      throw new Error(`${submission.name} can't be approved: the repository already has a data element with that name. Reject it so the submitter can rename it or pick the existing one.`);
+    }
+    throw error;
   }
+  await db.query('UPDATE data_element_submissions SET data_element_id = $2, published_at = $3 WHERE id = $1', [submissionId, id, at]);
+};
+
+// ---------- Drafts ----------
+
+// Unfinished Add Metadata forms (PRD 6.3), kept in metadata_drafts for the person who saved them. A draft is
+// { id, savedAt, step, reached, form }: the step it opens on, the furthest step reached, and the form as it was typed,
+// with divisions and list values by name. Opening one checks the form against what is offered now (the page does).
+// Until login exists, the person is whoever the user switcher names, so drafts aren't private yet.
+
+const STEPS = 3;
+const MAX_DRAFT_SIZE = 500_000; // Characters of JSON: far more than any form, so a mistake can't fill the database
+
+const draftView = (row) => ({
+  id: text(row.id),
+  savedAt: new Date(row.saved_at).toISOString(),
+  step: row.step,
+  reached: row.furthest_step,
+  form: row.form,
+});
+
+/** The parts of a draft that are stored, checked. */
+const draftFields = ({ step, reached, form }) => {
+  const at = Number(step);
+  const furthest = Math.max(Number(reached) || at, at);
+  if (!Number.isInteger(at) || at < 1 || at > STEPS || furthest > STEPS) throw new Error('This draft is on a step the form doesn’t have.');
+  if (!form || typeof form !== 'object' || !Array.isArray(form.elements)) throw new Error('This draft has no form to save.');
+  const json = JSON.stringify(form);
+  if (json.length > MAX_DRAFT_SIZE) throw new Error('This draft is too large to save.');
+  return [at, furthest, json];
+};
+
+/** The drafts `person` saved, newest first. Someone who can't add metadata has none. */
+export async function getDrafts(person) {
+  if (!(await canSubmitMetadata(person))) return [];
+  const rows = await query(
+    'SELECT * FROM metadata_drafts WHERE saved_by_id = $1 AND dataset_submission_id IS NULL ORDER BY saved_at DESC, id DESC',
+    [toId(person)],
+  );
+  return rows.map(draftView);
+}
+
+/**
+ * Saves a draft for `person`: replaces their draft `id`, or adds a new one when there is no `id`, or it was deleted in
+ * the meantime. Returns the draft as saved.
+ */
+export async function saveDraft({ id, step, reached, form }, person) {
+  await checkCanSubmit(person);
+  const values = draftFields({ step, reached, form });
+  const owner = toId(person);
+  if (toId(id)) {
+    const [row] = await query(
+      `UPDATE metadata_drafts SET step = $3, furthest_step = $4, form = $5::jsonb, saved_at = now()
+        WHERE id = $1 AND saved_by_id = $2 RETURNING *`,
+      [toId(id), owner, ...values],
+    );
+    if (row) return draftView(row);
+  }
+  const [row] = await query(
+    'INSERT INTO metadata_drafts (saved_by_id, step, furthest_step, form) VALUES ($1, $2, $3, $4::jsonb) RETURNING *',
+    [owner, ...values],
+  );
+  return draftView(row);
+}
+
+/** Puts back a draft `person` just deleted, with the time it was saved then. Returns it, with a new id. */
+export async function restoreDraft({ step, reached, form, savedAt }, person) {
+  await checkCanSubmit(person);
+  const values = draftFields({ step, reached, form });
+  const when = new Date(savedAt);
+  const [row] = await query(
+    `INSERT INTO metadata_drafts (saved_by_id, step, furthest_step, form, saved_at)
+     VALUES ($1, $2, $3, $4::jsonb, least(coalesce($5::timestamptz, now()), now())) RETURNING *`,
+    [toId(person), ...values, Number.isNaN(when.getTime()) ? null : when.toISOString()],
+  );
+  return draftView(row);
+}
+
+/** Deletes one of `person`'s drafts. A draft that is already gone, or someone else's, is left alone. */
+export async function deleteDraft(id, person) {
+  await query('DELETE FROM metadata_drafts WHERE id = $1 AND saved_by_id = $2', [toId(id) ?? 0, toId(person) ?? 0]);
 }

@@ -5,22 +5,26 @@ import { CircleAlert } from 'lucide-react';
 import Button from '@/components/Button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 
-/** Asks what to do with unsaved work in the submission form. `onSave` throws if it can't save. */
+/** Asks what to do with unsaved work in the submission form. `onSave` is async and throws if it can't save. */
 const SaveDraftDialog = ({ open, updatesDraft, onSave, onDiscard, onKeepEditing }) => {
   const saveButtonRef = useRef(null);
   const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    setSaving(true);
     try {
-      onSave();
+      await onSave();
       setFailed(false);
     } catch {
       setFailed(true);
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleOpenChange = (isOpen) => {
-    if (isOpen) return;
+    if (isOpen || saving) return;
     setFailed(false);
     onKeepEditing();
   };
@@ -51,19 +55,19 @@ const SaveDraftDialog = ({ open, updatesDraft, onSave, onDiscard, onKeepEditing 
             data-testid="save-draft-error"
           >
             <CircleAlert className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" />
-            This browser could not store the draft. Keep editing, or allow site data and try again.
+            The draft could not be saved. Check your connection and try again, or keep editing.
           </p>
         )}
 
         <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-3 mt-6 sm:mt-8">
-          <Button variant="secondary" onClick={onDiscard} className="sm:mr-auto" data-testid="discard-draft-button">
+          <Button variant="secondary" onClick={onDiscard} disabled={saving} className="sm:mr-auto" data-testid="discard-draft-button">
             Don&apos;t Save
           </Button>
-          <Button variant="secondary" onClick={() => handleOpenChange(false)} data-testid="keep-editing-button">
+          <Button variant="secondary" onClick={() => handleOpenChange(false)} disabled={saving} data-testid="keep-editing-button">
             Keep Editing
           </Button>
-          <Button ref={saveButtonRef} onClick={handleSave} data-testid="save-draft-button">
-            Save Draft
+          <Button ref={saveButtonRef} onClick={handleSave} disabled={saving} data-testid="save-draft-button">
+            {saving ? 'Saving…' : 'Save Draft'}
           </Button>
         </div>
       </DialogContent>

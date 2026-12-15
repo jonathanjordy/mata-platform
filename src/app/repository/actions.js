@@ -1,7 +1,7 @@
 'use server';
 
 import { submitDatasetEdit, submitElementEdit } from '@/modules/business-metadata';
-import { getCurrentUser } from '@/lib/currentUser';
+import { getCurrentUser } from '@/app/currentUser';
 
 // Edits of repository records go for approval (PRD 6.2). Each returns { ids } or { error } with a message for the page.
 const attempt = async (work) => {

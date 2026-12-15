@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { getTickets } from '@/modules/approvals';
 import ApprovalManagement from '@/modules/approvals/views/ApprovalManagement';
-import { getCurrentUser } from '@/lib/currentUser';
+import { getCurrentUser } from '@/app/currentUser';
 
 export const metadata = { title: 'Approval Management' };
 

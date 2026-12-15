@@ -1,5 +1,5 @@
 import { CircleCheck, CircleDashed, EyeOff } from 'lucide-react';
-import { Callout, DocLink, List, P, Section, Table, Ui } from '../DocParts';
+import { DocLink, List, P, Section, Table, Ui } from '../DocParts';
 import { topicHref } from '../topics';
 
 // PRD section 6.8 and its rules AD-1 to AD-8. The list values shown are the Admin Panel's own, as they are now.
@@ -57,7 +57,6 @@ const AdminPanel = ({ lists }) => (
           ['Divisions', 'Organization', 'Add, rename and hide divisions, and set each one’s data steward and data owner'],
           ['Users', 'Organization', 'Add people, set their division, and deactivate them'],
           ['Metadata Specialists', 'Roles', 'Choose the members of the council that gives final approvals'],
-          ['Catalog Administrators', 'Roles', 'Choose who will run Catalog Management'],
           ['Platform Administrators', 'Roles', 'Choose who can open the Admin Panel'],
           ['Data Domains, Data Types, Dataset Types, Confidentiality Levels, Data Element Categories', 'Metadata Lists', 'Set the values forms offer'],
         ]}
@@ -92,6 +91,7 @@ const AdminPanel = ({ lists }) => (
           already made stay with whoever made them. See <DocLink href={topicHref('ownership') + '#changes'}>When people change</DocLink>.
         </li>
         <li>A steward or owner can be replaced but not removed. To stop a division owning data, hide it.</li>
+        <li>Renaming a division renames it everywhere it is used, on records and tickets alike.</li>
         <li>A division that records use can only be hidden; one that nothing uses can be deleted.</li>
       </List>
     </Section>
@@ -100,7 +100,11 @@ const AdminPanel = ({ lists }) => (
       <List>
         <li>Add a person and choose their division. Their division is the one they submit from.</li>
         <li>
-          Every role a person holds shows as a tag, such as “Data steward of Divisi Kredit”. Search by name, division or role,
+          Edit a person to change their name or move them to another division. A new name shows everywhere they appear,
+          including tickets they sent or decided on. Two people can’t have the same name.
+        </li>
+        <li>
+          Every role a person holds shows as a tag, such as “Data steward of Finance”. Search by name, division or role,
           and filter by status or role.
         </li>
         <li>
@@ -113,8 +117,7 @@ const AdminPanel = ({ lists }) => (
 
     <Section id="roles" title={title.roles}>
       <P>
-        <Ui>Metadata Specialists</Ui>, <Ui>Catalog Administrators</Ui> and <Ui>Platform Administrators</Ui> each list their
-        members. Add someone from the users list, or remove them.
+        <Ui>Metadata Specialists</Ui> and <Ui>Platform Administrators</Ui> each list their members. Add someone from the users list, or remove them.
       </P>
       <List>
         <li>
@@ -161,9 +164,6 @@ const AdminPanel = ({ lists }) => (
           levels can’t be added or deleted.
         </li>
       </List>
-      <Callout title="In this sample version">
-        <p>Only values and divisions that nothing uses yet can be renamed, and a person’s name is fixed once they are added. Both will change once GAMMA has a database.</p>
-      </Callout>
     </Section>
 
     <Section id="not-here" title={title['not-here']}>
@@ -179,11 +179,11 @@ const AdminPanel = ({ lists }) => (
         </li>
         <li>
           <strong className="font-semibold text-[#1A1A1A]">What each role can do.</strong> It changes only with a reviewed
-          release of GAMMA.
+          release of Mata.
         </li>
         <li>
           <strong className="font-semibold text-[#1A1A1A]">Data sources and scans</strong>, which belong in Catalog
-          Management, with passwords kept in server settings, never in GAMMA.
+          Management, with passwords kept in server settings, never in Mata.
         </li>
         <li>Your own profile and account settings, which will sit under your name in the header once sign-in exists.</li>
       </List>

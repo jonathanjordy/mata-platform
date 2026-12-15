@@ -1,0 +1,26 @@
+# What stays out of the app image's build (deployment/Dockerfile). The build starts from the repo root.
+
+# Installed or built inside the image instead
+node_modules
+.next
+out
+build
+
+# Secrets: settings are given to the container when it starts, never built into the image
+.env
+.env.*
+!.env.example
+**/.env
+*.pem
+
+# Not needed to build or run Mata
+.git
+.claude
+.hallmark
+.idea
+.vscode
+.DS_Store
+data
+docs
+coverage
+npm-debug.log*

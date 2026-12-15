@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { FolderOpen, Trash2 } from 'lucide-react';
+import { CircleAlert, FolderOpen, Trash2 } from 'lucide-react';
 import Button from '@/components/Button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { deleteDraft, formatSavedAt, saveDraft, useDrafts } from '../drafts';
+import { formatSavedAt } from '../drafts';
 
 const titleOf = (draft) => draft.form.title.trim() || 'Untitled dataset';
 
@@ -66,27 +66,41 @@ const DeletedRow = ({ draft, onUndo }) => (
   </li>
 );
 
-/** The Load Draft button of the submission form, with the pop-up to choose a draft from. */
-const LoadDraftDialog = ({ openDraftId, onLoad }) => {
-  const drafts = useDrafts();
+/**
+ * The Load Draft button of the submission form, with the pop-up to choose a draft from. `drafts` are the person's
+ * saved drafts; `onDelete(id)` and `onRestore(draft)` change them on the server and throw if they can't.
+ */
+const LoadDraftDialog = ({ drafts, openDraftId, onLoad, onDelete, onRestore }) => {
   const [open, setOpen] = useState(false);
   const [deleted, setDeleted] = useState([]); // Deleted since the pop-up opened, so they can still be restored
+  const [failed, setFailed] = useState(null); // What couldn't be done, to say so
 
-  const rows = [...drafts, ...deleted].sort((a, b) => b.savedAt - a.savedAt);
+  const rows = [...drafts, ...deleted].sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 
   const handleOpenChange = (isOpen) => {
     setOpen(isOpen);
+    setFailed(null);
     if (isOpen) setDeleted([]);
   };
 
-  const handleDelete = (draft) => {
-    deleteDraft(draft.id);
-    setDeleted((current) => [...current, draft]);
+  const handleDelete = async (draft) => {
+    setFailed(null);
+    try {
+      await onDelete(draft.id);
+      setDeleted((current) => [...current, draft]);
+    } catch {
+      setFailed(`${titleOf(draft)} could not be deleted. Check your connection and try again.`);
+    }
   };
 
-  const handleUndo = (draft) => {
-    saveDraft(draft);
-    setDeleted((current) => current.filter((item) => item.id !== draft.id));
+  const handleUndo = async (draft) => {
+    setFailed(null);
+    try {
+      await onRestore(draft);
+      setDeleted((current) => current.filter((item) => item !== draft));
+    } catch {
+      setFailed(`${titleOf(draft)} could not be put back. Check your connection and try again.`);
+    }
   };
 
   return (
@@ -118,6 +132,16 @@ const LoadDraftDialog = ({ openDraftId, onLoad }) => {
         </div>
 
         <div className="overflow-y-auto px-6 sm:px-8 py-6">
+          {failed && (
+            <p
+              className="flex items-start gap-1.5 mb-4 text-xs font-medium text-red-600"
+              role="alert"
+              data-testid="draft-action-error"
+            >
+              <CircleAlert className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" />
+              {failed}
+            </p>
+          )}
           {rows.length > 0 ? (
             <ul className="border border-gray-200 rounded-lg divide-y divide-gray-100 overflow-hidden">
               {rows.map((draft) =>

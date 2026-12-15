@@ -1,15 +1,15 @@
-# GAMMA: Product Requirements Document
+# Mata: Product Requirements Document
 
 | | |
 |---|---|
-| **Product** | GAMMA, enterprise metadata management and data marketplace |
-| **Status** | In development: the business flow runs on sample data, with no database yet |
+| **Product** | Mata, an enterprise metadata management platform |
+| **Status** | In development: the business flow is stored in PostgreSQL; the Data Catalog and the Data Marketplace still show sample data |
 | **Last updated** | 13 December 2026 |
 | **Related** | [Database design](ERD.md) · [Developer guide](../CLAUDE.md) · [Design system](https://claude.ai/artifact/P81pM9qCM4X8rCxaWzUY31) |
 
 ## 1. Summary
 
-GAMMA is one place where everyone in an organization can find out **what data exists, what it means, where it lives, who is responsible for it, and how to get access to it**.
+Mata is an enterprise metadata management platform: one place where everyone in an organization can find out **what data exists, what it means, where it lives, who is responsible for it, and how to get access to it**.
 
 It brings three things together that usually live apart:
 
@@ -17,7 +17,7 @@ It brings three things together that usually live apart:
 - **A data catalog** with the technical side: the databases, tables and columns where the data is stored, collected by scanning the organization's systems.
 - **A data marketplace**, where employees browse approved datasets and request access to them.
 
-Nothing enters the repository without approval. Every new dataset and data element is reviewed by the division that owns it and then by a council of metadata specialists, so what people find in GAMMA can be trusted.
+Nothing enters the repository without approval. Every new dataset and data element is reviewed by the division that owns it and then by a council of metadata specialists, so what people find in Mata can be trusted.
 
 ## 2. The problem
 
@@ -42,28 +42,28 @@ In any large organization, data is spread over many systems and owned by many di
 
 ### Non-goals
 
-- GAMMA doesn't store or move the organization's actual data. It stores descriptions of it. Sample rows are shown live and never saved.
-- GAMMA doesn't grant database access itself. It records and approves requests; the systems that hold the data still grant access.
+- Mata doesn't store or move the organization's actual data. It stores descriptions of it. Sample rows are shown live and never saved.
+- Mata doesn't grant database access itself. It records and approves requests; the systems that hold the data still grant access.
 - It isn't a data quality or ETL tool. It shows quality and lineage information collected from elsewhere.
 
 ### Measures of success (proposed, to be confirmed)
 
 | Measure | Why it matters |
 |---|---|
-| Share of the organization's important datasets documented in GAMMA | Coverage of the inventory |
+| Share of the organization's important datasets documented in Mata | Coverage of the inventory |
 | Median time from submission to approval | Whether the approval flow is fast enough to be used |
 | Share of searches that lead to opening a dataset or data element | Whether people find what they look for |
-| Share of access requests made through the marketplace | Whether GAMMA replaces ad hoc requests |
+| Share of access requests made through the marketplace | Whether Mata replaces ad hoc requests |
 
 ## 4. Users and roles
 
-| Role | Who | What they do in GAMMA |
+| Role | Who | What they do in Mata |
 |---|---|---|
 | **Platform user** | Every employee without another role, such as analysts, report builders and auditors | Search and browse metadata. Nothing else |
 | **Data steward** | One person per division, looking after its data day to day | Adds and edits metadata. First approver for their division's datasets and data elements |
 | **Data owner** | The head of the division, accountable for its data | Adds and edits metadata. Second approver for their division |
 | **Metadata specialist** | A council of several people who look after the whole repository | Adds and edits metadata. Final approver: checks quality, consistency and duplicates across divisions. Any one of them can decide |
-| **Platform administrator** | GAMMA administrator | Manages divisions, users, roles and the lists people pick from, in the Admin Panel (6.8) |
+| **Platform administrator** | Mata administrator | Manages divisions, users, roles and the lists people pick from, in the Admin Panel (6.8) |
 
 Data stewards, data owners and metadata specialists are called **data stewards and above** in this document. Whoever sends a submission or an edit is called its submitter in section 7; that is always one of them, not a role of its own.
 
@@ -71,7 +71,7 @@ A division can be chosen as the owner of a dataset or data element only if it ha
 
 ### 4.1 Who can do what (Planned, not enforced yet)
 
-The roles above are fixed: none can be added, renamed or removed. What each role may do is stored in the database as permissions (see [ERD.md](ERD.md), Roles and permissions), but nobody changes it from inside GAMMA. Platform administrators only choose who holds a role (6.8). Rules are numbered AC-1, AC-2 and so on.
+The roles above are fixed: none can be added, renamed or removed. What each role may do is stored in the database as permissions (see [ERD.md](ERD.md), Roles and permissions), but nobody changes it from inside Mata. Platform administrators only choose who holds a role (6.8). Rules are numbered AC-1, AC-2 and so on.
 
 The Data Catalog, Catalog Management and the Data Marketplace are mock-ups and are left out: their pages stay open to everyone, and no permission covers them.
 
@@ -94,7 +94,7 @@ The Data Catalog, Catalog Management and the Data Marketplace are mock-ups and a
 | **Admin Panel** | | | | | | |
 | Open it, and manage divisions, people, roles and the pick lists (6.8) | `admin.open` | — | — | — | — | ✓ |
 
-- **AC-1** The roles and the permissions are fixed lists. Which role has which permission is stored in the database and changes only through a reviewed release of GAMMA, so every change has a reviewer and a date. GAMMA has no screen for it, and the app can't write it.
+- **AC-1** The roles and the permissions are fixed lists. Which role has which permission is stored in the database and changes only through a reviewed release of Mata, so every change has a reviewer and a date. Mata has no screen for it, and the app can't write it.
 - **AC-2** Every active person is a platform user without being added to anything, and a platform user can only see metadata. A deactivated person has no permissions (AD-6).
 - **AC-3** Roles add up: someone who holds two roles can do what either allows. A platform administrator who should also submit, edit or approve needs one of the data steward and above roles as well.
 - **AC-4** Approving isn't a permission. Who decides on a step follows section 7: the division's data steward and data owner, any metadata specialist, and never on one's own submission.
@@ -102,7 +102,7 @@ The Data Catalog, Catalog Management and the Data Marketplace are mock-ups and a
 - **AC-6** The platform administrator role always has `admin.open`, so administrators can't lock themselves out (AD-1).
 - **AC-7** Every change to who holds a role is recorded: who made it, when, and what it was before and after. This includes changing a division's data steward or data owner.
 
-Until this is enforced in full, GAMMA works like this: `metadata.submit` and `metadata.edit` are checked on the server, and Configure Metadata shows Add Metadata and Edit Metadata locked to platform users instead of hiding the button (6.2); opening Add Metadata by its link says who can add metadata. Anyone can still open Approval Management, and the Admin Panel still has a Catalog Administrators group (6.8). The temporary user switcher in the header stays open to everyone until login is built.
+Until this is enforced in full, Mata works like this: `metadata.submit` and `metadata.edit` are checked on the server, and Configure Metadata shows Add Metadata and Edit Metadata locked to platform users instead of hiding the button (6.2); opening Add Metadata by its link says who can add metadata. Anyone can still open Approval Management. The temporary user switcher in the header stays open to everyone until login is built.
 
 ## 5. Key terms
 
@@ -110,12 +110,12 @@ Until this is enforced in full, GAMMA works like this: `metadata.submit` and `me
 |---|---|
 | **Dataset** | A collection of data that people use as one thing: a dashboard, table, view or report, such as Daily Transaction Log |
 | **Data element** | One piece of business information with one meaning, such as Customer Credit Score. A data element can belong to several datasets |
-| **Business name** | Datasets and data elements, and their aliases, are named in plain business words, such as Monthly Credit Risk Report, never with underscores. Technical names such as tables and columns live in the Data Catalog |
+| **Business name** | Datasets and data elements, and their aliases, are named in plain business words, such as Monthly Receivables Report, never with underscores. Technical names such as tables and columns live in the Data Catalog |
 | **Business metadata** | What data means: definitions, owners, confidentiality, rules. Lives in the Metadata Repository |
 | **Technical metadata** | Where data lives: data sources, databases, schemas, tables and columns. Lives in the Data Catalog |
 | **Owner division** | The division responsible for a dataset or data element. Its steward and owner approve it |
 | **Producer division** | The division that produces the data. A label only; it plays no part in approvals |
-| **Domain** | A business subject area, such as Customer, Risk or Credit |
+| **Domain** | A business subject area, such as Customer, Finance or Product |
 | **Confidentiality** | A level from C1 to C4 on every dataset and data element |
 | **PII** | Marks a data element as personal information |
 | **Glossary link** | The link from a catalog column to the data element it holds |
@@ -124,7 +124,7 @@ Until this is enforced in full, GAMMA works like this: `metadata.submit` and `me
 
 ## 6. Product scope
 
-Status: **Built** means it works on sample data. **Planned** means it is designed but not built.
+Status: **Built** means it works and is stored in the database. **Built on sample data** means it works, but on sample data that isn't stored. **Planned** means it is designed but not built.
 
 ### 6.1 Home and search (Built)
 
@@ -152,7 +152,7 @@ The business metadata, at `/repository`.
 - Everything a record shows comes from its submission and its approval ticket (AP-28): the fields as the form filled them in, **Last Updated** from the day the ticket was approved, and the governance panel from who submitted and approved it. The repository uses the form's own field names, such as `title` and `ownerDivision` for a dataset.
 - Planned: Archive on records, and full pagination.
 
-#### Editing approved metadata (Built on sample data)
+#### Editing approved metadata (Built)
 
 An edit changes a dataset or data element already in the repository. It goes for approval like a new submission (7.9), and the repository shows the record unchanged until it is approved.
 
@@ -176,11 +176,11 @@ Rules:
 - Only approved data elements can be picked.
 - Only data stewards, data owners and metadata specialists can add metadata (`metadata.submit`, 4.1). The server refuses anyone else, and the page says who can.
 - A new data element's name must not be taken: not by a data element in the repository, nor by another new one in the same form. Case and extra spaces don't count. Data elements waiting in other submissions aren't checked; the metadata specialist catches those (AP-49).
-- Leaving an unfinished form offers to save it as a draft, and Load Draft brings it back. Drafts are kept in the browser until there is a database.
-- A draft keeps no approvers. When it is opened, everything is checked again against what GAMMA offers now: a choice that is no longer offered, such as a hidden division or list value, goes back to "Select …", so the form asks for it again. A data element picked from the repository that isn't there any more stays in the list, struck through and marked **No longer available**; it can only be removed, and step 2 can't be left until it is. A new data element with a problem is marked **Needs fixing**. Who approves is looked up again on the review step and when the form is sent.
+- Leaving an unfinished form offers to save it as a draft, and Load Draft brings it back. Drafts are saved in Mata for the person who saved them, so they find them on any computer. Until login exists, that person is whoever the user switcher names.
+- A draft keeps no approvers. When it is opened, everything is checked again against what Mata offers now: a choice that is no longer offered, such as a hidden division or list value, goes back to "Select …", so the form asks for it again. A data element picked from the repository that isn't there any more stays in the list, struck through and marked **No longer available**; it can only be removed, and step 2 can't be left until it is. A new data element with a problem is marked **Needs fixing**. Who approves is looked up again on the review step and when the form is sent.
 - Submitting creates the approval tickets described in section 7 and shows their IDs.
 
-### 6.4 Approval Management (Built on sample data)
+### 6.4 Approval Management (Built)
 
 - **Outgoing Submission:** the tickets you submitted, with their progress.
 - **Incoming Approval:** the tickets waiting for your decision, and the ones you already decided.
@@ -202,7 +202,7 @@ The technical metadata.
 
 ### 6.6 Catalog Management (Planned)
 
-- Register data sources (PostgreSQL, Microsoft SQL Server, Oracle) with a read-only account. GAMMA stores only the name of the setting that holds the password, never the password.
+- Register data sources (PostgreSQL, Microsoft SQL Server, Oracle) with a read-only account. Mata stores only the name of the setting that holds the password, never the password.
 - Start a scan, which reads the tables and columns from a data source and updates the catalog. Only one scan runs at a time. Scanning again updates tables instead of adding copies.
 
 ### 6.7 Data Marketplace (Built on sample data)
@@ -212,11 +212,11 @@ The technical metadata.
 - A listing takes its title, description, owner and confidentiality from its dataset, so it can't go out of date.
 - Planned: approval of access requests (see section 10).
 
-### 6.8 Admin Panel (Built on sample data)
+### 6.8 Admin Panel (Built)
 
 Where platform administrators set up who does what and the lists people pick from, at `/admin`. Every change applies at once: Add Metadata offers the new lists and divisions, and approvals follow the new roles. Rules are numbered AD-1, AD-2 and so on.
 
-On sample data, two things wait for the database: a name that records use can't be changed yet (AD-7), and a person's name is fixed once they are added.
+The Admin Panel's settings are kept in the database, and every change of who holds a role is recorded (AC-7).
 
 #### What can be configured
 
@@ -227,9 +227,8 @@ On sample data, two things wait for the database: a name that records use can't 
 | **Data steward** | One per division, set on the division | First approval step (AP-5) |
 | **Data owner (head of division)** | One per division, set on the division | Second approval step (AP-5) |
 | **Metadata specialist council** | Add or remove members | Final approval step (AP-8 to AP-11) |
-| **Catalog administrators** | Add or remove members | Catalog Management (6.6) |
 | **Platform administrators** | Add or remove members | Opening the admin panel (AD-1) |
-| **Data domains** | Customer, Operations, Risk, Credit, Product, Compliance | Data element form; repository filters |
+| **Data domains** | The organization’s own subject areas, such as Customer, Finance or Product. A new install has none: the administrator adds them | Data element form; repository filters |
 | **Data types** | String, Integer, Decimal, DateTime, Boolean | Data element form |
 | **Dataset types** | Dashboard, Table, View, Report | Dataset form; repository |
 | **Confidentiality levels** | C1 to C4, each with a name and a description of when to use it | Dataset and data element forms; badges everywhere |
@@ -240,7 +239,7 @@ On sample data, two things wait for the database: a name that records use can't 
 - **The approval rules** in section 7: step order, automatic steward approval, who can't approve their own submission. They are governance rules; letting an administrator switch them off would weaken the audit trail.
 - **Ticket ID prefixes** (DG-DS, DG-DE). Changing them would break references to existing tickets.
 
-**Configured elsewhere:** data source connections and scan schedules in Catalog Management (6.6), with passwords in server settings, never in GAMMA. Access request approvers wait for open question 4. Delegation and reminders are on the [to-do list](TODO.md).
+**Configured elsewhere:** data source connections and scan schedules in Catalog Management (6.6), with passwords in server settings, never in Mata. Access request approvers wait for open question 4. Delegation and reminders are on the [to-do list](TODO.md).
 
 #### Menu
 
@@ -249,9 +248,8 @@ The admin panel keeps the design system's admin layout: a gray sidebar of sectio
 | Sidebar group | Section | What it shows |
 |---|---|---|
 | **Organization** | Divisions | A table of divisions: name, data steward, data owner, and status: **Complete**, **Incomplete** (it lacks a data steward or data owner, so its approvals skip that step, AP-48) or **Hidden**. A Filter dropdown of checkboxes narrows it by status, or to divisions missing a steward or owner. Add, edit and hide. Editing a division is where its steward and owner are set |
-| | Users | A table of people: name, division, and every role they hold as tags, such as "Data steward of Divisi Kredit". Add, edit and deactivate. Search by name, division or role, and filter with a dropdown of checkboxes by status (Active, Deactivated) and by role |
+| | Users | A table of people: name, division, and every role they hold as tags, such as "Data steward of Finance". Add, edit (name and division) and deactivate. Search by name, division or role, and filter with a dropdown of checkboxes by status (Active, Deactivated) and by role |
 | **Roles** | Metadata Specialists | The council's members. Add from the users list, remove |
-| | Catalog Administrators | Members. Add, remove |
 | | Platform Administrators | Members. Add, remove |
 | **Metadata Lists** | Data Domains, Data Types, Dataset Types, Confidentiality Levels, Data Element Categories | One section per list, all alike: values in order, each with how many records use it. Add, rename, hide or delete (AD-5). Reorder by dragging a value's six-dot handle, or with the arrow keys |
 
@@ -265,21 +263,20 @@ Each section shows what its changes do before they happen: editing a division sa
 
 - **AD-1** Only platform administrators can open the admin panel; anyone else is told who the administrators are. There is always at least one: the last one can't be removed or deactivated, and nobody can remove or deactivate themselves.
 - **AD-2** Each division has at most one data steward and one data owner. One person can hold roles in several divisions, and can be both steward and owner of the same division (AP-17). A division with both is **Complete**; one without both is **Incomplete**, and can still own data: its approvals skip the missing step (AP-48). Once set, a data steward or data owner can be replaced but not removed, so waiting steps always have someone; to stop a division owning data, hide it. The steward and owner pickers are searchable dropdowns, by name or division, and list the division's own people first. Every person and division picker in the Admin Panel can be searched the same way.
-- **AD-3** When a division's data steward or data owner changes, every step waiting for the old one moves to the new one, so no ticket gets stuck with someone who left the role. Decisions already made stay with whoever made them. The ticket history records the move.
+- **AD-3** When a division's data steward or data owner changes, every step waiting for the old one moves to the new one, so no ticket gets stuck with someone who left the role. Decisions already made stay with whoever made them. The ticket history records the move. If the new person submitted the ticket, their step isn't approved automatically (AP-13 applies only when a ticket is submitted or resubmitted): it waits for them to approve it like any other (decided 14 Dec 2026).
 - **AD-4** When someone leaves the metadata specialist council, the tickets they took (AP-11) are released, so any other specialist can take them. Their decisions stay. The council always keeps at least one member.
 - **AD-5** A list value or division that records already use can't be deleted, only hidden: hidden values disappear from new picks but still show on the records that have them, including when such a record is edited. A value nobody uses can be deleted. A list always keeps at least one value people can pick.
 - **AD-6** People are deactivated, never deleted, so tickets and history keep their names. Someone who is a division's data steward or data owner can't be deactivated until the division has someone else in that role. Deactivating takes them off the metadata specialist council (AD-4 applies) and the administrator groups; reactivating doesn't give those back.
-- **AD-7** Renaming a division or a list value renames it everywhere it is used, because records point at it rather than copy its name.
+- **AD-7** Renaming a division, a list value or a person renames them everywhere they appear, ticket histories included, because records point at them rather than copy their name. Names stay unique within their list, ignoring case and spaces around them.
 - **AD-8** There are exactly four confidentiality levels, one per badge color in the design system. Their names and descriptions can change, and forms show both, such as "C4 · Restricted". Adding a fifth needs a new badge color first; none can be deleted.
 
 ### 6.9 Help (Built)
 
 User documentation, at `/help`. **Help** at the bottom of the navigation menu opens it in a new tab.
 
-- Help has its own header and a list of topics on the left, grouped as Getting started (What is GAMMA, Key terms), Metadata (Datasets and data elements, Ownership and stewardship), People and access (Roles and permissions), Workflows (Finding metadata, Adding metadata, How approval works) and Administration (Admin Panel). A search box filters the topics.
+- Help has its own header and a list of topics on the left, grouped as Getting started (What is Mata, Key terms), Metadata (Datasets and data elements, Ownership and stewardship), People and access (Roles and permissions), Workflows (Finding metadata, Adding metadata, How approval works) and Administration (Admin Panel). A search box filters the topics.
 - Each topic has a list of its sections beside it on wide screens, links to the previous and next topic, and diagrams where a picture explains more than words.
 - The lists a topic names, such as data domains and confidentiality levels, come from the Admin Panel, so they stay true to it.
-- Opening Help doesn't bring the sample data back, so someone halfway through trying a flow loses nothing.
 
 ## 7. Approval workflow
 
@@ -312,8 +309,8 @@ flowchart LR
         DSS["Steward of the<br>dataset's division"] --> DSO["Owner"] --> DSM["Metadata specialist"]
     end
     subgraph DE["Data element ticket DG-DE"]
-        K1["Divisi Kredit<br>steward"] --> K2["Divisi Kredit<br>owner"]
-        R1["Divisi Risk<br>steward"] --> R2["Divisi Risk<br>owner"]
+        K1["Finance<br>steward"] --> K2["Finance<br>owner"]
+        R1["Risk Management<br>steward"] --> R2["Risk Management<br>owner"]
         K2 & R2 --> DEM["Metadata specialist"]
     end
     SUB --> DSS & K1 & R1
@@ -323,7 +320,7 @@ flowchart LR
 ```
 
 - **AP-5** Each branch goes **data steward → data owner**. The owner can act only after their steward has approved. A division without a data steward or data owner skips that step (AP-48).
-- **AP-6** Branches don't wait for each other. Divisi Kredit's owner can approve while Divisi Risk Management's steward hasn't acted yet.
+- **AP-6** Branches don't wait for each other. The Finance owner can approve while the Risk Management steward hasn't acted yet.
 - **AP-7** In a data element ticket, a steward or owner sees all of their division's data elements together, but approves or rejects each one.
 - **AP-8** The metadata specialist step opens once every owner in the ticket has approved.
 - **AP-9** The dataset ticket has a single branch: the dataset's owner division. A dataset needs only that one division's approval.
@@ -337,14 +334,14 @@ flowchart LR
 ### 7.4 Automatic approvals and separation of duties
 
 - **AP-13** If the submitter is the data steward of a division, that division's steward step is approved automatically and marked as automatic.
-- **AP-14** This applies to each branch on its own. A Divisi Kredit steward who submits a data element owned by Divisi Risk Management doesn't skip Risk's steward. On the dataset ticket it applies only if the submitter is the steward of the dataset's owner division.
+- **AP-14** This applies to each branch on its own. A Finance steward who submits a data element owned by Risk Management doesn't skip the Risk Management steward. On the dataset ticket it applies only if the submitter is the steward of the dataset's owner division.
 - **AP-15** The data owner step is never automatic, even when the submitter is that data owner.
 - **AP-16** A metadata specialist can't take a ticket they submitted. Another specialist has to.
 - **AP-17** If one person is both the steward and the owner of a division, they approve twice.
 
 ### 7.5 Rejection and resubmission
 
-- **AP-18** Every decision is on one item. Rejecting one data element doesn't undo the others: Divisi Kredit's approved data elements stay approved.
+- **AP-18** Every decision is on one item. Rejecting one data element doesn't undo the others: Finance's approved data elements stay approved.
 - **AP-19** A ticket is concluded only when every item in it is approved. While any item is rejected, the ticket shows **Rejected** and waits for the submitter.
 - **AP-20** A rejected approver gives a reason. The submitter can open the ticket and see who rejected what and why.
 - **AP-21** The submitter can **edit** a ticket that isn't concluded, and resubmit it. Every change to a ticket happens while editing it; the ticket page itself only lets approvers decide. The ticket keeps its ID and gets a new revision. Edited or rejected items start their branch again from the steward (automatic under AP-13). Unchanged items keep their approvals, whether the ticket was rejected or retracted (AP-30). An item counts as changed when any of its own fields is edited. The metadata specialist who took the tickets keeps them after resubmission (AP-11). Editing the dataset's own fields restarts the dataset ticket.
@@ -370,19 +367,19 @@ flowchart LR
 ### 7.6 What people see
 
 - **AP-26** The ticket list shows the ticket ID, a DS or DE label, the submission date and one short status: **Waiting for approval**, **Approved**, **Rejected**, **Retracted**, **Archived** or **Cancelled**. In Outgoing Submission, Rejected and Retracted tickets need your action; Approved, Archived and Cancelled ones are concluded.
-- **AP-27** Inside a ticket: where each branch is (for example "Divisi Kredit: with owner · Divisi Risk Management: with steward"), each item's decision and reason, automatic approvals, the linked ticket, and the revision history.
+- **AP-27** Inside a ticket: where each branch is (for example "Finance: with owner · Risk Management: with steward"), each item's decision and reason, automatic approvals, the linked ticket, and the revision history.
 - **AP-28** When a ticket is approved, its items become active in the repository, with everything the submitter filled in. Last Updated is the day the ticket was approved, and the governance panel names who submitted it and who approved each step. Until then they are pending and can't be picked in Add Metadata.
 - **AP-29** A dataset or data element is approved or rejected from its Review pop-up, which shows everything the submitter filled in, so the approver reads it before deciding. A dataset's shows its definition, aliases, type, owner division, confidentiality level and data elements. There is no approve-all. The items waiting for the person viewing are marked **Waiting for action**.
 
 ### 7.7 Worked example
 
-A Divisi Kredit data steward submits the dataset Monthly Credit Risk Report, owned by Divisi Kredit. It has seven data elements: two picked from the repository, and five new ones, two owned by Divisi Kredit and one each by Divisi Risk Management, Divisi Treasury and Divisi Operasional.
+The Finance data steward submits the dataset Monthly Receivables Report, owned by Finance. It has seven data elements: two picked from the repository, and five new ones, two owned by Finance and one each by Risk Management, Sales and Operations.
 
-1. GAMMA creates **DG-DS-12** for the dataset and **DG-DE-31** for the five new data elements, and links them.
-2. DG-DS-12: the steward step is approved automatically, because the submitter is Divisi Kredit's steward (AP-13). It waits for the Divisi Kredit owner.
-3. DG-DE-31 has four branches. Divisi Kredit's steward step is automatic, so its owner can decide right away. The other three branches start with their own stewards.
-4. Divisi Treasury's owner rejects their data element because it duplicates Treasury Liquidity Ratio. The other branches carry on. DG-DE-31 shows Rejected.
-5. The submitter edits the ticket, deletes the duplicate and adds the existing Treasury Liquidity Ratio to the dataset instead (AP-22).
+1. Mata creates **DG-DS-12** for the dataset and **DG-DE-31** for the five new data elements, and links them.
+2. DG-DS-12: the steward step is approved automatically, because the submitter is the Finance steward (AP-13). It waits for the Finance owner.
+3. DG-DE-31 has four branches. The Finance steward step is automatic, so its owner can decide right away. The other three branches start with their own stewards.
+4. The Sales owner rejects the Sales data element, Sales Region, because it duplicates Sales Territory, already in the repository. The other branches carry on. DG-DE-31 shows Rejected.
+5. The submitter edits the ticket, deletes the duplicate and adds the existing Sales Territory to the dataset instead (AP-22).
 6. Once the remaining three owners have approved, DG-DE-31 reaches the metadata specialists, and DG-DS-12's specialist step opens (AP-10).
 7. One specialist takes both tickets, approves DG-DE-31 and then DG-DS-12. The data elements and the dataset become active.
 
@@ -390,7 +387,7 @@ A Divisi Kredit data steward submits the dataset Monthly Credit Risk Report, own
 
 Archival, unarchival and deletion of datasets and data elements, and access requests from the marketplace, will also go through Approval Management. Who approves them is not decided yet (section 10). If such a request is rejected, the record stays as it was.
 
-### 7.9 Edits of approved records (Built on sample data)
+### 7.9 Edits of approved records (Built)
 
 Changes to a dataset or data element already in the repository (6.2) go through the same approval as a submission, in tickets whose Submission Type is **Edit**.
 
@@ -402,9 +399,9 @@ Changes to a dataset or data element already in the repository (6.2) go through 
 - **AP-46** The ticket page shows what the edit changes: each changed field, as it is now and after approval, and for a dataset the data elements it gains and loses. Once approved, it reads **What Changed** and compares the field **Before** and **After**, since the repository now has the change; archived or cancelled, it says the repository keeps the record as it is. The Review pop-up of an edit shows the whole proposed version.
 - **AP-47** A rejected or retracted Edit ticket is edited and resubmitted like any other (7.5): a dataset edit in the three steps, a data element edit in the data element form.
 
-### 7.10 Missing approvers and duplicate names (Built on sample data)
+### 7.10 Missing approvers and duplicate names (Built)
 
-- **AP-48** A division can own data without a data steward or data owner (AD-2). Its items skip the missing step: with no steward they start at the owner, with no owner they go from the steward to the metadata specialist, and with neither they go straight to the metadata specialist. The review step of Add Metadata says **No data steward** or **No data owner** in their place and where approval goes instead. The approval chain and governance panels show **N/A**, the chain marks the step **Skipped**, and the history says GAMMA skipped it. A skipped step is not an approval by anyone. Who approves is decided when the ticket is submitted or resubmitted, never kept from a draft: a steward or owner set later doesn't reopen a step already skipped, but approves what is submitted after.
+- **AP-48** A division can own data without a data steward or data owner (AD-2). Its items skip the missing step: with no steward they start at the owner, with no owner they go from the steward to the metadata specialist, and with neither they go straight to the metadata specialist. The review step of Add Metadata says **No data steward** or **No data owner** in their place and where approval goes instead. The approval chain and governance panels show **N/A**, the chain marks the step **Skipped**, and the history says Mata skipped it. A skipped step is not an approval by anyone. Who approves is decided when the ticket is submitted or resubmitted, never kept from a draft: a steward or owner set later doesn't reopen a step already skipped, but approves what is submitted after.
 - **AP-49** Data element names are unique, ignoring case and extra spaces. Add Metadata, dataset edits and data element edits refuse a name the repository already has (6.3). Two submissions waiting at once can still use the same name: once one is approved, a metadata specialist can't approve the other, and its Review pop-up says which data element has the name. The specialist rejects it, so the submitter renames it or picks the existing one.
 
 ## 8. Non-functional requirements
@@ -412,24 +409,24 @@ Changes to a dataset or data element already in the repository (6.2) go through 
 | Area | Requirement |
 |---|---|
 | **Hosting** | Self-hosted on the organization's own server. Not serverless |
-| **Storage** | One SQLite database file (planned). The app runs on sample data until then |
-| **Data protection** | GAMMA never stores the organization's actual data. Data samples are read live. Data source passwords are kept in server settings, never in the database |
+| **Storage** | One PostgreSQL database, started with every deployment. The Data Catalog and the Data Marketplace still show sample data |
+| **Data protection** | Mata never stores the organization's actual data. Data samples are read live. Data source passwords are kept in server settings, never in the database |
 | **Source access** | Scans use read-only database accounts |
 | **Audit** | Every approval decision is kept with who made it, when, why and for which revision |
 | **Consistency** | Submitting saves the records and their tickets together, and an approval that concludes a ticket copies its records into the repository in the same step: all of it or none |
 | **Accessibility** | Usable by keyboard, with visible focus and labels for screen readers |
-| **Look and feel** | Follows the GAMMA design system |
+| **Look and feel** | Follows the Mata design system |
 
 Technical details for developers are in [CLAUDE.md](../CLAUDE.md).
 
 ## 9. Roadmap
 
-GAMMA is built in four phases. The detailed list of what is still to build in each one is in [TODO.md](TODO.md).
+Mata is built in four phases. The detailed list of what is still to build in each one is in [TODO.md](TODO.md).
 
-1. **Now: business flow on sample data.** Every page and rule working on sample data, before any database. Built so far: the repository with Configure Metadata, Add Metadata, editing approved records through Edit tickets, Approval Management with retract, edit and archive, approved submissions and edits joining the repository, the catalog, the marketplace and the Admin Panel.
-2. **Next: the database,** module by module: Catalog, Business Metadata, Approvals, Marketplace, then drafts.
-3. **Later: agreed topics,** not started until picked up, such as unique data element names, change history, delegation and reminders.
-4. **Future:** login and roles, Catalog Management with the Python scanner, marketplace access approval, and a Docker install.
+1. **Now: business flow.** Every page and rule working, first on sample data, then on the database. Built so far: the repository with Configure Metadata, Add Metadata, editing approved records through Edit tickets, Approval Management with retract, edit and archive, approved submissions and edits joining the repository, the catalog, the marketplace and the Admin Panel.
+2. **The database:** built module by module (14 Dec 2026): Admin, then Business Metadata and Approvals together. The Data Catalog and the Data Marketplace stay on sample data for now.
+3. **Later: agreed topics,** not started until picked up, such as unique data element names, change history, delegation, reminders and the Marketplace's database tables.
+4. **Future:** login and roles, Catalog Management with the Python scanner, and marketplace access approval. The Docker install is built: PostgreSQL and Mata start together (`deployment/README.md`).
 
 ## 10. Open questions
 
@@ -439,8 +436,8 @@ GAMMA is built in four phases. The detailed list of what is still to build in ea
 4. **Who approves archival, deletion and access requests?**
 5. **Does an approved dataset appear in the marketplace automatically,** or does someone publish it?
 6. **Archiving a dataset ticket whose data elements are already approved.** The data element ticket can be approved before the dataset is rejected. Archiving the dataset then leaves approved data elements without a dataset. Proposed: they stay pending, as if never approved, and are not added to the repository.
-7. **Who is using GAMMA?** Without login, GAMMA can't tell whose outgoing or incoming tickets to show.
-8. **How do people sign in?** Through the organization's single sign-on, or with a password kept by GAMMA. This decides what `people.login` holds (ERD, Roles and permissions).
+7. **Who is using Mata?** Without login, Mata can't tell whose outgoing or incoming tickets to show.
+8. **How do people sign in?** Through the organization's single sign-on, or with a password kept by Mata. This decides what `users.login` holds (ERD, Roles and permissions). Partly decided: a new install has one user, the first platform administrator, who signs in as `admin` with the password `admin` and must change it at the first sign-in. Still open: how everyone else signs in.
 9. **Does the current owner approve an edit that moves a record to another division?** For now only the division that owns it after the change approves (AP-42).
 
 Questions about the data itself, such as catalog paths and missing form fields, are listed in [ERD.md](ERD.md).

@@ -1,8 +1,8 @@
 'use server';
 
 import { archiveTicket, decide, getTicket, retractTicket } from '@/modules/approvals';
-import { getNameClashes, resubmitElementEdit, resubmitMetadata } from '@/modules/business-metadata';
-import { getCurrentUser } from '@/lib/currentUser';
+import { getNameClashes, publishApproved, resubmitElementEdit, resubmitMetadata } from '@/modules/business-metadata';
+import { getCurrentUser } from '@/app/currentUser';
 
 // Each action returns { error } with a message for the page, or {} when it worked.
 const attempt = async (work) => {
@@ -16,7 +16,8 @@ const attempt = async (work) => {
 
 /**
  * Approves or rejects items of a ticket: { ticketId, itemIds, decision, reason }. A metadata specialist can't approve a
- * data element whose name the repository already has (PRD AP-49).
+ * data element whose name the repository already has (PRD AP-49). The decision that approves a ticket also puts what
+ * it approved in the repository, in the same transaction (AP-28, AP-43).
  */
 export async function decideOnItems({ ticketId, itemIds, decision, reason }) {
   return attempt(async (person) => {
@@ -30,7 +31,7 @@ export async function decideOnItems({ ticketId, itemIds, decision, reason }) {
           `${name} can't be approved: the repository already has a data element called ${clashes[elementId]}. Reject it so the submitter can rename it or pick the existing one.`,
         ])
     );
-    await decide({ ticketId, itemIds, decision, reason, blocked }, person);
+    await decide({ ticketId, itemIds, decision, reason, blocked }, person, publishApproved);
   });
 }
 

@@ -1,0 +1,308 @@
+[
+  {
+    "dataset_submission_id": "@dataset-submission:dashboard-keuangan-harian",
+    "data_element_id": "@element:account-balance",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:dashboard-keuangan-harian",
+    "data_element_id": "@element:transaction-timestamp",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:dashboard-keuangan-harian",
+    "data_element_id": "@element:branch-code",
+    "data_element_submission_id": null,
+    "position": 3
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:data-nasabah-prioritas",
+    "data_element_id": "@element:customer-id",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:data-nasabah-prioritas",
+    "data_element_id": "@element:email-address",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:data-nasabah-prioritas",
+    "data_element_id": "@element:monthly-income",
+    "data_element_submission_id": null,
+    "position": 3
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:laporan-arus-kas-bulanan",
+    "data_element_id": "@element:account-balance",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:laporan-arus-kas-bulanan",
+    "data_element_id": "@element:transaction-timestamp",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:transaksi-kartu-kredit-real-time",
+    "data_element_id": "@element:transaction-timestamp",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:transaksi-kartu-kredit-real-time",
+    "data_element_id": "@element:loan-amount",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:skor-kredit-nasabah",
+    "data_element_id": "@element:credit-score",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:skor-kredit-nasabah",
+    "data_element_id": "@element:loan-amount",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:performa-cabang-regional",
+    "data_element_id": "@element:branch-code",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:performa-cabang-regional",
+    "data_element_id": "@element:account-balance",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:log-transaksi-digital-banking",
+    "data_element_id": "@element:transaction-timestamp",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:log-transaksi-digital-banking",
+    "data_element_id": "@element:customer-id",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:log-transaksi-digital-banking",
+    "data_element_id": "@element:email-address",
+    "data_element_submission_id": null,
+    "position": 3
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:analisis-churn-nasabah",
+    "data_element_id": "@element:customer-id",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:analisis-churn-nasabah",
+    "data_element_id": "@element:risk-rating",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:rekening-giro-korporat",
+    "data_element_id": "@element:customer-id",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:rekening-giro-korporat",
+    "data_element_id": "@element:account-balance",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:rekening-giro-korporat",
+    "data_element_id": "@element:monthly-income",
+    "data_element_submission_id": null,
+    "position": 3
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:deposit-investasi-portfolio",
+    "data_element_id": "@element:monthly-income",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:deposit-investasi-portfolio",
+    "data_element_id": "@element:loan-amount",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:kyc-verification-records",
+    "data_element_id": "@element:customer-id",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:kyc-verification-records",
+    "data_element_id": "@element:email-address",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:kyc-verification-records",
+    "data_element_id": "@element:kyc-status",
+    "data_element_submission_id": null,
+    "position": 3
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:laporan-likuiditas-harian",
+    "data_element_id": "@element:account-balance",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:laporan-likuiditas-harian",
+    "data_element_id": "@element:branch-code",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:daily-transaction-log",
+    "data_element_id": "@element:account-balance",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:daily-transaction-log",
+    "data_element_id": "@element:transaction-timestamp",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:daily-transaction-log",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:transaction-channel-code",
+    "position": 3
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:daily-transaction-log",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:outstanding-loan-exposure",
+    "position": 4
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:credit-card-spending-summary",
+    "data_element_id": "@element:customer-id",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:credit-card-spending-summary",
+    "data_element_id": "@element:product-type",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:branch-cash-position-report",
+    "data_element_id": "@element:branch-code",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:branch-cash-position-report",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:branch-cash-balance",
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:branch-cash-position-report",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:interbank-placement-rate",
+    "position": 3
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:monthly-credit-risk-report",
+    "data_element_id": "@element:credit-score",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:monthly-credit-risk-report",
+    "data_element_id": "@element:loan-amount",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:monthly-credit-risk-report",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:credit-limit-utilization",
+    "position": 3
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:monthly-credit-risk-report",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:days-past-due",
+    "position": 4
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:monthly-credit-risk-report",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:probability-of-default",
+    "position": 5
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:monthly-credit-risk-report",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:liquidity-coverage-ratio",
+    "position": 6
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:monthly-credit-risk-report",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:collateral-valuation-date",
+    "position": 7
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:mobile-banking-daily-active-users",
+    "data_element_id": "@element:customer-id",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:mobile-banking-daily-active-users",
+    "data_element_id": "@element:mobile-number",
+    "data_element_submission_id": null,
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:wealth-customer-portfolio",
+    "data_element_id": "@element:monthly-income",
+    "data_element_submission_id": null,
+    "position": 1
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:wealth-customer-portfolio",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:portfolio-risk-profile",
+    "position": 2
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:wealth-customer-portfolio",
+    "data_element_id": null,
+    "data_element_submission_id": "@element-submission:secured-loan-balance",
+    "position": 3
+  },
+  {
+    "dataset_submission_id": "@dataset-submission:loan-collection-daily-summary",
+    "data_element_id": "@element:loan-amount",
+    "data_element_submission_id": null,
+    "position": 1
+  }
+]

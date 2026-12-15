@@ -9,18 +9,18 @@ export const TOPIC_GROUPS = [
     name: 'Getting started',
     topics: [
       {
-        slug: 'what-is-gamma',
-        title: 'What is GAMMA',
+        slug: 'what-is-mata',
+        title: 'What is Mata',
         icon: Compass,
         summary:
-          'GAMMA is your organization’s one place to find out what data exists, what it means, where it lives, who is responsible for it, and how to get access to it.',
+          'Mata is your organization’s one place to find out what data exists, what it means, where it lives, who is responsible for it, and how to get access to it.',
         keywords: ['overview', 'introduction', 'repository', 'catalog', 'marketplace', 'menu', 'navigation', 'search', 'sample data'],
       },
       {
         slug: 'key-terms',
         title: 'Key terms',
         icon: BookOpen,
-        summary: 'The words GAMMA uses, and what each one means.',
+        summary: 'The words Mata uses, and what each one means.',
         keywords: ['glossary', 'definitions', 'ticket', 'revision', 'listing', 'domain', 'business name', 'technical metadata'],
       },
     ],
@@ -54,8 +54,8 @@ export const TOPIC_GROUPS = [
         title: 'Roles and permissions',
         icon: ShieldCheck,
         summary:
-          'A role says what someone does in GAMMA. Everyone can find and request data; a few roles review submissions or run the platform.',
-        keywords: ['platform user', 'submitter', 'metadata specialist', 'council', 'catalog administrator', 'platform administrator', 'permissions', 'user switcher'],
+          'A role says what someone does in Mata. Everyone can find and request data; a few roles review submissions or run the platform.',
+        keywords: ['platform user', 'submitter', 'metadata specialist', 'council', 'platform administrator', 'permissions', 'user switcher'],
       },
     ],
   },

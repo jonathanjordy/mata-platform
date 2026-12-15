@@ -10,13 +10,6 @@ export const ROLE_INFO = {
     notice:
       'Any one member can take a ticket, and one approval is enough. Nobody can take a ticket they submitted. When someone leaves, the tickets they took are released for the others. The council always keeps at least one member.',
   },
-  catalogAdministrator: {
-    title: 'Catalog Administrators',
-    one: 'catalog administrator',
-    flag: 'isCatalogAdministrator',
-    description: 'The IT and data platform team who connect data sources and run scans.',
-    notice: 'They will use Catalog Management, which isn’t built yet. Data source passwords stay in server settings, never in GAMMA.',
-  },
   platformAdministrator: {
     title: 'Platform Administrators',
     one: 'platform administrator',

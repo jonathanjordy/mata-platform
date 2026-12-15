@@ -1,0 +1,80 @@
+[
+  {
+    "ticket_id": "@ticket:DG-DS-13",
+    "revision": 1,
+    "event": "taken",
+    "actor_id": "@user:siti.rahayu",
+    "happened_at": "2026-11-10T11:05:00+07:00",
+    "other_ticket_id": "@ticket:DG-DE-13",
+    "item_id": null,
+    "step_id": null,
+    "from_user_id": null,
+    "to_user_id": null,
+    "changes": null
+  },
+  {
+    "ticket_id": "@ticket:DG-DE-13",
+    "revision": 1,
+    "event": "taken",
+    "actor_id": "@user:siti.rahayu",
+    "happened_at": "2026-11-10T11:05:00+07:00",
+    "other_ticket_id": "@ticket:DG-DS-13",
+    "item_id": null,
+    "step_id": null,
+    "from_user_id": null,
+    "to_user_id": null,
+    "changes": null
+  },
+  {
+    "ticket_id": "@ticket:DG-DE-14",
+    "revision": 1,
+    "event": "item_deleted",
+    "actor_id": "@user:hendra.gunawan",
+    "happened_at": "2026-11-14T09:30:00+07:00",
+    "other_ticket_id": null,
+    "item_id": "@item:DG-DE-14-1",
+    "step_id": null,
+    "from_user_id": null,
+    "to_user_id": null,
+    "changes": null
+  },
+  {
+    "ticket_id": "@ticket:DG-DS-14",
+    "revision": 1,
+    "event": "item_removed_from_dataset",
+    "actor_id": "@user:hendra.gunawan",
+    "happened_at": "2026-11-14T09:30:00+07:00",
+    "other_ticket_id": null,
+    "item_id": "@item:DG-DE-14-1",
+    "step_id": null,
+    "from_user_id": null,
+    "to_user_id": null,
+    "changes": null
+  },
+  {
+    "ticket_id": "@ticket:DG-DE-14",
+    "revision": 1,
+    "event": "cancelled",
+    "actor_id": null,
+    "happened_at": "2026-11-14T09:30:00+07:00",
+    "other_ticket_id": null,
+    "item_id": null,
+    "step_id": null,
+    "from_user_id": null,
+    "to_user_id": null,
+    "changes": null
+  },
+  {
+    "ticket_id": "@ticket:DG-DS-14",
+    "revision": 1,
+    "event": "taken",
+    "actor_id": "@user:ahmad.fauzi",
+    "happened_at": "2026-11-18T10:30:00+07:00",
+    "other_ticket_id": null,
+    "item_id": null,
+    "step_id": null,
+    "from_user_id": null,
+    "to_user_id": null,
+    "changes": null
+  }
+]

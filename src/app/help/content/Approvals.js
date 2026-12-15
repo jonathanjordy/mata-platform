@@ -23,10 +23,10 @@ const ApprovalFlow = () => (
   <Diagram
     height={316}
     testId="diagram-approval-flow"
-    label="After submitting, the dataset ticket DG-DS-12 goes to the Divisi Kredit steward, then its owner, then a metadata specialist, and the dataset becomes active. At the same time the data element ticket DG-DE-31 has one branch per owner division: Divisi Kredit and Divisi Risk Management, each steward then owner. Once every owner has approved, a metadata specialist approves the data elements, which become active. The data element ticket is approved before the dataset ticket."
+    label="After submitting, the dataset ticket DG-DS-12 goes to the Finance steward, then its owner, then a metadata specialist, and the dataset becomes active. At the same time the data element ticket DG-DE-31 has one branch per owner division: Finance and Risk Management, each steward then owner. Once every owner has approved, a metadata specialist approves the data elements, which become active. The data element ticket is approved before the dataset ticket."
     caption="Branches run side by side and don’t wait for each other. The metadata specialist approves the data elements first, then the dataset, so a dataset is never published before its data elements."
   >
-    <Area x={108} y={0} w={408} h={96} title="Dataset ticket DG-DS-12 · Divisi Kredit" tone="dataset" />
+    <Area x={108} y={0} w={408} h={96} title="Dataset ticket DG-DS-12 · Finance" tone="dataset" />
     <Area x={108} y={116} w={408} h={196} title="Data element ticket DG-DE-31" tone="element" />
 
     <Box x={0} y={132} w={80} h={52} title="Submit" tone="ink" />
@@ -44,12 +44,12 @@ const ApprovalFlow = () => (
     <Arrow points={[[352, 60], [396, 60]]} />
     <Arrow points={[[504, 60], [536, 60]]} />
 
-    <Text x={120} y={160} size={12} weight={500} color="#4B5563">Divisi Kredit</Text>
+    <Text x={120} y={160} size={12} weight={500} color="#4B5563">Finance</Text>
     <Box x={120} y={168} w={104} h={44} title="Steward" />
     <Box x={248} y={168} w={104} h={44} title="Owner" />
     <Arrow points={[[224, 190], [248, 190]]} />
 
-    <Text x={120} y={238} size={12} weight={500} color="#4B5563">Divisi Risk Management</Text>
+    <Text x={120} y={238} size={12} weight={500} color="#4B5563">Risk Management</Text>
     <Box x={120} y={246} w={104} h={44} title="Steward" />
     <Box x={248} y={246} w={104} h={44} title="Owner" />
     <Arrow points={[[224, 268], [248, 268]]} />
@@ -131,7 +131,7 @@ const Approvals = () => (
           Within a branch the data steward approves first, then the data owner.
         </li>
         <li>
-          Branches don’t wait for each other: Divisi Kredit’s owner can approve while Divisi Risk Management’s steward
+          Branches don’t wait for each other: the Finance owner can approve while the Risk Management steward
           hasn’t looked yet.
         </li>
         <li>A steward or owner sees all their division’s data elements in a ticket together, but decides on each one.</li>
@@ -165,8 +165,8 @@ const Approvals = () => (
           marked as automatic on the ticket.
         </li>
         <li>
-          It applies branch by branch. A Divisi Kredit steward who submits a data element owned by Divisi Risk Management
-          doesn’t skip Risk Management’s steward.
+          It applies branch by branch. A Finance steward who submits a data element owned by Risk Management
+          doesn’t skip the Risk Management steward.
         </li>
         <li>The data owner step is never automatic, even when the data owner submits.</li>
         <li>A metadata specialist can’t take a ticket they submitted. Another member of the council has to.</li>
@@ -282,29 +282,29 @@ const Approvals = () => (
 
     <Section id="example" title={title.example}>
       <P>
-        A Divisi Kredit data steward submits the dataset Monthly Credit Risk Report, owned by Divisi Kredit. It has seven
-        data elements: two picked from the repository, and five new ones. Two of the new ones are owned by Divisi Kredit,
-        and one each by Divisi Risk Management, Divisi Treasury and Divisi Operasional.
+        The Finance data steward submits the dataset Monthly Receivables Report, owned by Finance. It has seven data
+        elements: two picked from the repository, and five new ones. Two of the new ones are owned by Finance, and one
+        each by Risk Management, Sales and Operations.
       </P>
       <Steps>
         <Step number={1}>
-          GAMMA creates <Code>DG-DS-12</Code> for the dataset and <Code>DG-DE-31</Code> for the five new data elements, and
+          Mata creates <Code>DG-DS-12</Code> for the dataset and <Code>DG-DE-31</Code> for the five new data elements, and
           links them.
         </Step>
         <Step number={2}>
-          On DG-DS-12 the steward step is approved automatically, because the submitter is Divisi Kredit’s steward. It waits
-          for Divisi Kredit’s owner.
+          On DG-DS-12 the steward step is approved automatically, because the submitter is the Finance steward. It waits
+          for the Finance owner.
         </Step>
         <Step number={3}>
-          DG-DE-31 has four branches. Divisi Kredit’s steward step is automatic, so its owner can decide right away. The other
+          DG-DE-31 has four branches. The Finance steward step is automatic, so its owner can decide right away. The other
           three branches start with their own stewards.
         </Step>
         <Step number={4}>
-          Divisi Treasury’s owner rejects their data element because it duplicates Treasury Liquidity Ratio. The other
-          branches carry on, and DG-DE-31 shows Rejected.
+          The Sales owner rejects the Sales data element, Sales Region, because it duplicates Sales Territory, which is
+          already in the repository. The other branches carry on, and DG-DE-31 shows Rejected.
         </Step>
         <Step number={5}>
-          The submitter edits the ticket, deletes the duplicate and adds the existing Treasury Liquidity Ratio to the dataset
+          The submitter edits the ticket, deletes the duplicate and adds the existing Sales Territory to the dataset
           instead, then resubmits.
         </Step>
         <Step number={6}>

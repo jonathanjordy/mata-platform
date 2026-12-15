@@ -3,14 +3,14 @@ import { Arrow, Box, Diagram } from '../Diagram';
 import { CardGrid, Callout, InfoCard, List, P, Section, Table, TopicCard, Ui } from '../DocParts';
 import { topicHref } from '../topics';
 
-// PRD sections 1 to 3 and 6, for people using GAMMA.
+// PRD sections 1 to 3 and 6, for people using Mata.
 
 export const sections = [
-  { id: 'why', title: 'Why GAMMA exists' },
-  { id: 'parts', title: 'The three parts of GAMMA' },
+  { id: 'why', title: 'Why Mata exists' },
+  { id: 'parts', title: 'The three parts of Mata' },
   { id: 'how-it-fits', title: 'How the parts fit together' },
   { id: 'finding-your-way', title: 'Finding your way around' },
-  { id: 'limits', title: 'What GAMMA doesn’t do' },
+  { id: 'limits', title: 'What Mata doesn’t do' },
   { id: 'next', title: 'Where to go next' },
 ];
 const title = Object.fromEntries(sections.map(({ id, title }) => [id, title]));
@@ -47,7 +47,7 @@ const PlatformMap = () => (
   </Diagram>
 );
 
-const WhatIsGamma = () => (
+const WhatIsMata = () => (
   <>
     <Section id="why" title={title.why}>
       <P>
@@ -56,8 +56,8 @@ const WhatIsGamma = () => (
         who may approve its use.
       </P>
       <P>
-        GAMMA keeps one trusted, searchable record of the organization’s data. Every entry has an owner, and every entry has been
-        reviewed before anyone else sees it. So when you find something in GAMMA, you can rely on what it says.
+        Mata is an enterprise metadata management platform: it keeps one trusted, searchable record of the organization’s data. Every entry has an owner, and every entry has been
+        reviewed before anyone else sees it. So when you find something in Mata, you can rely on what it says.
       </P>
     </Section>
 
@@ -85,16 +85,16 @@ const WhatIsGamma = () => (
 
     <Section id="finding-your-way" title={title['finding-your-way']}>
       <P>
-        Open the menu with the button at the top left of GAMMA. Pages are grouped by what you want to do: discover data,
+        Open the menu with the button at the top left of Mata. Pages are grouped by what you want to do: discover data,
         govern it, or configure the platform.
       </P>
       <Table
-        caption="The pages in GAMMA's menu"
+        caption="The pages in Mata's menu"
         columns={['Page', 'Group', 'Use it to']}
         rows={[
           ['Metadata Repository', 'Discover', 'Browse, search, sort and filter every approved dataset and data element, and add new metadata'],
-          ['Data Catalog', 'Discover', 'Look up tables and columns, their data quality, lineage and a live sample of rows'],
-          ['Data Marketplace', 'Discover', 'Find published datasets and request access to them'],
+          ['Data Catalog', 'Discover', 'Look up tables and columns, their data quality, lineage and a live sample of rows. Currently still a mock-up'],
+          ['Data Marketplace', 'Discover', 'Find published datasets and request access to them. Currently still a mock-up'],
           ['Approval Management', 'Govern', 'Follow what you submitted, and decide on what is waiting for you'],
           ['Catalog Management', 'Configure', 'Connect data sources and run scans. Coming later'],
           ['Admin Panel', 'Configure', 'Set up divisions, people, roles and the lists forms offer. For platform administrators'],
@@ -120,13 +120,14 @@ const WhatIsGamma = () => (
         </li>
         <li>It isn’t a data quality or ETL tool. It shows quality and lineage information collected elsewhere.</li>
       </List>
-      <Callout title="This version runs on sample data">
+      <Callout title="This version is still being built">
         <p>
-          GAMMA is still being built, so everything you see is sample data. What you change lasts while you move around
-          GAMMA, and goes back to the sample data when you reload a page. Opening Help doesn’t reset anything.
+          The Metadata Repository, Add Metadata, Approval Management and the Admin Panel keep what you change. The Data
+          Catalog and the Data Marketplace show sample data, to give an idea of what is planned, and aren’t connected to
+          anything real yet.
         </p>
         <p>
-          Until sign-in exists, the yellow switcher at the top right of GAMMA chooses who you are, so you can try every
+          Until sign-in exists, the yellow switcher at the top right of Mata chooses who you are, so you can try every
           role.
         </p>
       </Callout>
@@ -135,7 +136,7 @@ const WhatIsGamma = () => (
     <Section id="next" title={title.next}>
       <CardGrid>
         <TopicCard href={topicHref('datasets-and-data-elements')} icon={Database} title="Datasets and data elements" testId="next-datasets">
-          What GAMMA describes, and how the two fit together.
+          What Mata describes, and how the two fit together.
         </TopicCard>
         <TopicCard href={topicHref('add-metadata')} icon={FilePlus2} title="Adding metadata" testId="next-add-metadata">
           Register a dataset and its data elements in three steps.
@@ -148,4 +149,4 @@ const WhatIsGamma = () => (
   </>
 );
 
-export default WhatIsGamma;
+export default WhatIsMata;

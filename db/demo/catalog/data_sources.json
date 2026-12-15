@@ -1,0 +1,62 @@
+[
+  {
+    "$key": "source:core-banking-db",
+    "name": "core-banking-db",
+    "db_type": "postgresql",
+    "host": "10.120.5.21",
+    "port": 5432,
+    "database_name": "production",
+    "username": "mata_reader",
+    "password_env": "MATA_SOURCE_CORE_BANKING_DB_PASSWORD"
+  },
+  {
+    "$key": "source:loan-system-db",
+    "name": "loan-system-db",
+    "db_type": "mssql",
+    "host": "10.120.8.44",
+    "port": 1433,
+    "database_name": "production",
+    "username": "mata_reader",
+    "password_env": "MATA_SOURCE_LOAN_SYSTEM_DB_PASSWORD"
+  },
+  {
+    "$key": "source:dw-enterprise",
+    "name": "dw-enterprise",
+    "db_type": "postgresql",
+    "host": "10.120.6.10",
+    "port": 5432,
+    "database_name": "warehouse",
+    "username": "mata_reader",
+    "password_env": "MATA_SOURCE_DW_ENTERPRISE_PASSWORD"
+  },
+  {
+    "$key": "source:fraud-detection",
+    "name": "fraud-detection",
+    "db_type": "postgresql",
+    "host": "10.120.9.15",
+    "port": 5432,
+    "database_name": "realtime",
+    "username": "mata_reader",
+    "password_env": "MATA_SOURCE_FRAUD_DETECTION_PASSWORD"
+  },
+  {
+    "$key": "source:kyc-platform",
+    "name": "kyc-platform",
+    "db_type": "oracle",
+    "host": "10.120.7.30",
+    "port": 1521,
+    "database_name": "compliance",
+    "username": "mata_reader",
+    "password_env": "MATA_SOURCE_KYC_PLATFORM_PASSWORD"
+  },
+  {
+    "$key": "source:risk-datamart",
+    "name": "risk-datamart",
+    "db_type": "postgresql",
+    "host": "10.120.6.22",
+    "port": 5432,
+    "database_name": "analytics",
+    "username": "mata_reader",
+    "password_env": "MATA_SOURCE_RISK_DATAMART_PASSWORD"
+  }
+]

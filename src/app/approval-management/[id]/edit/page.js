@@ -4,7 +4,7 @@ import { getSubmissionForEdit } from '@/modules/approvals';
 import { getDataElementsForForm, getDivisions, getElementEditForm, getSubmissionForm } from '@/modules/business-metadata';
 import DataElementEdit from '@/modules/business-metadata/views/DataElementEdit';
 import MetadataSubmission from '@/modules/business-metadata/views/MetadataSubmission';
-import { getCurrentUser } from '@/lib/currentUser';
+import { getCurrentUser } from '@/app/currentUser';
 import { resubmit, resubmitElement } from '../../actions';
 
 export async function generateMetadata({ params }) {

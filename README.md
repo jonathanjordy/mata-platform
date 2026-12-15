@@ -1,87 +1,162 @@
-# GAMMA — Enterprise Metadata Management & Data Marketplace
+# Mata: Enterprise Metadata Management Platform
 
-GAMMA is a state-of-the-art enterprise metadata management and data marketplace platform designed to provide data teams, governance officers, and analysts with end-to-end transparency, high-fidelity data quality audits, interactive lineage maps, and collaborative data marketplace features.
+> **A note before you start.** This is my first open-source project, so please be kind. I've spent about seven years working in AI and data management, but only a little in software development, so you will probably find places where I don't follow software engineering best practices. If you spot one, an issue or a pull request that shows me a better way would mean a lot.
 
-Built with a bold, clean, minimalist design language, GAMMA prioritizes clarity, whitespace, and smooth visual feedback, making enterprise data governance and discovery intuitive.
+Mata is an enterprise metadata management platform: one place where everyone in an organization can find out **what data exists, what it means, where it lives, who is responsible for it, and how to get access to it**.
 
----
+It brings together three things that usually live apart:
 
-## 🔍 Core Capabilities & Purpose
+- **A Metadata Repository** with the business meaning of data: datasets, their data elements, definitions, owners and confidentiality.
+- **A Data Catalog** with the technical side: the databases, tables and columns where the data is stored, with lineage, profiling and data quality.
+- **A Data Marketplace,** where employees browse approved datasets and request access to them.
 
-In a modern enterprise, data is distributed across diverse operational databases, cloud warehouses, external APIs, and processing pipelines. Finding, trusting, and governing this data becomes a major bottleneck. GAMMA solves these challenges:
-
-1. **Unified Data Cataloging**: Consolidates metadata from disparate databases (PostgreSQL, MSSQL, Oracle, APIs, and ETLs) into a single searchable index.
-2. **Interactive Data Lineage**: Tracks dependencies visually from source APIs through ingestion systems down to warehouse tables and reports, helping engineers trace downstream impacts of schema changes.
-3. **Data Quality Management**: Displays operational and compliance-focused data quality scores (Completeness, Accuracy, Validity, Consistency) alongside execution job logs.
-4. **Table & Column Profiling**: Outlines statistical diagnostics of tables (null rates, duplicate records, key validation) and column data type distributions to give engineers immediate insights into dataset health.
-5. **Data Democratization & Marketplace**: Enables users to search, discover, request access to, and preview transaction or customer master records in a secure, audited fashion.
-6. **SLA & Approval Workflows**: Built-in maker-checker approval workflows for schema adjustments, metadata publishing, and resource access.
+Nothing enters the repository without approval. Every new dataset and data element is reviewed by the division that owns it and then by a council of metadata specialists, so what people find in Mata can be trusted.
 
 ---
 
-## ✨ Features
+## Why another metadata platform?
 
-*   **Homepage with Smart Search**: Features a centered, minimalist search bar with a typewriter animation representing common business and metadata keywords.
-*   **Metadata Repository**: Tabbed repository view supporting both **Datasets** and **Data Elements** with robust column filtering, text searches, and customizable page counts.
-*   **Interactive Lineage Map**:
-    *   **Drag-to-Pan Canvas**: Move around freely on an infinite canvas.
-    *   **Zoom Controls**: Floating widget with Zoom In, Zoom Out, and Fit to Screen functions.
-    *   **Bezier Curve Flows**: Custom SVG connections with arrows representing data flows.
-    *   **Embedded Attribute Dropdowns**: Toggle details of table structures inline inside the lineage nodes.
-*   **Table Profiling Dashboard**:
-    *   Overview metric cards displaying Row Count, Column Count, Data Size, and Scans (30 Days).
-    *   Data Type Distribution visual progress indicators.
-    *   Health metrics indicating duplicate rows and primary/foreign key status.
-    *   Audit Log displaying recent SQL executions, run times, and query latencies.
-*   **Data Quality Hub**: Displays quality dimensions summary cards alongside a background execution jobs history log.
-*   **Data Sample Viewer**: Pageable list showing the top 50 records of the selected database, equipped with text filters and CSV downloads.
-*   **Approval Management**: Separate tabs for outgoing submissions and incoming requests, tracking checker approvals (Steward -> Owner -> Specialist -> Head).
-*   **Admin Control Panel**: ChatGPT-style workspace for role-based access controls, configurations, and user audits.
+There are already excellent metadata platforms out there: OpenMetadata, DataHub, Informatica Axon, Collibra, Alation and more. They are powerful, but adopting them at an early stage of data management is a real challenge. They tend to assume an organization already has a governance operating model, clear roles, a business glossary and a team to configure and run the platform. Most organizations don't have those yet, and that is exactly when they need help the most.
 
----
+Mata starts from the other end. It is built on the **[DAMA-DMBOK](https://www.dama.org/cpages/body-of-knowledge)** data management framework, simplified so that any enterprise, at any scale, can adopt it easily:
 
-## 🎨 Design Philosophy & Guidelines
+- **Framework first, tool second.** The roles, rules and approval flow come from DAMA-DMBOK's practices for data governance and stewardship, not from how a database or a vendor works.
+- **Only the essentials.** Five fixed roles, one approval flow, and a handful of lists (data domains, data types, confidentiality levels) that an administrator sets up in the Admin Panel. You can start with a few divisions and a few datasets and grow from there.
+- **Business people first.** Everything is written for the people who own and use the data, not only for engineers. Datasets and data elements have business names, such as *Customer Credit Score* or *Daily Transaction Log*, and an in-app Help section explains every page and rule.
+- **For any enterprise.** Mata doesn't assume an industry. The sample company that ships with it happens to be a bank, but nothing in the product depends on that.
 
-GAMMA adheres to a strict, premium minimalist design language:
-*   **Backgrounds**: Pure White (`#FFFFFF`) — no background gradients.
-*   **Text & Headers**: Soft Black (`#1A1A1A`) for elegant, clean reading.
-*   **Accents**: Lime Green (`#A7D129`) — used exclusively for primary buttons, active state indicators (tab lines, selected toggles), and focus outlines (`ring-2 ring-[#A7D129]`). Lime is never used as text on white; links and active text stay Soft Black with a lime underline, and lime icons and tag text use the darker `#5A7416`.
-*   **Borders**: Subtle light-gray boundaries (`#E5E5E5` / `border-gray-100`).
-*   **Interactions**: Inputs have a minimum height of `48px` (`h-12`). Cards support smooth border-color transformations to Lime Green on hover.
-*   **Typography**: Manrope (Primary) and JetBrains Mono (Monospace code details).
+### How Mata maps to DAMA-DMBOK
+
+| DAMA-DMBOK knowledge area | Where it shows up in Mata |
+|---|---|
+| **Data Governance** | Every dataset and data element is owned by a division with a named data steward and data owner. Nothing is published without their approval |
+| **Metadata Management** | Business metadata in the Metadata Repository and technical metadata in the Data Catalog, linked so a data element can be traced to the columns that hold it |
+| **Data Security** | Confidentiality levels and PII flags on every dataset and data element; access requested and recorded through the Data Marketplace |
+| **Data Quality** | Quality scores, profiling and quality job history on catalog tables |
+| **Data Integration & Interoperability** | Lineage between tables, ETL jobs and APIs, down to the column level |
 
 ---
 
-## 🛠️ Technology Stack
+## Who uses it
 
-*   **Core**: Next.js 16 (App Router), React 19
-*   **Structure**: Modular monolith with four modules: Business Metadata, Catalog, Marketplace and Approvals
-*   **Styles**: Tailwind CSS, shadcn/ui, design rules in `design_guidelines.json`
-*   **Icons**: Lucide React
+| Role | Who | What they do in Mata |
+|---|---|---|
+| **Platform user** | Every employee, such as analysts, report builders and auditors | Search and browse metadata |
+| **Data steward** | One person per division, looking after its data day to day | Adds and edits metadata; first approver for their division |
+| **Data owner** | The head of the division, accountable for its data | Adds and edits metadata; second approver for their division |
+| **Metadata specialist** | A small council that looks after the whole repository | Final approver: checks quality, consistency and duplicates across divisions |
+| **Platform administrator** | Whoever runs Mata | Manages divisions, people, roles and the lists people pick from |
+
+### How a dataset gets approved
+
+```mermaid
+flowchart LR
+    S([Submitted]) --> DS[Data steward] --> DO[Data owner] --> MS[Metadata specialist] --> A([In the repository])
+```
+
+Each owner division approves its own items (steward, then owner), and a metadata specialist gives the final approval. Edits to approved records go through the same flow. The full set of rules, numbered AP-1, AP-2 and so on, is in section 7 of the [product requirements](docs/PRD.md).
 
 ---
 
-## 🚀 Setup & Run Instructions
+## What's built so far
 
-### Environment Prerequisites
-GAMMA uses a dedicated Anaconda environment named `n-metadata-management` to manage Node.js versions and dependencies.
+Mata is at an early stage. The business flow (the repository, Add Metadata, approvals and the Admin Panel) is stored in PostgreSQL. The Data Catalog and the Data Marketplace are still mock-ups on sample data, and there is no login and no connection to real data sources yet.
 
-### Installation & Startup
+| Area | Status |
+|---|---|
+| Home and search across datasets and data elements | Built |
+| Metadata Repository, with dataset and data element pages | Built |
+| Add Metadata and Edit Metadata | Built |
+| Approval Management: tickets, approve, reject, retract, edit and resubmit | Built |
+| Admin Panel: divisions, people, roles and lists | Built |
+| Data Catalog: table details, profiling, data quality, table and column lineage | Mock-up only |
+| Data Marketplace: browse datasets and request access | Mock-up only |
+| In-app Help | Built |
+| PostgreSQL database: tables, sample company, reset and backups ([db/](db/README.md)) | Built; every page but the Data Catalog and the Data Marketplace runs on it |
+| Docker install: PostgreSQL and Mata together ([deployment/](deployment/README.md)) | Built |
+| Login, Catalog Management with a scanner, marketplace access approval | Planned |
+
+The roadmap is in section 9 of the [PRD](docs/PRD.md), and the detailed to-do list is in [docs/TODO.md](docs/TODO.md).
+
+---
+
+## Getting started
+
+You need **Node.js 20.9 or later**, npm, and Docker for the database.
+
 ```bash
-# 1. Activate the conda environment
-conda activate n-metadata-management
-
-# 2. Install packages
+git clone https://github.com/jonathanjordy/mata-platform.git
+cd mata-platform
 npm install
-
-# 3. Start the local development server
+cp deployment/.env.example deployment/.env   # set POSTGRES_PASSWORD
+cp .env.example .env                         # DATABASE_URL, with the same password
+docker compose -f deployment/compose.yaml up -d db
+npm run db:migrate                           # create the tables
+npm run db:seed -- --demo                    # the base data, and the sample company to try Mata with
 npm run dev
 ```
-The application will launch on [http://localhost:3000](http://localhost:3000) with hot-reloading enabled.
 
-### Build Production Bundle
-To compile and optimize the app for production:
+Then open [http://localhost:3000](http://localhost:3000).
+
+There is no login yet. A temporary switcher in the header lets you act as different people, so you can submit metadata as a data steward and then approve it as the data owner and a metadata specialist. Everything you change is saved in the database; `npm run db:reset` starts over, and keeps a backup first ([db/](db/README.md)).
+
+Other commands:
+
 ```bash
-conda run -n n-metadata-management npm run build
+npm run build   # production build
+npm start       # serve the production build
+npm run lint    # check the code
 ```
-This builds the app into the `.next` directory. Run `npm start` to serve it.
+
+---
+
+## Technology
+
+- **Next.js 16** (App Router) and **React 19**, in plain JavaScript
+- **Tailwind CSS** and **shadcn/ui**, with icons from **lucide-react**
+- A **modular monolith**: one app split into five modules (`business-metadata`, `catalog`, `marketplace`, `approvals`, `admin`) that talk to each other only through their public functions
+- **PostgreSQL 18** for storage, with plain SQL through `pg`, and **Docker Compose** for self-hosting (`deployment/`)
+- Planned: a **Python** scanner for the Data Catalog
+
+```
+src/
+├── app/        routes and the in-app Help pages
+├── modules/    the five modules, each with its data access (index.js) and views
+├── components/ shared UI
+db/             the database: its tables, base data and sample company
+docs/           product requirements, database design and to-do list
+```
+
+---
+
+## Documentation
+
+- [docs/PRD.md](docs/PRD.md): what Mata does, its roles, business rules and roadmap
+- [docs/ERD.md](docs/ERD.md): the planned database design
+- [docs/TODO.md](docs/TODO.md): everything agreed but not built yet
+- [CLAUDE.md](CLAUDE.md): the developer guide, covering structure, conventions and design rules
+- The **Help** pages inside the app, at `/help`, explain Mata to its users
+
+---
+
+## Contributing
+
+Feedback of every kind is welcome, especially from people who know software engineering better than I do. Feel free to:
+
+- open an issue for bugs, questions or ideas,
+- suggest how the code, structure or tooling could follow better practices,
+- share how data management works in your organization and whether Mata would fit it.
+
+If you open a pull request, please keep it small and explain the reasoning, so I can learn from it.
+
+---
+
+## License
+
+Mata is licensed under the [Apache License 2.0](LICENSE). You may use, change and share it, including commercially, as long as you keep the copyright and license notices. The license doesn't give any rights to the project's name.
+
+---
+
+## Acknowledgements
+
+Mata's approach is based on the *DAMA Guide to the Data Management Body of Knowledge* (DAMA-DMBOK) by DAMA International. Mata is an independent project and isn't affiliated with or endorsed by DAMA International or any of the products named above.

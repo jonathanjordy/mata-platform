@@ -1,5 +1,5 @@
 import { GuardedLink } from '@/components/NavigationGuard';
-import { Building2, Database, KeyRound, Lock, Shapes, ShieldCheck, Table2, Tags, Type, Users } from 'lucide-react';
+import { Building2, KeyRound, Lock, Shapes, ShieldCheck, Table2, Tags, Type, Users } from 'lucide-react';
 import DivisionsSection from './DivisionsSection';
 import ListSection from './ListSection';
 import RoleSection from './RoleSection';
@@ -19,7 +19,6 @@ const GROUPS = [
     name: 'Roles',
     sections: [
       { id: 'metadata-specialists', role: 'metadataSpecialist', icon: ShieldCheck },
-      { id: 'catalog-administrators', role: 'catalogAdministrator', icon: Database },
       { id: 'platform-administrators', role: 'platformAdministrator', icon: KeyRound },
     ].map((section) => ({
       ...section,

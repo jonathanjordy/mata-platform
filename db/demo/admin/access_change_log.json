@@ -1,0 +1,65 @@
+[
+  {
+    "changed_by": "@user:admin",
+    "changed_at": "2024-12-02T09:00:00+07:00",
+    "change": "role added",
+    "user_id": "@user:rangga.aditya",
+    "role_id": "@role:platform_administrator",
+    "division_id": null,
+    "before_user_id": null
+  },
+  {
+    "changed_by": "@user:admin",
+    "changed_at": "2024-12-02T09:00:00+07:00",
+    "change": "role added",
+    "user_id": "@user:nanda.kusumo",
+    "role_id": "@role:platform_administrator",
+    "division_id": null,
+    "before_user_id": null
+  },
+  {
+    "changed_by": "@user:rangga.aditya",
+    "changed_at": "2024-12-02T10:00:00+07:00",
+    "change": "role added",
+    "user_id": "@user:siti.rahayu",
+    "role_id": "@role:metadata_specialist",
+    "division_id": null,
+    "before_user_id": null
+  },
+  {
+    "changed_by": "@user:rangga.aditya",
+    "changed_at": "2024-12-02T10:00:00+07:00",
+    "change": "role added",
+    "user_id": "@user:ahmad.fauzi",
+    "role_id": "@role:metadata_specialist",
+    "division_id": null,
+    "before_user_id": null
+  },
+  {
+    "changed_by": "@user:rangga.aditya",
+    "changed_at": "2024-12-02T10:00:00+07:00",
+    "change": "role added",
+    "user_id": "@user:rina.marlina",
+    "role_id": "@role:metadata_specialist",
+    "division_id": null,
+    "before_user_id": null
+  },
+  {
+    "changed_by": "@user:rangga.aditya",
+    "changed_at": "2024-12-02T10:00:00+07:00",
+    "change": "role added",
+    "user_id": "@user:rudi.hartono",
+    "role_id": "@role:metadata_specialist",
+    "division_id": null,
+    "before_user_id": null
+  },
+  {
+    "changed_by": "@user:rangga.aditya",
+    "changed_at": "2025-06-30T16:00:00+07:00",
+    "change": "role removed",
+    "user_id": "@user:rudi.hartono",
+    "role_id": "@role:metadata_specialist",
+    "division_id": null,
+    "before_user_id": null
+  }
+]

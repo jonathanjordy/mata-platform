@@ -11,7 +11,6 @@ import {
   ActionMessage,
   ConfirmDialog,
   EmptyRow,
-  FixedValue,
   FormDialog,
   HeaderRow,
   IconButton,
@@ -67,11 +66,12 @@ const ValueDialog = ({ list, editing, isBusy, onSave, onClose }) => {
       onSubmit={submit}
       testId="value-dialog"
     >
-      {value && value.usedBy > 0 ? (
-        <FixedValue label="Name" value={value.name} hint={`Used by ${plural(value.usedBy, 'record')}, so its name can’t change yet.`} />
-      ) : (
-        <TextField {...bind('name')} label="Name" required />
-      )}
+      <TextField
+        {...bind('name')}
+        label="Name"
+        required
+        hint={value?.usedBy > 0 ? `Used by ${plural(value.usedBy, 'record')}. A new name shows on all of them.` : undefined}
+      />
       {isLevel && <TextField {...bind('label')} label="Called" required hint="Shown next to the level in forms, such as C4 · Restricted." />}
       <TextAreaField {...bind('description')} label="Description" rows={3} hint="When to use it, in one sentence." />
     </FormDialog>

@@ -1,6 +1,6 @@
-# GAMMA
+# Mata
 
-Enterprise metadata management and data marketplace. One Next.js app serves both the pages and the server-side code. It currently runs entirely on mock data.
+An enterprise metadata management platform, with a Metadata Repository, a Data Catalog and a Data Marketplace. One Next.js app serves both the pages and the server-side code. It currently runs entirely on mock data.
 
 ## Structure
 
@@ -10,6 +10,8 @@ Next.js 16 (App Router), React 19, Tailwind 3, shadcn/ui. Plain JavaScript, not 
 - `src/modules/`: the app's five areas (see Modules)
 - `src/components/`: UI shared by every module. `ui/` holds shadcn/ui components; only the ones in use are kept, add more with `npx shadcn add <name>`.
 - `@/` is an alias for `src/`
+- `db/`: Mata's PostgreSQL database (see `db/README.md`). `migrations/` creates and changes its tables, one numbered SQL file each, never edited once run. `base/` is loaded on every install, `demo/` (the sample company) only when asked, both by `seed.mjs`. Admin, Business Metadata and Approvals read the database; the Catalog and the Marketplace still run on their `mockData.js`.
+- `deployment/`: how Mata runs in Docker (see `deployment/README.md`). `compose.yaml` runs two services, `db` (PostgreSQL) and `app` (Mata, built by `Dockerfile`, which updates the database and loads the base data on every start). Their settings go in `deployment/.env`. For development run only `db`; the app's own settings, such as `DATABASE_URL`, go in `.env` at the repo root.
 - `docs/`: documentation. `PRD.md` holds the product requirements, `ERD.md` the planned database design, and `TODO.md` everything agreed but not built yet.
 - `design_guidelines.json`: short local copy of the design rules (see Rules)
 
@@ -22,13 +24,15 @@ conda run -n n-metadata-management npm install
 conda run --no-capture-output -n n-metadata-management npm run dev   # http://localhost:3000
 conda run -n n-metadata-management npm run build
 conda run -n n-metadata-management npm run lint
+docker compose -f deployment/compose.yaml up -d db   # PostgreSQL; copy deployment/.env.example to deployment/.env first
+conda run -n n-metadata-management npm run db:migrate   # create or update the tables (more db: scripts in db/README.md)
 ```
 
 There are no automated tests yet. Check changes with lint, a build, and by opening the affected pages.
 
 ## Modules
 
-GAMMA is a modular monolith: one app, split into five modules that stay out of each other's way.
+Mata is a modular monolith: one app, split into five modules that stay out of each other's way.
 
 | Module | Owns |
 |---|---|
@@ -41,8 +45,10 @@ GAMMA is a modular monolith: one app, split into five modules that stay out of e
 Each module folder contains:
 
 - `index.js`: its public functions, all async and server-only. This is the only file that touches the module's data, so replacing mock data with a database should not change any view.
-- `mockData.js`: its data, read only by `index.js`
-  - Data that actions change (tickets, submitted datasets and data elements, admin settings) is kept with `sampleStore` from `src/lib/sampleStore.js`. Changes last while you move around inside GAMMA; reloading a page brings the sample data back, so nothing tried out is kept. Help pages are the exception: `src/proxy.js` marks them so that opening Help in a new tab keeps what was tried out. Every public function that uses such data first awaits the store's `sync()`. To change the defaults, edit `mockData.js`.
+  - Admin, Business Metadata and Approvals read and write PostgreSQL through `src/lib/db.js` (`query`, `transaction`, `lockFor`). A module writes only its own tables (docs/ERD.md). It may read another module's tables, to show names and to know what a record is, but changes them only by calling that module.
+  - When one save spans two modules, the caller opens `transaction()` and passes its `db` to the other module's function, which joins it. Add Metadata works this way: Business Metadata opens it and Approvals writes the tickets. Approvals publishes approved tickets through a `publish` function the server action passes in, so it never imports Business Metadata.
+  - The Catalog and the Marketplace still read a `mockData.js`, used only by their `index.js`.
+  - People are passed around by user id, as text such as `"14"`: the user switcher's cookie holds it, and `getCurrentUser()` from `src/app/currentUser.js` returns it (the `admin` user when nobody is picked). Compare people by id, never by name: names can change (AD-7). Module functions give out names for pages to show.
 - `views/`: its pages. Views get all their data through props from `page.js`; they never import it.
 
 Modules use each other only through `@/modules/<name>`. ESLint enforces these boundaries; fix the import rather than disabling the rule.
@@ -56,7 +62,7 @@ Modules use each other only through `@/modules/<name>`. ESLint enforces these bo
 
 ## Rules
 
-**Use the GAMMA design system for all development in this folder**: pages, components, charts, mockups and prototypes. It is the Claude artifact [GAMMA Metadata Management](https://claude.ai/artifact/P81pM9qCM4X8rCxaWzUY31) (slug `b323c28e-fce4-4930-9385-59ae065c0678`).
+**Use the Mata design system for all development in this folder**: pages, components, charts, mockups and prototypes. It is the Claude artifact [GAMMA Metadata Management](https://claude.ai/artifact/P81pM9qCM4X8rCxaWzUY31) (slug `b323c28e-fce4-4930-9385-59ae065c0678`).
 
 - Before UI work, read its `project/README.md` (the rules) and `project/tokens.json` (the exact values) with the Claude artifacts `read_file` tool.
 - If they disagree with `design_guidelines.json` or the list below, the design system wins. If the artifact can't be reached, use those two and say so.
@@ -75,12 +81,12 @@ The essentials:
 - **Cards:** subtle transition, `hover:border-[#A7D129]`.
 - **Icons:** `lucide-react` only.
 - **Test IDs:** every interactive element has a `data-testid`.
-- **Mock data:** realistic business terms, such as Customer Credit Score or Daily Transaction Log. GAMMA is for any enterprise, not only banks: the sample company happens to be a bank, but no product text, help page or default setting may assume one. Datasets and data elements have business names in words, without underscores; only technical names such as tables, columns and aliases use them.
+- **Mock data:** realistic business terms, such as Customer Credit Score or Daily Transaction Log. Mata is for any enterprise, not only banks: the sample company happens to be a bank, but no product text, help page or default setting may assume one. Datasets and data elements have business names in words, without underscores; only technical names such as tables, columns and aliases use them.
 
 ## Product docs
 
-- `docs/PRD.md` is the source of truth for what GAMMA does: roles, business rules and the roadmap. The approval workflow is its section 7, with rules numbered AP-1, AP-2 and so on; quote those numbers in code comments and commits.
+- `docs/PRD.md` is the source of truth for what Mata does: roles, business rules and the roadmap. The approval workflow is its section 7, with rules numbered AP-1, AP-2 and so on; quote those numbers in code comments and commits.
 - `docs/ERD.md` shows how the data is stored. When a flow changes, update both.
 - The Admin Panel's rules are in the PRD's section 6.8, numbered AD-1, AD-2 and so on.
-- The Help pages (`src/app/help/content/`, one file per topic) explain GAMMA to its users. When a rule, field or page they describe changes, update the topic too.
+- The Help pages (`src/app/help/content/`, one file per topic) explain Mata to its users. When a rule, field or page they describe changes, update the topic too.
 - `docs/TODO.md` lists everything agreed but not built yet, by phase. Its **Later** topics aren't built until the user picks them up. When something is built, take it off `TODO.md` and mark the PRD section Built.

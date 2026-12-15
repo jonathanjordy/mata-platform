@@ -1,0 +1,37 @@
+[
+  {
+    "$key": "data-type:string",
+    "name": "String",
+    "description": "Text, such as a name or a code",
+    "position": 1,
+    "hidden_at": null
+  },
+  {
+    "$key": "data-type:integer",
+    "name": "Integer",
+    "description": "A whole number, such as a count of transactions",
+    "position": 2,
+    "hidden_at": null
+  },
+  {
+    "$key": "data-type:decimal",
+    "name": "Decimal",
+    "description": "A number with decimals, such as an amount of money",
+    "position": 3,
+    "hidden_at": null
+  },
+  {
+    "$key": "data-type:datetime",
+    "name": "DateTime",
+    "description": "A date, with or without a time",
+    "position": 4,
+    "hidden_at": null
+  },
+  {
+    "$key": "data-type:boolean",
+    "name": "Boolean",
+    "description": "Yes or no",
+    "position": 5,
+    "hidden_at": null
+  }
+]

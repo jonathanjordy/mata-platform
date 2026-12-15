@@ -1,0 +1,702 @@
+[
+  {
+    "asset_id": "@asset:customer_account",
+    "position": 1,
+    "name": "account_number",
+    "data_type": "varchar",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_account",
+    "position": 2,
+    "name": "customer_id",
+    "data_type": "varchar",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": "@element:customer-id"
+  },
+  {
+    "asset_id": "@asset:customer_account",
+    "position": 3,
+    "name": "customer_name",
+    "data_type": "varchar",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_account",
+    "position": 4,
+    "name": "account_type",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_account",
+    "position": 5,
+    "name": "currency",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_account",
+    "position": 6,
+    "name": "balance",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": "@element:account-balance"
+  },
+  {
+    "asset_id": "@asset:customer_account",
+    "position": 7,
+    "name": "status",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_account",
+    "position": 8,
+    "name": "opened_date",
+    "data_type": "date",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:transaction_history",
+    "position": 1,
+    "name": "transaction_id",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:transaction_history",
+    "position": 2,
+    "name": "account_number",
+    "data_type": "varchar",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:transaction_history",
+    "position": 3,
+    "name": "transaction_type",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:transaction_history",
+    "position": 4,
+    "name": "amount",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:transaction_history",
+    "position": 5,
+    "name": "currency",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:transaction_history",
+    "position": 6,
+    "name": "transaction_time",
+    "data_type": "timestamp",
+    "tags": [],
+    "data_element_id": "@element:transaction-timestamp"
+  },
+  {
+    "asset_id": "@asset:transaction_history",
+    "position": 7,
+    "name": "channel",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": "@element:transaction-channel-code"
+  },
+  {
+    "asset_id": "@asset:transaction_history",
+    "position": 8,
+    "name": "reference_number",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:transaction_history",
+    "position": 9,
+    "name": "status",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:loan_portfolio",
+    "position": 1,
+    "name": "loan_id",
+    "data_type": "nvarchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:loan_portfolio",
+    "position": 2,
+    "name": "customer_id",
+    "data_type": "nvarchar",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": "@element:customer-id"
+  },
+  {
+    "asset_id": "@asset:loan_portfolio",
+    "position": 3,
+    "name": "loan_type",
+    "data_type": "nvarchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:loan_portfolio",
+    "position": 4,
+    "name": "principal_amount",
+    "data_type": "decimal",
+    "tags": [],
+    "data_element_id": "@element:loan-amount"
+  },
+  {
+    "asset_id": "@asset:loan_portfolio",
+    "position": 5,
+    "name": "interest_rate_pct",
+    "data_type": "decimal",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:loan_portfolio",
+    "position": 6,
+    "name": "tenor_months",
+    "data_type": "int",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:loan_portfolio",
+    "position": 7,
+    "name": "outstanding_balance",
+    "data_type": "decimal",
+    "tags": [],
+    "data_element_id": "@element:outstanding-loan-exposure"
+  },
+  {
+    "asset_id": "@asset:loan_portfolio",
+    "position": 8,
+    "name": "disbursement_date",
+    "data_type": "date",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:loan_portfolio",
+    "position": 9,
+    "name": "status",
+    "data_type": "nvarchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:daily_treasury_position",
+    "position": 1,
+    "name": "position_id",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:daily_treasury_position",
+    "position": 2,
+    "name": "instrument_type",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:daily_treasury_position",
+    "position": 3,
+    "name": "instrument_name",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:daily_treasury_position",
+    "position": 4,
+    "name": "currency",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:daily_treasury_position",
+    "position": 5,
+    "name": "nominal_value",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:daily_treasury_position",
+    "position": 6,
+    "name": "coupon_pct",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:daily_treasury_position",
+    "position": 7,
+    "name": "maturity_date",
+    "data_type": "date",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:daily_treasury_position",
+    "position": 8,
+    "name": "counterparty",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:fraud_alert_signals",
+    "position": 1,
+    "name": "alert_id",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:fraud_alert_signals",
+    "position": 2,
+    "name": "transaction_id",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:fraud_alert_signals",
+    "position": 3,
+    "name": "customer_id",
+    "data_type": "varchar",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": "@element:customer-id"
+  },
+  {
+    "asset_id": "@asset:fraud_alert_signals",
+    "position": 4,
+    "name": "risk_score",
+    "data_type": "int4",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:fraud_alert_signals",
+    "position": 5,
+    "name": "rule_triggered",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:fraud_alert_signals",
+    "position": 6,
+    "name": "alert_time",
+    "data_type": "timestamp",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:fraud_alert_signals",
+    "position": 7,
+    "name": "status",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:regulatory_capital",
+    "position": 1,
+    "name": "record_id",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:regulatory_capital",
+    "position": 2,
+    "name": "reporting_period",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:regulatory_capital",
+    "position": 3,
+    "name": "CET1_capital_billion",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:regulatory_capital",
+    "position": 4,
+    "name": "Tier1_capital_billion",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:regulatory_capital",
+    "position": 5,
+    "name": "total_capital_billion",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:regulatory_capital",
+    "position": 6,
+    "name": "RWA_billion",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:regulatory_capital",
+    "position": 7,
+    "name": "CAR_pct",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:regulatory_capital",
+    "position": 8,
+    "name": "compliance_status",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_due_diligence",
+    "position": 1,
+    "name": "cdd_id",
+    "data_type": "VARCHAR2",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_due_diligence",
+    "position": 2,
+    "name": "customer_id",
+    "data_type": "VARCHAR2",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": "@element:customer-id"
+  },
+  {
+    "asset_id": "@asset:customer_due_diligence",
+    "position": 3,
+    "name": "full_name",
+    "data_type": "VARCHAR2",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_due_diligence",
+    "position": 4,
+    "name": "id_type",
+    "data_type": "VARCHAR2",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_due_diligence",
+    "position": 5,
+    "name": "id_number",
+    "data_type": "VARCHAR2",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_due_diligence",
+    "position": 6,
+    "name": "pep_status",
+    "data_type": "VARCHAR2",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_due_diligence",
+    "position": 7,
+    "name": "screening_result",
+    "data_type": "VARCHAR2",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_due_diligence",
+    "position": 8,
+    "name": "risk_classification",
+    "data_type": "VARCHAR2",
+    "tags": [],
+    "data_element_id": "@element:risk-rating"
+  },
+  {
+    "asset_id": "@asset:customer_due_diligence",
+    "position": 9,
+    "name": "last_reviewed_date",
+    "data_type": "DATE",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:customer_due_diligence",
+    "position": 10,
+    "name": "compliance_officer",
+    "data_type": "VARCHAR2",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:collateral_registry",
+    "position": 1,
+    "name": "collateral_id",
+    "data_type": "nvarchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:collateral_registry",
+    "position": 2,
+    "name": "loan_id",
+    "data_type": "nvarchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:collateral_registry",
+    "position": 3,
+    "name": "collateral_type",
+    "data_type": "nvarchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:collateral_registry",
+    "position": 4,
+    "name": "valuation_amount",
+    "data_type": "decimal",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:collateral_registry",
+    "position": 5,
+    "name": "appraisal_date",
+    "data_type": "date",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:collateral_registry",
+    "position": 6,
+    "name": "kjpp_name",
+    "data_type": "nvarchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:collateral_registry",
+    "position": 7,
+    "name": "status",
+    "data_type": "nvarchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:employee_master",
+    "position": 1,
+    "name": "employee_id",
+    "data_type": "int8",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:employee_master",
+    "position": 2,
+    "name": "employee_name",
+    "data_type": "varchar",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:employee_master",
+    "position": 3,
+    "name": "employee_address",
+    "data_type": "varchar",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:employee_master",
+    "position": 4,
+    "name": "title_id",
+    "data_type": "int4",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:employee_master",
+    "position": 5,
+    "name": "gender",
+    "data_type": "varchar",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:employee_master",
+    "position": 6,
+    "name": "date_of_birth",
+    "data_type": "date",
+    "tags": [
+      "PII"
+    ],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:employee_master",
+    "position": 7,
+    "name": "branch_code",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": "@element:branch-code"
+  },
+  {
+    "asset_id": "@asset:employee_master",
+    "position": 8,
+    "name": "hire_date",
+    "data_type": "date",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:employee_master",
+    "position": 9,
+    "name": "status",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:campaign_performance",
+    "position": 1,
+    "name": "campaign_id",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:campaign_performance",
+    "position": 2,
+    "name": "campaign_name",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:campaign_performance",
+    "position": 3,
+    "name": "target_segment",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:campaign_performance",
+    "position": 4,
+    "name": "channel_used",
+    "data_type": "varchar",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:campaign_performance",
+    "position": 5,
+    "name": "budget_idr",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:campaign_performance",
+    "position": 6,
+    "name": "conversion_rate_pct",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:campaign_performance",
+    "position": 7,
+    "name": "ROI_pct",
+    "data_type": "numeric",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:campaign_performance",
+    "position": 8,
+    "name": "start_date",
+    "data_type": "date",
+    "tags": [],
+    "data_element_id": null
+  },
+  {
+    "asset_id": "@asset:campaign_performance",
+    "position": 9,
+    "name": "end_date",
+    "data_type": "date",
+    "tags": [],
+    "data_element_id": null
+  }
+]

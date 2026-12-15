@@ -38,7 +38,7 @@ const AddMemberDialog = ({ info, candidates, isBusy, onAdd, onClose }) => {
     <FormDialog
       open
       title={`Add a ${info.one}`}
-      description="Pick from everyone active in GAMMA. To add someone new, add them in Users first."
+      description="Pick from everyone active in Mata. To add someone new, add them in Users first."
       error={error}
       isBusy={isBusy}
       submitLabel="Add Member"
@@ -82,10 +82,10 @@ const RoleSection = ({ role, people, taken, currentUser, onSetRole }) => {
   };
 
   const askRemove = (person) => {
-    const tickets = isCouncil ? (taken[person.name] ?? 0) : 0;
+    const tickets = isCouncil ? (taken[person.id] ?? 0) : 0;
     setConfirm({
       title: `Remove ${person.name}?`,
-      description: `${person.name} stops being a ${info.one}. They stay in GAMMA with their other roles.`,
+      description: `${person.name} stops being a ${info.one}. They stay in Mata with their other roles.`,
       warning:
         tickets > 0
           ? `${person.name} took ${plural(tickets, 'ticket')}. ${tickets === 1 ? 'It is' : 'They are'} released, so another specialist can take ${tickets === 1 ? 'it' : 'them'}.`
@@ -103,7 +103,7 @@ const RoleSection = ({ role, people, taken, currentUser, onSetRole }) => {
 
   const removeHint = (person) => {
     if (lastOne) return `The last ${info.one} can’t be removed`;
-    if (role === 'platformAdministrator' && person.name === currentUser) return 'You can’t remove yourself';
+    if (role === 'platformAdministrator' && person.id === currentUser) return 'You can’t remove yourself';
     return null;
   };
 
@@ -147,14 +147,14 @@ const RoleSection = ({ role, people, taken, currentUser, onSetRole }) => {
               <td className="px-4 sm:px-6 py-4">
                 <p className="text-sm font-medium text-[#1A1A1A]">
                   {person.name}
-                  {person.name === currentUser && <span className="font-normal text-gray-500"> (you)</span>}
+                  {person.id === currentUser && <span className="font-normal text-gray-500"> (you)</span>}
                 </p>
                 <p className="sm:hidden mt-0.5 text-xs text-gray-500">{person.division}</p>
               </td>
               <td className="hidden sm:table-cell px-6 py-4 text-sm text-gray-600">{person.division}</td>
               {isCouncil && (
                 <td className="hidden md:table-cell px-6 py-4 text-sm text-gray-600">
-                  {taken[person.name] ? plural(taken[person.name], 'open ticket') : <span className="text-gray-500">None</span>}
+                  {taken[person.id] ? plural(taken[person.id], 'open ticket') : <span className="text-gray-500">None</span>}
                 </td>
               )}
               <td className="px-2 py-2 text-right whitespace-nowrap">

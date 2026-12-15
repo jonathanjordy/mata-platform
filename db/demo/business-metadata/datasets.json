@@ -1,0 +1,251 @@
+[
+  {
+    "$key": "dataset:dashboard-keuangan-harian",
+    "title": "Dashboard Keuangan Harian",
+    "definition": "Dashboard komprehensif yang menampilkan metrik keuangan harian termasuk pendapatan, pengeluaran, dan arus kas untuk semua cabang",
+    "dataset_type_id": "@dataset-type:dashboard",
+    "aliases": [
+      "Daily Finance Dashboard",
+      "DFD",
+      "Fin Daily"
+    ],
+    "confidentiality_level_id": "@confidentiality:C2",
+    "owner_division_id": "@division:direktorat-keuangan",
+    "owner_id": "@user:ratna.kusuma",
+    "steward_id": "@user:budi.santoso",
+    "status": "active",
+    "created_at": "2025-01-08T11:00:00+07:00",
+    "updated_at": "2025-01-08T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:data-nasabah-prioritas",
+    "title": "Data Nasabah Prioritas",
+    "definition": "Database lengkap nasabah prioritas dengan informasi profil, riwayat transaksi, dan preferensi layanan banking",
+    "dataset_type_id": "@dataset-type:table",
+    "aliases": [
+      "Priority Customers",
+      "VIP Data",
+      "High Value Clients"
+    ],
+    "confidentiality_level_id": "@confidentiality:C4",
+    "owner_division_id": "@division:divisi-wealth-management",
+    "owner_id": "@user:agus.setiawan",
+    "steward_id": "@user:ani.wijaya",
+    "status": "active",
+    "created_at": "2025-01-06T11:00:00+07:00",
+    "updated_at": "2025-01-06T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:laporan-arus-kas-bulanan",
+    "title": "Laporan Arus Kas Bulanan",
+    "definition": "Laporan arus kas konsolidasi bulanan mencakup semua unit bisnis dan segmen operasional bank",
+    "dataset_type_id": "@dataset-type:dashboard",
+    "aliases": [
+      "Monthly Cashflow",
+      "MCF Report",
+      "Cash Flow"
+    ],
+    "confidentiality_level_id": "@confidentiality:C3",
+    "owner_division_id": "@division:direktorat-keuangan",
+    "owner_id": "@user:ratna.kusuma",
+    "steward_id": "@user:budi.santoso",
+    "status": "active",
+    "created_at": "2025-01-05T11:00:00+07:00",
+    "updated_at": "2025-01-05T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:transaksi-kartu-kredit-real-time",
+    "title": "Transaksi Kartu Kredit Real-time",
+    "definition": "Stream data real-time untuk semua transaksi kartu kredit dengan deteksi fraud terintegrasi",
+    "dataset_type_id": "@dataset-type:table",
+    "aliases": [
+      "CC Transactions",
+      "Credit Card Stream",
+      "Real-time CC"
+    ],
+    "confidentiality_level_id": "@confidentiality:C3",
+    "owner_division_id": "@division:divisi-kartu-kredit",
+    "owner_id": "@user:maya.anggraini",
+    "steward_id": "@user:dewi.lestari",
+    "status": "active",
+    "created_at": "2025-01-07T11:00:00+07:00",
+    "updated_at": "2025-01-07T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:skor-kredit-nasabah",
+    "title": "Skor Kredit Nasabah",
+    "definition": "Model penilaian kredit dan scoring untuk semua aplikasi pinjaman dengan data historis 5 tahun",
+    "dataset_type_id": "@dataset-type:table",
+    "aliases": [
+      "Credit Scoring",
+      "Customer Score",
+      "Risk Score"
+    ],
+    "confidentiality_level_id": "@confidentiality:C4",
+    "owner_division_id": "@division:divisi-risk-management",
+    "owner_id": "@user:bambang.susilo",
+    "steward_id": "@user:eko.prasetyo",
+    "status": "active",
+    "created_at": "2025-01-04T11:00:00+07:00",
+    "updated_at": "2025-01-04T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:performa-cabang-regional",
+    "title": "Performa Cabang Regional",
+    "definition": "Dashboard analitik performa semua cabang per region dengan KPI operasional dan finansial",
+    "dataset_type_id": "@dataset-type:dashboard",
+    "aliases": [
+      "Branch Performance",
+      "Regional KPI",
+      "Branch Analytics"
+    ],
+    "confidentiality_level_id": "@confidentiality:C2",
+    "owner_division_id": "@division:direktorat-operasional",
+    "owner_id": "@user:yusuf.hidayat",
+    "steward_id": "@user:fitri.handayani",
+    "status": "active",
+    "created_at": "2025-01-07T11:00:00+07:00",
+    "updated_at": "2025-01-07T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:log-transaksi-digital-banking",
+    "title": "Log Transaksi Digital Banking",
+    "definition": "Log komprehensif semua transaksi melalui mobile banking dan internet banking",
+    "dataset_type_id": "@dataset-type:table",
+    "aliases": [
+      "Digital TX Log",
+      "Online Banking Log",
+      "Digital Banking Logs"
+    ],
+    "confidentiality_level_id": "@confidentiality:C2",
+    "owner_division_id": "@division:divisi-digital-banking",
+    "owner_id": "@user:linda.halim",
+    "steward_id": "@user:hendra.gunawan",
+    "status": "active",
+    "created_at": "2025-01-06T11:00:00+07:00",
+    "updated_at": "2025-01-06T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:analisis-churn-nasabah",
+    "title": "Analisis Churn Nasabah",
+    "definition": "Model prediktif dan data historis untuk analisis churn rate nasabah dengan faktor-faktor penyebab",
+    "dataset_type_id": "@dataset-type:dashboard",
+    "aliases": [
+      "Churn Analysis",
+      "Customer Retention",
+      "Attrition Data"
+    ],
+    "confidentiality_level_id": "@confidentiality:C2",
+    "owner_division_id": "@division:divisi-customer-experience",
+    "owner_id": "@user:nadia.putri",
+    "steward_id": "@user:indah.permata",
+    "status": "active",
+    "created_at": "2025-01-03T11:00:00+07:00",
+    "updated_at": "2025-01-03T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:rekening-giro-korporat",
+    "title": "Rekening Giro Korporat",
+    "definition": "Data lengkap rekening giro untuk nasabah korporat dengan transaksi dan saldo real-time",
+    "dataset_type_id": "@dataset-type:table",
+    "aliases": [
+      "Corporate Accounts",
+      "Corp Giro",
+      "Business Accounts"
+    ],
+    "confidentiality_level_id": "@confidentiality:C4",
+    "owner_division_id": "@division:divisi-corporate-banking",
+    "owner_id": "@user:surya.wibowo",
+    "steward_id": "@user:joko.widodo",
+    "status": "active",
+    "created_at": "2025-01-07T11:00:00+07:00",
+    "updated_at": "2025-01-07T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:deposit-investasi-portfolio",
+    "title": "Deposit & Investasi Portfolio",
+    "definition": "Database portfolio investasi dan deposito nasabah dengan valuasi dan performance tracking",
+    "dataset_type_id": "@dataset-type:table",
+    "aliases": [
+      "Investment Portfolio",
+      "Deposit Data",
+      "Treasury Portfolio"
+    ],
+    "confidentiality_level_id": "@confidentiality:C3",
+    "owner_division_id": "@division:divisi-treasury",
+    "owner_id": "@user:diana.sutanto",
+    "steward_id": "@user:ani.wijaya",
+    "status": "active",
+    "created_at": "2025-01-05T11:00:00+07:00",
+    "updated_at": "2025-01-05T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:kyc-verification-records",
+    "title": "KYC Verification Records",
+    "definition": "Records verifikasi KYC (Know Your Customer) untuk semua nasabah baru dan update berkala",
+    "dataset_type_id": "@dataset-type:table",
+    "aliases": [
+      "KYC Records",
+      "Customer Verification",
+      "Compliance KYC"
+    ],
+    "confidentiality_level_id": "@confidentiality:C4",
+    "owner_division_id": "@division:divisi-compliance",
+    "owner_id": "@user:teguh.santosa",
+    "steward_id": "@user:kartika.sari",
+    "status": "active",
+    "created_at": "2025-01-06T11:00:00+07:00",
+    "updated_at": "2025-01-06T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:laporan-likuiditas-harian",
+    "title": "Laporan Likuiditas Harian",
+    "definition": "Dashboard monitoring likuiditas bank secara real-time dengan rasio dan threshold regulatory",
+    "dataset_type_id": "@dataset-type:dashboard",
+    "aliases": [
+      "Liquidity Dashboard",
+      "Daily Liquidity",
+      "Bank Liquidity"
+    ],
+    "confidentiality_level_id": "@confidentiality:C3",
+    "owner_division_id": "@division:divisi-treasury",
+    "owner_id": "@user:diana.sutanto",
+    "steward_id": "@user:budi.santoso",
+    "status": "active",
+    "created_at": "2025-01-07T11:00:00+07:00",
+    "updated_at": "2025-01-07T11:00:00+07:00"
+  },
+  {
+    "$key": "dataset:daily-transaction-log",
+    "title": "Daily Transaction Log",
+    "definition": "Catatan seluruh transaksi nasabah per hari dari semua kanal, untuk rekonsiliasi dan pelaporan",
+    "dataset_type_id": "@dataset-type:table",
+    "aliases": [
+      "Daily Txn Log",
+      "Log Transaksi Harian"
+    ],
+    "confidentiality_level_id": "@confidentiality:C3",
+    "owner_division_id": "@division:direktorat-keuangan",
+    "owner_id": "@user:ratna.kusuma",
+    "steward_id": "@user:budi.santoso",
+    "status": "active",
+    "created_at": "2026-11-10T11:20:00+07:00",
+    "updated_at": "2026-11-10T11:20:00+07:00"
+  },
+  {
+    "$key": "dataset:credit-card-spending-summary",
+    "title": "Credit Card Spending Summary",
+    "definition": "Ringkasan belanja kartu kredit per nasabah per bulan, dikelompokkan menurut kategori produk",
+    "dataset_type_id": "@dataset-type:report",
+    "aliases": [
+      "CC Spending"
+    ],
+    "confidentiality_level_id": "@confidentiality:C3",
+    "owner_division_id": "@division:divisi-kartu-kredit",
+    "owner_id": "@user:maya.anggraini",
+    "steward_id": "@user:dewi.lestari",
+    "status": "active",
+    "created_at": "2026-11-18T10:40:00+07:00",
+    "updated_at": "2026-11-18T10:40:00+07:00"
+  }
+]

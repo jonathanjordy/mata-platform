@@ -78,9 +78,10 @@ export const catalogData = [
 ];
 
 // A table can be linked to a dataset in the Metadata Repository, and then takes its definition, owner and
-// confidentiality from it. One sample link for now; the other tables are not linked yet.
+// confidentiality from it. One sample link for now, by the dataset's id in the database: Log Transaksi Digital Banking
+// in the demo data. The other tables are not linked yet.
 export const tableDatasetLinks = {
-  'cat-002': 'ds-007',
+  'cat-002': '7',
 };
 
 export const tableDetailData = {

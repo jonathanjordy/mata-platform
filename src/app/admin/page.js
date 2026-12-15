@@ -3,7 +3,7 @@ import { getOpenWork } from '@/modules/approvals';
 import { getUsage } from '@/modules/business-metadata';
 import AdminNoAccess from '@/modules/admin/views/AdminNoAccess';
 import AdminPanel from '@/modules/admin/views/AdminPanel';
-import { getCurrentUser } from '@/lib/currentUser';
+import { getCurrentUser } from '@/app/currentUser';
 import * as actions from './actions';
 
 export const metadata = { title: 'Admin Panel' };
@@ -23,9 +23,9 @@ export default async function AdminPanelPage({ searchParams }) {
   const data = {
     currentUser,
     people,
-    divisions: (await getDivisions()).map((division) => ({ ...division, usedBy: usage.divisions[division.name] ?? 0 })),
+    divisions: (await getDivisions()).map((division) => ({ ...division, usedBy: usage.divisions[division.id] ?? 0 })),
     lists: Object.fromEntries(
-      Object.entries(lists).map(([list, values]) => [list, values.map((value) => ({ ...value, usedBy: usage[list][value.name] ?? 0 }))]),
+      Object.entries(lists).map(([list, values]) => [list, values.map((value) => ({ ...value, usedBy: usage[list][value.id] ?? 0 }))]),
     ),
     openWork: await getOpenWork(),
   };

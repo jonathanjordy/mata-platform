@@ -1,0 +1,30 @@
+[
+  {
+    "$key": "confidentiality:C1",
+    "name": "C1",
+    "label": "Public",
+    "description": "Can be shared outside the organization, such as a published price list",
+    "hidden_at": null
+  },
+  {
+    "$key": "confidentiality:C2",
+    "name": "C2",
+    "label": "Internal",
+    "description": "For every employee, but not for anyone outside the organization",
+    "hidden_at": null
+  },
+  {
+    "$key": "confidentiality:C3",
+    "name": "C3",
+    "label": "Confidential",
+    "description": "Only for the divisions and roles that need it, such as customer profiles",
+    "hidden_at": null
+  },
+  {
+    "$key": "confidentiality:C4",
+    "name": "C4",
+    "label": "Restricted",
+    "description": "Strictly limited: leaking it would cause serious harm, such as salaries or account balances",
+    "hidden_at": null
+  }
+]

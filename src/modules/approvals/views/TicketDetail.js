@@ -566,7 +566,7 @@ const HistoryDialog = ({ open, ticketId, timeline, onClose }) => (
 );
 
 /** The notices at the top of a ticket: what is holding it up, and what the person viewing can do. */
-const Notices = ({ ticket, currentUser }) => {
+const Notices = ({ ticket }) => {
   const rejected = ticket.items.filter(({ progress }) => progress.status === 'rejected');
   const notices = [];
 
@@ -642,7 +642,7 @@ const Notices = ({ ticket, currentUser }) => {
     );
   }
   // AP-11: other specialists see who took it; only that specialist can decide.
-  if (ticket.specialist && ticket.isSpecialist && ticket.specialist !== currentUser && ticket.status === 'waiting') {
+  if (ticket.takenByOther && ticket.isSpecialist && ticket.status === 'waiting') {
     notices.push(
       <Notice key="taken" testId="notice-specialist">
         {ticket.linked && ticket.linked.status !== 'cancelled' ? 'This ticket and its linked one are' : 'This ticket is'} being
@@ -656,7 +656,6 @@ const Notices = ({ ticket, currentUser }) => {
 
 const TicketDetail = ({
   ticket,
-  currentUser,
   newElements,
   dataset = null,
   nameClashes = {},
@@ -816,7 +815,7 @@ const TicketDetail = ({
                       }.`}
               </p>
               <div aria-live="polite">{messageView('header')}</div>
-              <Notices ticket={ticket} currentUser={currentUser} />
+              <Notices ticket={ticket} />
             </Card>
 
             {changes && <EditChanges changes={changes} status={ticket.status} />}

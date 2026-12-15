@@ -6,7 +6,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import Button from '@/components/Button';
 import { SelectField, TagField, TextAreaField, TextField } from '@/components/FormFields';
 import { useNavigationGuard } from '@/components/NavigationGuard';
-import { deleteDraft, formatSavedAt, saveDraft } from '../drafts';
+import { formatSavedAt, useDrafts } from '../drafts';
 import { DATASET_FIELDS, ELEMENT_FIELDS, isChanged } from '../submissionFields';
 import AddDataElementSheet, { emptyElement, validateElement } from './AddDataElementSheet';
 import ApprovalReview from './ApprovalReview';
@@ -160,16 +160,20 @@ const DatasetState = ({ state, changed }) => {
 };
 
 /**
- * The Add Metadata form. With `editing` and `initialForm` it edits a submission that is in approval instead (PRD
- * AP-34 to AP-40): `editing` is { ticketId, ticketIds, revision, states } from the Approvals module, where `states`
+ * The Add Metadata form. `drafts` are the person's saved drafts and `draftActions` the server actions that change
+ * them ({ save, remove, restore }). With `editing` and `initialForm` it edits a submission that is in approval instead
+ * (PRD AP-34 to AP-40): `editing` is { ticketId, ticketIds, revision, states } from the Approvals module, where `states`
  * says where the dataset and each new data element are in their approval. With `recordEdit` { id, name } and
- * `initialForm` it edits a dataset already in the repository, and sends the change for approval (PRD 6.2).
+ * `initialForm` it edits a dataset already in the repository, and sends the change for approval (PRD 6.2). Neither
+ * kind of edit has drafts.
  */
 const MetadataSubmission = ({
   existingElements,
   divisions,
   options,
   onSubmit,
+  drafts: savedDrafts,
+  draftActions = null,
   editing = null,
   recordEdit = null,
   initialForm = null,
@@ -191,6 +195,7 @@ const MetadataSubmission = ({
   const recordHref = recordEdit ? `/repository/dataset/${recordEdit.id}` : null;
   const backHref = ticketHref ?? recordHref ?? '/repository';
 
+  const drafts = useDrafts(savedDrafts, draftActions);
   const [draft, setDraft] = useState(null); // The draft this form was loaded from, if any
   const [savedForm, setSavedForm] = useState(startForm); // What the form held before any unsaved change
   const [afterSavePrompt, setAfterSavePrompt] = useState(null); // While asking to save: { proceed }, what comes next
@@ -256,7 +261,7 @@ const MetadataSubmission = ({
       }
       setRequest(isEdit ? { ids, title: form.title, revision, edit: Boolean(recordEdit) } : { ids, title: form.title });
       setSubmitted(true);
-      if (draft) deleteDraft(draft.id);
+      if (draft) drafts.remove(draft.id).catch(() => {}); // Sent, so the draft is done with; a leftover is harmless
     } catch {
       setErrors({ submit: 'Your request could not be submitted. Check your connection and try again.' });
     }
@@ -287,10 +292,11 @@ const MetadataSubmission = ({
     else proceed();
   };
 
-  const handleSaveDraft = () => {
+  // Throws if the server refuses, so the pop-up can say so and stay open.
+  const handleSaveDraft = async () => {
     // A draft keeps no approvers: they are looked up again when it is opened and sent.
     const elements = form.elements.map(({ dataSteward, ...element }) => element); // eslint-disable-line no-unused-vars
-    saveDraft({ id: draft?.id, step, reached, form: { ...form, elements } });
+    await drafts.save({ id: draft?.id, step, reached, form: { ...form, elements } });
     finishSavePrompt();
   };
 
@@ -364,7 +370,15 @@ const MetadataSubmission = ({
               </p>
             )}
           </div>
-          {!isEdit && <LoadDraftDialog openDraftId={draft?.id} onLoad={handleLoadDraft} />}
+          {!isEdit && (
+            <LoadDraftDialog
+              drafts={drafts.drafts}
+              openDraftId={draft?.id}
+              onLoad={handleLoadDraft}
+              onDelete={drafts.remove}
+              onRestore={drafts.restore}
+            />
+          )}
         </div>
 
         <Fragment key={draft?.id}>

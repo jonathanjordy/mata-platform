@@ -135,7 +135,7 @@ export const No = () => (
   </>
 );
 
-/** Cards in a grid, for things that sit side by side, such as the three parts of GAMMA. */
+/** Cards in a grid, for things that sit side by side, such as the three parts of Mata. */
 export const CardGrid = ({ children }) => <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{children}</div>;
 
 export const InfoCard = ({ icon: Icon, title, children }) => (

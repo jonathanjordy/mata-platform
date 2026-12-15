@@ -1,0 +1,177 @@
+[
+  {
+    "dataset_id": "@dataset:dashboard-keuangan-harian",
+    "data_element_id": "@element:account-balance",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:dashboard-keuangan-harian",
+    "data_element_id": "@element:transaction-timestamp",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:dashboard-keuangan-harian",
+    "data_element_id": "@element:branch-code",
+    "position": 3
+  },
+  {
+    "dataset_id": "@dataset:data-nasabah-prioritas",
+    "data_element_id": "@element:customer-id",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:data-nasabah-prioritas",
+    "data_element_id": "@element:email-address",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:data-nasabah-prioritas",
+    "data_element_id": "@element:monthly-income",
+    "position": 3
+  },
+  {
+    "dataset_id": "@dataset:laporan-arus-kas-bulanan",
+    "data_element_id": "@element:account-balance",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:laporan-arus-kas-bulanan",
+    "data_element_id": "@element:transaction-timestamp",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:transaksi-kartu-kredit-real-time",
+    "data_element_id": "@element:transaction-timestamp",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:transaksi-kartu-kredit-real-time",
+    "data_element_id": "@element:loan-amount",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:skor-kredit-nasabah",
+    "data_element_id": "@element:credit-score",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:skor-kredit-nasabah",
+    "data_element_id": "@element:loan-amount",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:performa-cabang-regional",
+    "data_element_id": "@element:branch-code",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:performa-cabang-regional",
+    "data_element_id": "@element:account-balance",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:log-transaksi-digital-banking",
+    "data_element_id": "@element:transaction-timestamp",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:log-transaksi-digital-banking",
+    "data_element_id": "@element:customer-id",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:log-transaksi-digital-banking",
+    "data_element_id": "@element:email-address",
+    "position": 3
+  },
+  {
+    "dataset_id": "@dataset:analisis-churn-nasabah",
+    "data_element_id": "@element:customer-id",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:analisis-churn-nasabah",
+    "data_element_id": "@element:risk-rating",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:rekening-giro-korporat",
+    "data_element_id": "@element:customer-id",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:rekening-giro-korporat",
+    "data_element_id": "@element:account-balance",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:rekening-giro-korporat",
+    "data_element_id": "@element:monthly-income",
+    "position": 3
+  },
+  {
+    "dataset_id": "@dataset:deposit-investasi-portfolio",
+    "data_element_id": "@element:monthly-income",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:deposit-investasi-portfolio",
+    "data_element_id": "@element:loan-amount",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:kyc-verification-records",
+    "data_element_id": "@element:customer-id",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:kyc-verification-records",
+    "data_element_id": "@element:email-address",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:kyc-verification-records",
+    "data_element_id": "@element:kyc-status",
+    "position": 3
+  },
+  {
+    "dataset_id": "@dataset:laporan-likuiditas-harian",
+    "data_element_id": "@element:account-balance",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:laporan-likuiditas-harian",
+    "data_element_id": "@element:branch-code",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:daily-transaction-log",
+    "data_element_id": "@element:account-balance",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:daily-transaction-log",
+    "data_element_id": "@element:transaction-timestamp",
+    "position": 2
+  },
+  {
+    "dataset_id": "@dataset:daily-transaction-log",
+    "data_element_id": "@element:transaction-channel-code",
+    "position": 3
+  },
+  {
+    "dataset_id": "@dataset:daily-transaction-log",
+    "data_element_id": "@element:outstanding-loan-exposure",
+    "position": 4
+  },
+  {
+    "dataset_id": "@dataset:credit-card-spending-summary",
+    "data_element_id": "@element:customer-id",
+    "position": 1
+  },
+  {
+    "dataset_id": "@dataset:credit-card-spending-summary",
+    "data_element_id": "@element:product-type",
+    "position": 2
+  }
+]

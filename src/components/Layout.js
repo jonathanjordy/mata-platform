@@ -71,7 +71,7 @@ const Layout = ({ headerExtra, children }) => {
                         onClick={() => setIsOpen(false)}
                         data-testid="sidebar-logo-link"
                       >
-                        <h2 className="text-2xl font-bold text-white tracking-tight">GAMMA</h2>
+                        <h2 className="text-2xl font-bold text-white tracking-tight">Mata</h2>
                         <p className="text-xs text-gray-400 mt-1">Enterprise Data Platform</p>
                       </GuardedLink>
                       <SheetClose asChild>
@@ -139,13 +139,13 @@ const Layout = ({ headerExtra, children }) => {
                           <span className="sr-only">(opens in a new tab)</span>
                         </Link>
                       </div>
-                      <div className="px-7 py-3 border-t border-gray-200 text-xs text-gray-500">GAMMA v1.0</div>
+                      <div className="px-7 py-3 border-t border-gray-200 text-xs text-gray-500">Mata v1.0</div>
                     </div>
                   </div>
                 </SheetContent>
               </Sheet>
               <GuardedLink href="/" data-testid="header-logo-link">
-                <h1 className="text-xl font-bold text-white">GAMMA</h1>
+                <h1 className="text-xl font-bold text-white">Mata</h1>
               </GuardedLink>
             </div>
             {headerExtra}

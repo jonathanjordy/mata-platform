@@ -27,7 +27,7 @@ const RelationshipDiagram = () => (
   <Diagram
     height={322}
     testId="diagram-relationships"
-    label="Two datasets and three data elements. Monthly Credit Risk Report contains Probability of Default, Days Past Due and Loan Amount. Loan Collection Daily Summary contains Days Past Due and Loan Amount, so those two data elements are shared. Days Past Due and Loan Amount are linked to the catalog columns loan.dpd_days and loan.amount."
+    label="Two datasets and three data elements. Monthly Receivables Report contains Customer Risk Rating, Days Past Due and Invoice Amount. Daily Collections Summary contains Days Past Due and Invoice Amount, so those two data elements are shared. Days Past Due and Invoice Amount are linked to the catalog columns invoice.dpd and invoice.amount."
     caption="A dataset contains several data elements, and a data element can be reused by several datasets. Each data element is linked to the catalog columns that hold it. Every dataset and data element has its own owner division."
   >
     <Text x={0} y={16}>Datasets</Text>
@@ -42,15 +42,15 @@ const RelationshipDiagram = () => (
     <Line points={[[460, 158], [500, 158]]} dashed />
     <Line points={[[460, 248], [500, 248]]} dashed />
 
-    <Box x={0} y={48} w={214} h={76} title={['Monthly Credit', 'Risk Report']} sub="Report · Divisi Kredit" tone="dataset" />
-    <Box x={0} y={196} w={214} h={76} title={['Loan Collection', 'Daily Summary']} sub="Report · Divisi Kredit" tone="dataset" />
+    <Box x={0} y={48} w={214} h={76} title={['Monthly', 'Receivables Report']} sub="Report · Finance" tone="dataset" />
+    <Box x={0} y={196} w={214} h={76} title={['Daily Collections', 'Summary']} sub="Report · Finance" tone="dataset" />
 
-    <Box x={270} y={40} w={190} title="Probability of Default" sub="Divisi Risk Management" tone="element" />
-    <Box x={270} y={130} w={190} title="Days Past Due" sub="Divisi Kredit" tone="element" />
-    <Box x={270} y={220} w={190} title="Loan Amount" sub="Divisi Kredit" tone="element" />
+    <Box x={270} y={40} w={190} title="Customer Risk Rating" sub="Risk Management" tone="element" />
+    <Box x={270} y={130} w={190} title="Days Past Due" sub="Finance" tone="element" />
+    <Box x={270} y={220} w={190} title="Invoice Amount" sub="Finance" tone="element" />
 
-    <Box x={500} y={138} w={140} h={40} title="loan.dpd_days" tone="muted" mono />
-    <Box x={500} y={228} w={140} h={40} title="loan.amount" tone="muted" mono />
+    <Box x={500} y={138} w={140} h={40} title="invoice.dpd" tone="muted" mono />
+    <Box x={500} y={228} w={140} h={40} title="invoice.amount" tone="muted" mono />
 
     <Line points={[[0, 306], [28, 306]]} />
     <Text x={36} y={310} weight={500} color="#4B5563">Contains</Text>
@@ -66,14 +66,14 @@ const DatasetsAndElements = ({ lists }) => {
       <Section id="datasets" title={title.datasets}>
         <P>
           A dataset is a collection of data that people use as one thing: a dashboard, a table, a view or a report. Monthly
-          Credit Risk Report and Daily Transaction Log are datasets. Its page shows what it is, who owns it and the data
+          Receivables Report and Daily Transaction Log are datasets. Its page shows what it is, who owns it and the data
           elements it contains.
         </P>
       </Section>
 
       <Section id="data-elements" title={title['data-elements']}>
         <P>
-          A data element is one piece of business information with one meaning, such as Credit Score or Days Past Due. Its
+          A data element is one piece of business information with one meaning, such as Customer ID or Days Past Due. Its
           definition says exactly what it means, so everyone who uses it means the same thing. Its page also shows its
           format, business rules, how long it is kept, and every dataset that uses it.
         </P>
@@ -88,8 +88,8 @@ const DatasetsAndElements = ({ lists }) => {
             it, so its meaning is the same everywhere.
           </li>
           <li>
-            Each dataset and each data element has its own owner division. A Divisi Kredit report can contain a data
-            element owned by Divisi Risk Management, and each is approved by its own division.
+            Each dataset and each data element has its own owner division. A Finance report can contain a data
+            element owned by Risk Management, and each is approved by its own division.
           </li>
           <li>
             A data element is linked to the catalog columns that hold it, through glossary links. That is how you trace a
@@ -99,7 +99,7 @@ const DatasetsAndElements = ({ lists }) => {
         </List>
         <Callout tone="tip" title="Search before you create">
           <p>
-            Before adding a new data element, search GAMMA for it. If it already exists, add the existing one to your
+            Before adding a new data element, search Mata for it. If it already exists, add the existing one to your
             dataset instead of creating a copy with a slightly different name.
           </p>
         </Callout>
@@ -110,19 +110,19 @@ const DatasetsAndElements = ({ lists }) => {
           caption="The fields of a dataset"
           columns={['Field', 'What it means', 'Example']}
           rows={[
-            ['Dataset Title', 'Its business name, in plain words', 'Monthly Credit Risk Report'],
-            ['Dataset Definition', 'What the dataset is and what it is for, so someone from another division understands it', 'Monthly view of the loan portfolio’s credit risk: exposure, arrears and probability of default'],
+            ['Dataset Title', 'Its business name, in plain words', 'Monthly Receivables Report'],
+            ['Dataset Definition', 'What the dataset is and what it is for, so someone from another division understands it', 'Monthly view of unpaid customer invoices: amounts outstanding, days overdue and each customer’s risk rating'],
             ['Dataset Type', `What kind of thing it is: ${oneOf(lists.datasetTypes)}`, 'Report'],
-            ['Dataset Aliases', 'Other names people know it by', 'Credit Risk Monthly'],
+            ['Dataset Aliases', 'Other names people know it by', 'AR Monthly, Receivables Report'],
             [
               'Data Owner',
               <>
                 The owner division, responsible for it (see <DocLink href={topicHref('ownership')}>Ownership</DocLink>)
               </>,
-              'Divisi Kredit',
+              'Finance',
             ],
             ['Confidentiality Level', 'How carefully it must be handled, from C1 to C4', <ConfidentialityBadge key="c3" level="C3" />],
-            ['Data elements', 'The data elements it contains, new or reused', 'Days Past Due, Loan Amount'],
+            ['Data elements', 'The data elements it contains, new or reused', 'Days Past Due, Invoice Amount'],
           ]}
         />
         <P>
@@ -144,8 +144,8 @@ const DatasetsAndElements = ({ lists }) => {
           columns={['Field', 'What it means', 'Example']}
           rows={[
             ['Name', 'Its business name, in plain words', 'Days Past Due'],
-            ['Definition', 'Exactly what it means, in one or two sentences', 'The number of days a loan instalment is overdue'],
-            ['Aliases', 'Other names people use for it', 'DPD, Hari Tunggakan'],
+            ['Definition', 'Exactly what it means, in one or two sentences', 'The number of days an invoice is overdue'],
+            ['Aliases', 'Other names people use for it', 'DPD, Days Overdue'],
           ]}
         />
 
@@ -154,9 +154,9 @@ const DatasetsAndElements = ({ lists }) => {
           caption="Data element: business context"
           columns={['Field', 'What it means', 'Example']}
           rows={[
-            ['Data Domain', `The business subject area: ${oneOf(lists.dataDomains)}`, 'Credit'],
-            ['Data Owner', 'The owner division, responsible for it and approving it', 'Divisi Kredit'],
-            ['Data Producer', 'The division that produces the data. A label only', 'Divisi Loan Origination'],
+            ['Data Domain', `The business subject area: ${oneOf(lists.dataDomains)}`, 'Finance'],
+            ['Data Owner', 'The owner division, responsible for it and approving it', 'Finance'],
+            ['Data Producer', 'The division that produces the data. A label only', 'Billing'],
           ]}
         />
 
@@ -176,7 +176,7 @@ const DatasetsAndElements = ({ lists }) => {
           caption="Data element: business rules"
           columns={['Field', 'What it means', 'Example']}
           rows={[
-            ['Business Logic', 'How the value comes about, in words', 'Counted from the instalment’s due date until it is paid in full'],
+            ['Business Logic', 'How the value comes about, in words', 'Counted from the invoice’s due date until it is paid in full'],
             ['Formulation', 'The calculation, if there is one', <Code key="formula">today − oldest unpaid due date</Code>],
           ]}
         />
@@ -188,7 +188,7 @@ const DatasetsAndElements = ({ lists }) => {
           rows={[
             ['Is PII', 'Whether it is personal information about someone', 'No'],
             ['Confidentiality Level', 'How carefully it must be handled', <ConfidentialityBadge key="c3" level="C3" />],
-            ['Data Retention', 'How long it is kept, and why', '10 years, for risk analysis and legal reporting'],
+            ['Data Retention', 'How long it is kept, and why', '7 years, for audits and tax reporting'],
           ]}
         />
 
@@ -229,11 +229,11 @@ const DatasetsAndElements = ({ lists }) => {
       <Section id="naming" title={title.naming}>
         <List>
           <li>
-            Datasets and data elements have business names in plain words, such as Monthly Credit Risk Report. Don’t use
+            Datasets and data elements have business names in plain words, such as Monthly Receivables Report. Don’t use
             underscores or abbreviations only your team knows.
           </li>
           <li>
-            Technical names of tables and columns, such as <Code>loan.dpd_days</Code>, belong to the Data Catalog. They are
+            Technical names of tables and columns, such as <Code>invoice.dpd</Code>, belong to the Data Catalog. They are
             shown in code style.
           </li>
           <li>Put other names people use, including abbreviations, in Aliases, so search finds them.</li>

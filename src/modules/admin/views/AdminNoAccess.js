@@ -10,7 +10,7 @@ const AdminNoAccess = ({ administrators }) => (
         Ask one of them to change a setting for you: {administrators.join(', ')}.
       </p>
       <p className="mt-4 text-sm leading-relaxed text-gray-500">
-        Until GAMMA has a login, pick one of them in the yellow switcher in the header to try the Admin Panel.
+        Until Mata has a login, pick one of them in the yellow switcher in the header to try the Admin Panel.
       </p>
     </div>
   </div>

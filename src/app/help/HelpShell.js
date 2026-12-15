@@ -51,7 +51,7 @@ const TopicNav = ({ idPrefix, onNavigate }) => {
           <div key={group.name}>
             <p className="mb-2 text-xs font-semibold text-gray-500">{group.name}</p>
             {/* A thin rail down the side, marked where the open topic is, as in "On this page". Quieter than
-                GAMMA's own menu, which fills the active item with lime. */}
+                Mata's own menu, which fills the active item with lime. */}
             <ul className="border-l border-gray-200">
               {group.topics.map((topic) => {
                 const href = topicHref(topic.slug);
@@ -91,7 +91,7 @@ const TopicNav = ({ idPrefix, onNavigate }) => {
 
 /**
  * The frame of the Help pages: their own header, and the topics on the left. Help opens in a tab of its own, so it
- * leaves out GAMMA's menu; Open GAMMA goes back to the platform.
+ * leaves out Mata's menu; Open Mata goes back to the platform.
  */
 const HelpShell = ({ children }) => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -137,7 +137,7 @@ const HelpShell = ({ children }) => {
             </Sheet>
 
             <Link href={topicHref(TOPIC_GROUPS[0].topics[0].slug)} className="flex items-baseline gap-3" data-testid="help-logo-link">
-              <span className="text-xl font-bold text-white">GAMMA</span>
+              <span className="text-xl font-bold text-white">Mata</span>
               <span className="text-base font-medium text-gray-400">Help</span>
             </Link>
           </div>
@@ -145,9 +145,9 @@ const HelpShell = ({ children }) => {
           <Link
             href="/"
             className="inline-flex items-center gap-2 h-10 px-3 rounded-lg text-sm font-medium text-white hover:bg-gray-800 transition-colors"
-            data-testid="help-open-gamma"
+            data-testid="help-open-mata"
           >
-            Open GAMMA
+            Open Mata
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>

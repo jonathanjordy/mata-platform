@@ -1,0 +1,202 @@
+[
+  {
+    "$key": "asset:customer_account",
+    "data_source_id": "@source:core-banking-db",
+    "type": "Table",
+    "database_name": "production",
+    "schema_name": "public",
+    "name": "customer_account",
+    "dataset_id": null,
+    "last_scan_id": "@scan:core-banking-db"
+  },
+  {
+    "$key": "asset:transaction_history",
+    "data_source_id": "@source:core-banking-db",
+    "type": "Table",
+    "database_name": "production",
+    "schema_name": "public",
+    "name": "transaction_history",
+    "dataset_id": "@dataset:log-transaksi-digital-banking",
+    "last_scan_id": "@scan:core-banking-db"
+  },
+  {
+    "$key": "asset:credit_scoring_model",
+    "data_source_id": "@source:risk-datamart",
+    "type": "Stored Procedure",
+    "database_name": "analytics",
+    "schema_name": "risk",
+    "name": "credit_scoring_model",
+    "dataset_id": null,
+    "last_scan_id": "@scan:risk-datamart"
+  },
+  {
+    "$key": "asset:loan_portfolio",
+    "data_source_id": "@source:loan-system-db",
+    "type": "Table",
+    "database_name": "production",
+    "schema_name": "loan",
+    "name": "loan_portfolio",
+    "dataset_id": null,
+    "last_scan_id": "@scan:loan-system-db"
+  },
+  {
+    "$key": "asset:daily_treasury_position",
+    "data_source_id": "@source:dw-enterprise",
+    "type": "Table",
+    "database_name": "warehouse",
+    "schema_name": "finance",
+    "name": "daily_treasury_position",
+    "dataset_id": null,
+    "last_scan_id": "@scan:dw-enterprise"
+  },
+  {
+    "$key": "asset:sp_calculate_interest",
+    "data_source_id": "@source:core-banking-db",
+    "type": "Stored Procedure",
+    "database_name": "production",
+    "schema_name": "public",
+    "name": "sp_calculate_interest",
+    "dataset_id": null,
+    "last_scan_id": "@scan:core-banking-db"
+  },
+  {
+    "$key": "asset:fraud_alert_signals",
+    "data_source_id": "@source:fraud-detection",
+    "type": "Table",
+    "database_name": "realtime",
+    "schema_name": "alerts",
+    "name": "fraud_alert_signals",
+    "dataset_id": null,
+    "last_scan_id": "@scan:fraud-detection"
+  },
+  {
+    "$key": "asset:core-banking-db",
+    "data_source_id": "@source:core-banking-db",
+    "type": "Database",
+    "database_name": null,
+    "schema_name": null,
+    "name": "core-banking-db",
+    "dataset_id": null,
+    "last_scan_id": "@scan:core-banking-db"
+  },
+  {
+    "$key": "asset:dw-enterprise",
+    "data_source_id": "@source:dw-enterprise",
+    "type": "Database",
+    "database_name": null,
+    "schema_name": null,
+    "name": "dw-enterprise",
+    "dataset_id": null,
+    "last_scan_id": "@scan:dw-enterprise"
+  },
+  {
+    "$key": "asset:production",
+    "data_source_id": "@source:core-banking-db",
+    "type": "Database Schema",
+    "database_name": "production",
+    "schema_name": null,
+    "name": "production",
+    "dataset_id": null,
+    "last_scan_id": "@scan:core-banking-db"
+  },
+  {
+    "$key": "asset:warehouse",
+    "data_source_id": "@source:dw-enterprise",
+    "type": "Database Schema",
+    "database_name": "warehouse",
+    "schema_name": null,
+    "name": "warehouse",
+    "dataset_id": null,
+    "last_scan_id": "@scan:dw-enterprise"
+  },
+  {
+    "$key": "asset:regulatory_capital",
+    "data_source_id": "@source:dw-enterprise",
+    "type": "Table",
+    "database_name": "warehouse",
+    "schema_name": "finance",
+    "name": "regulatory_capital",
+    "dataset_id": null,
+    "last_scan_id": "@scan:dw-enterprise"
+  },
+  {
+    "$key": "asset:customer_due_diligence",
+    "data_source_id": "@source:kyc-platform",
+    "type": "Table",
+    "database_name": "compliance",
+    "schema_name": "screening",
+    "name": "customer_due_diligence",
+    "dataset_id": null,
+    "last_scan_id": "@scan:kyc-platform"
+  },
+  {
+    "$key": "asset:digital-channel-api",
+    "data_source_id": null,
+    "type": "Service",
+    "database_name": null,
+    "schema_name": null,
+    "name": "digital-channel-api",
+    "dataset_id": null,
+    "last_scan_id": null
+  },
+  {
+    "$key": "asset:notification-service",
+    "data_source_id": null,
+    "type": "Service",
+    "database_name": null,
+    "schema_name": null,
+    "name": "notification-service",
+    "dataset_id": null,
+    "last_scan_id": null
+  },
+  {
+    "$key": "asset:sp_pd_lgd_calculator",
+    "data_source_id": "@source:risk-datamart",
+    "type": "Stored Procedure",
+    "database_name": "analytics",
+    "schema_name": "risk",
+    "name": "sp_pd_lgd_calculator",
+    "dataset_id": null,
+    "last_scan_id": "@scan:risk-datamart"
+  },
+  {
+    "$key": "asset:collateral_registry",
+    "data_source_id": "@source:loan-system-db",
+    "type": "Table",
+    "database_name": "production",
+    "schema_name": "loan",
+    "name": "collateral_registry",
+    "dataset_id": null,
+    "last_scan_id": "@scan:loan-system-db"
+  },
+  {
+    "$key": "asset:employee_master",
+    "data_source_id": "@source:core-banking-db",
+    "type": "Table",
+    "database_name": "production",
+    "schema_name": "hr",
+    "name": "employee_master",
+    "dataset_id": null,
+    "last_scan_id": "@scan:core-banking-db"
+  },
+  {
+    "$key": "asset:analytics",
+    "data_source_id": "@source:risk-datamart",
+    "type": "Database Schema",
+    "database_name": "analytics",
+    "schema_name": null,
+    "name": "analytics",
+    "dataset_id": null,
+    "last_scan_id": "@scan:risk-datamart"
+  },
+  {
+    "$key": "asset:campaign_performance",
+    "data_source_id": "@source:dw-enterprise",
+    "type": "Table",
+    "database_name": "warehouse",
+    "schema_name": "marketing",
+    "name": "campaign_performance",
+    "dataset_id": null,
+    "last_scan_id": "@scan:dw-enterprise"
+  }
+]

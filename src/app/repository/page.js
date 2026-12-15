@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { getDataElements, getDatasets, getEditChoices } from '@/modules/business-metadata';
 import MetadataRepository from '@/modules/business-metadata/views/MetadataRepository';
-import { getCurrentUser } from '@/lib/currentUser';
+import { getCurrentUser } from '@/app/currentUser';
 
 export const metadata = { title: 'Metadata Repository' };
 

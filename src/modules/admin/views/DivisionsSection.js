@@ -9,7 +9,6 @@ import {
   ConfirmDialog,
   EmptyRow,
   FilterMenu,
-  FixedValue,
   FormDialog,
   HeaderRow,
   IconButton,
@@ -73,7 +72,7 @@ const handoverNote = (division, form, people, waiting) => {
   ]
     .filter(([, field]) => division?.[field] && form[field] && form[field] !== division[field])
     .map(([role, field, title]) => {
-      const count = waiting[division.name]?.[role] ?? 0;
+      const count = waiting[division.id]?.[role] ?? 0;
       return count > 0
         ? `${plural(count, 'step is', 'steps are')} waiting for ${nameOf(division[field])} as ${title}. ${count === 1 ? 'It moves' : 'They move'} to ${nameOf(form[field])}, and the ticket history records it.`
         : `Nothing is waiting for ${nameOf(division[field])} as ${title}. Anything that would have reached them goes to ${nameOf(form[field])} instead.`;
@@ -138,11 +137,13 @@ const DivisionDialog = ({ editing, people, waiting, isBusy, onSave, onClose }) =
       onSubmit={submit}
       testId="division-dialog"
     >
-      {division && division.usedBy > 0 ? (
-        <FixedValue label="Name" value={division.name} hint={`Used by ${plural(division.usedBy, 'record')}, so its name can’t change yet.`} />
-      ) : (
-        <TextField {...bind('name')} label="Name" required placeholder="Divisi …" />
-      )}
+      <TextField
+        {...bind('name')}
+        label="Name"
+        required
+        placeholder="Divisi …"
+        hint={division?.usedBy > 0 ? `Used by ${plural(division.usedBy, 'record')}. A new name shows on all of them.` : undefined}
+      />
       {/* AD-2: once set, a role can be handed over but not emptied, so "Not set" is offered only while it is empty. */}
       <SearchSelectField
         {...bind('dataStewardId')}

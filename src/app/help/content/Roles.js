@@ -44,15 +44,14 @@ const Roles = () => (
   <>
     <Section id="roles" title={title.roles}>
       <Table
-        caption="The roles in GAMMA"
+        caption="The roles in Mata"
         columns={['Role', 'Who', 'What they do']}
         rows={[
           ['Platform user', 'Every employee', 'Search and browse metadata and the catalog, request access in the marketplace, and submit new metadata'],
           ['Data steward', 'One person per division', 'Looks after the division’s data day to day. First approver for its datasets and data elements'],
           ['Data owner', 'The head of each division', 'Accountable for the division’s data. Second approver, after the data steward'],
           ['Metadata specialist', 'A council of several people', 'Final approver for every division: checks quality, consistency and duplicates. Any one member can decide'],
-          ['Catalog administrator', 'The IT or data platform team', 'Connects data sources and runs scans in Catalog Management, once it is built'],
-          ['Platform administrator', 'GAMMA’s administrators', 'Manage divisions, people, roles and the lists forms offer, in the Admin Panel'],
+          ['Platform administrator', 'Mata’s administrators', 'Manage divisions, people, roles and the lists forms offer, in the Admin Panel'],
         ]}
       />
       <P>
@@ -69,19 +68,18 @@ const Roles = () => (
     <Section id="who-can-do-what" title={title['who-can-do-what']}>
       <Table
         caption="What each role can do"
-        columns={['Can', 'Everyone', 'Steward or owner', 'Metadata specialist', 'Catalog admin', 'Platform admin']}
+        columns={['Can', 'Everyone', 'Steward or owner', 'Metadata specialist', 'Platform admin']}
         rows={[
-          ['Search and browse the repository, catalog and marketplace', <Yes key="1" />, <Yes key="2" />, <Yes key="3" />, <Yes key="4" />, <Yes key="5" />],
-          ['Request access in the marketplace', <Yes key="1" />, <Yes key="2" />, <Yes key="3" />, <Yes key="4" />, <Yes key="5" />],
-          ['Add metadata and manage their own tickets', <Yes key="1" />, <Yes key="2" />, <Yes key="3" />, <Yes key="4" />, <Yes key="5" />],
-          ['Approve submissions for their division', <No key="1" />, <Yes key="2" />, <No key="3" />, <No key="4" />, <No key="5" />],
-          ['Give the final approval', <No key="1" />, <No key="2" />, <Yes key="3" />, <No key="4" />, <No key="5" />],
-          ['Use Catalog Management', <No key="1" />, <No key="2" />, <No key="3" />, <Yes key="4" />, <No key="5" />],
-          ['Open the Admin Panel', <No key="1" />, <No key="2" />, <No key="3" />, <No key="4" />, <Yes key="5" />],
+          ['Search and browse the repository, catalog and marketplace', <Yes key="1" />, <Yes key="2" />, <Yes key="3" />, <Yes key="4" />],
+          ['Request access in the marketplace', <Yes key="1" />, <Yes key="2" />, <Yes key="3" />, <Yes key="4" />],
+          ['Add metadata and manage their own tickets', <Yes key="1" />, <Yes key="2" />, <Yes key="3" />, <Yes key="4" />],
+          ['Approve submissions for their division', <No key="1" />, <Yes key="2" />, <No key="3" />, <No key="4" />],
+          ['Give the final approval', <No key="1" />, <No key="2" />, <Yes key="3" />, <No key="4" />],
+          ['Open the Admin Panel', <No key="1" />, <No key="2" />, <No key="3" />, <Yes key="4" />],
         ]}
       />
       <P>
-        If you open a page your roles don’t allow, such as the Admin Panel, GAMMA says so and tells you who to ask.
+        If you open a page your roles don’t allow, such as the Admin Panel, Mata says so and tells you who to ask.
       </P>
     </Section>
 
@@ -92,12 +90,12 @@ const Roles = () => (
           Panel → Divisions</strong>.
         </li>
         <li>
-          Metadata specialists, catalog administrators and platform administrators are groups. Members are added or removed
+          Metadata specialists and platform administrators are groups. Members are added or removed
           under <strong className="font-semibold text-[#1A1A1A]">Admin Panel → Roles</strong>.
         </li>
         <li>
           One person can hold several roles. The <strong className="font-semibold text-[#1A1A1A]">Users</strong> table in the
-          Admin Panel lists all of them as tags, such as “Data steward of Divisi Kredit”.
+          Admin Panel lists all of them as tags, such as “Data steward of Finance”.
         </li>
         <li>
           The roles themselves are fixed. Administrators choose who holds a role, not what a role can do, and every change of
@@ -124,9 +122,9 @@ const Roles = () => (
     <Section id="trying-roles" title={title['trying-roles']}>
       <Callout title="The temporary user switcher">
         <p>
-          GAMMA has no sign-in yet. The yellow switcher at the top right of GAMMA’s header chooses who you are: pick a data
+          Mata has no sign-in yet. The yellow switcher at the top right of Mata’s header chooses who you are: pick a data
           steward to see what waits in their Incoming Approval, a metadata specialist to give final approvals, or a platform
-          administrator to open the Admin Panel. It is a tool for trying GAMMA out, and goes away once sign-in is built.
+          administrator to open the Admin Panel. It is a tool for trying Mata out, and goes away once sign-in is built.
         </p>
       </Callout>
     </Section>

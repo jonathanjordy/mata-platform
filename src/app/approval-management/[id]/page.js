@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTicket } from '@/modules/approvals';
 import { getEditChanges, getNameClashes, getSubmittedDataElements, getSubmittedDataset } from '@/modules/business-metadata';
 import TicketDetail from '@/modules/approvals/views/TicketDetail';
-import { getCurrentUser } from '@/lib/currentUser';
+import { getCurrentUser } from '@/app/currentUser';
 import { archive, decideOnItems, retract } from '../actions';
 
 export async function generateMetadata({ params }) {
@@ -31,7 +31,6 @@ export default async function TicketPage({ params, searchParams }) {
     <TicketDetail
       backHref={`/approval-management?tab=${tab}`}
       ticket={ticket}
-      currentUser={currentUser}
       newElements={await getSubmittedDataElements(newElementIds)}
       // PRD AP-29: the dataset's own fields, which its approvers review in a pop-up like a data element's.
       dataset={ticket.datasetId && ticket.kind === 'dataset' ? await getSubmittedDataset(ticket.datasetId) : null}
