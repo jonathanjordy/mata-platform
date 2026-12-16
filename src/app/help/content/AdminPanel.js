@@ -8,6 +8,7 @@ export const sections = [
   { id: 'access', title: 'Who can open it' },
   { id: 'layout', title: 'How it is laid out' },
   { id: 'manual-entry', title: 'Manual entry' },
+  { id: 'bulk-upload', title: 'Bulk upload' },
   { id: 'divisions', title: 'Divisions' },
   { id: 'users', title: 'Users' },
   { id: 'roles', title: 'Roles' },
@@ -54,7 +55,7 @@ const AdminPanel = ({ lists }) => (
         caption="Sections of the Admin Panel"
         columns={['Section', 'Group', 'What you do there']}
         rows={[
-          ['Manual Entry', 'Metadata Records', 'Add a dataset or a data element without approval'],
+          ['Manual Entry', 'Metadata Records', 'Add a dataset or a data element without approval, or many at once with Bulk Upload'],
           ['Divisions', 'People and Access', 'Add, rename and hide divisions, and set each one’s data steward and data owner'],
           ['Users', 'People and Access', 'Add people, set their division, reset their password, and deactivate them'],
           ['Metadata Specialists', 'People and Access', 'Choose the members of the council that gives final approvals'],
@@ -89,6 +90,32 @@ const AdminPanel = ({ lists }) => (
           To have metadata reviewed first, use <Ui>Configure Metadata</Ui> in the Metadata Repository instead. What you add or
           edit there is approved like anyone else’s.
         </li>
+      </List>
+    </Section>
+
+    <Section id="bulk-upload" title={title['bulk-upload']}>
+      <P>
+        To add many datasets and data elements at once, choose <Ui>Bulk Upload</Ui> at the top of Manual Entry. As with
+        Manual Entry, nobody is asked to approve them, and they name you as their submitter and approver.
+      </P>
+      <List>
+        <li>
+          Choose <Ui>Download Template</Ui> for an Excel file with three sheets. <Ui>Read Me</Ui> explains every column, with
+          examples. Fill in <Ui>Datasets</Ui> and <Ui>Data Elements</Ui>, one row per record; you can leave one of them empty.
+        </li>
+        <li>
+          In a dataset’s Data Elements column, write the names of its data elements, separated by semicolons. Those already in
+          the Metadata Repository need no row of their own.
+        </li>
+        <li>
+          Upload the file to see everything in it before anything is added. If a row has a problem, the preview says where it
+          is and what to fix: correct it in Excel, save, and upload the file again.
+        </li>
+        <li>The whole file is added, or nothing. <Ui>Add to Repository</Ui> shows once every row is right.</li>
+        <li>
+          Download a new template after you change divisions or metadata lists, so its dropdowns offer the values you have now.
+        </li>
+        <li>One file can hold up to 200 datasets and 1,000 data elements, and be up to 4 MB.</li>
       </List>
     </Section>
 

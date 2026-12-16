@@ -726,7 +726,7 @@ An access request isn't a submission. When this is built, `approval_items.subjec
 | A ticket's history | `approval_tickets.submitted_at`, `approval_decisions` and `approval_events`, newest first (see Ticket history) |
 | Governance panel: submitted by and their division, submitted date | The record's oldest published submission and its approval ticket, which keeps the division the submitter was in then |
 | Governance panel: data steward, data owner, metadata specialist, approved date | The record's newest published submission: who approved each step of its ticket, and when |
-| Whether a ticket is a manual entry (PRD AP-51) | Its submitter is also the metadata specialist who approved it, at the same moment: `decided_at` equals `submitted_at`. A council's only member can approve their own submission too (AP-16), but always later. Its `type` is `Submission`, and every step and decision names the person who entered it |
+| Whether a ticket is a manual entry, Bulk Upload included (PRD AP-51) | Its submitter is also the metadata specialist who approved it, at the same moment: `decided_at` equals `submitted_at`. A council's only member can approve their own submission too (AP-16), but always later. Its `type` is `Submission`, and every step and decision names the person who entered it |
 | Approvers and data stewards in Add Metadata | `divisions`, through the owner division of the dataset and of each new data element |
 | "New" tag in Add Metadata | Data elements created in that form |
 | Number on the Load Draft button | Count of that user's `metadata_drafts` |

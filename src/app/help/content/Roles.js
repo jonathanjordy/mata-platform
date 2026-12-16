@@ -120,7 +120,7 @@ const Roles = () => (
         <li>If one person is both steward and owner of a division, they approve twice: once in each role.</li>
         <li>
           What a platform administrator adds or edits through Configure Metadata goes through the same approval as anyone
-          else’s. Only Manual Entry in the Admin Panel skips it.
+          else’s. Only Manual Entry in the Admin Panel, with its Bulk Upload, skips it.
         </li>
         <li>
           Who approves isn’t a setting. It is always the owner division’s steward and owner, then a metadata specialist. See{' '}

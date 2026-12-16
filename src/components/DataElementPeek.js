@@ -79,14 +79,22 @@ const DataElementPeek = ({ element, trigger, badge = null, footer = null, open, 
 
           <FieldGroup title="Privacy and Retention">
             <Field label="Confidentiality Level">
-              <span className={`badge badge-c${element.confidentialityLevel.slice(-1)}`}>
-                {element.confidentialityLevel}
-              </span>
+              {element.confidentialityLevel ? (
+                <span className={`badge badge-c${element.confidentialityLevel.slice(-1)}`}>
+                  {element.confidentialityLevel}
+                </span>
+              ) : (
+                <Value />
+              )}
             </Field>
             <Field label="Is PII">
-              <span className={`font-medium ${element.isPII ? 'text-red-600' : 'text-green-700'}`}>
-                {element.isPII ? 'Contains PII' : 'Non PII'}
-              </span>
+              {element.isPII === null ? (
+                <Value />
+              ) : (
+                <span className={`font-medium ${element.isPII ? 'text-red-600' : 'text-green-700'}`}>
+                  {element.isPII ? 'Contains PII' : 'Non PII'}
+                </span>
+              )}
             </Field>
             <Field label="Data Retention" className="sm:col-span-2"><Value>{element.dataRetention}</Value></Field>
           </FieldGroup>

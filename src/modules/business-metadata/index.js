@@ -1,6 +1,12 @@
 import 'server-only';
 import { isDuplicate, lockFor, query, transaction } from '@/lib/db';
-import { canEditMetadata, canSubmitMetadata, getDivisions as getAllDivisions, isPlatformAdministrator } from '@/modules/admin';
+import {
+  canEditMetadata,
+  canSubmitMetadata,
+  getDivisions as getAllDivisions,
+  getFormOptions,
+  isPlatformAdministrator,
+} from '@/modules/admin';
 import {
   createApprovedTickets,
   createElementEditTicket,
@@ -11,6 +17,8 @@ import {
   resubmitElementEditTicket,
   resubmitSubmission,
 } from '@/modules/approvals';
+import { checkRows, readWorkbook, writeTemplate } from './bulkUpload';
+import { SHEETS } from './bulkUploadFormat';
 import { DATASET_FIELDS, ELEMENT_FIELDS, fieldChanges, isChanged, nameKey, pick, validateDataset, validateElement } from './submissionFields';
 
 // The Business Metadata module's public functions: the only way the rest of the app gets its data.
@@ -582,6 +590,27 @@ const checkFilledIn = (errors, name) => {
   if (problem) throw new Error(`${name?.trim() || 'This form'} isn't finished: ${problem}`);
 };
 
+/** PRD AP-51: refuses `person` unless they may add metadata without approval. */
+const checkCanAddDirectly = async (person) => {
+  if (!(await isPlatformAdministrator(person))) throw new Error('Only platform administrators can add metadata without approval.');
+};
+
+/**
+ * Runs `work(openTickets, published)` for metadata that goes into the repository without approval (AP-51).
+ * `openTickets` opens tickets that are approved from the start and publishes what they cover, for saveDatasetForm or on
+ * its own. `published` then holds the repository ids each kind of ticket put there last: { dataset: [id],
+ * data_element: [ids] }.
+ */
+const addDirectly = (db, work) =>
+  createApprovedTickets((open) => {
+    const published = {};
+    const openTickets = (submission) =>
+      open(submission, async (approved, publishDb) => {
+        published[approved.kind] = await publishApproved(approved, publishDb);
+      });
+    return work(openTickets, published);
+  }, db);
+
 /**
  * Adds what a platform administrator typed in the Admin Panel's Manual Entry straight to the repository (PRD 6.8,
  * AP-51), with `person` as its submitter and as everyone who approved it. `kind` is dataset, `form` being the Add
@@ -590,35 +619,125 @@ const checkFilledIn = (errors, name) => {
  * edits work as for any other record. Returns { id, ticketIds }, `id` being the new repository record's.
  */
 export async function addManualEntry({ kind, form }, person) {
-  if (!(await isPlatformAdministrator(person))) throw new Error('Only platform administrators can add metadata without approval.');
+  await checkCanAddDirectly(person);
   if (!['dataset', 'data_element'].includes(kind)) throw new Error('Choose to add a dataset or a data element.');
   const divisions = await getAllDivisions();
 
   return transaction(async (db) => {
     await lockFor(db, LOCK);
-    const published = {}; // What each kind of ticket put in the repository, as ids
-    const openTickets = (tickets, openDb) =>
-      createApprovedTickets(
-        tickets,
-        async (approved, publishDb) => {
-          published[approved.kind] = await publishApproved(approved, publishDb);
-        },
-        openDb,
-      );
-
-    let ticketIds;
     if (kind === 'dataset') {
       checkFilledIn(validateDataset(form), form.title);
       if (form.elements.length === 0) throw new Error('A dataset needs at least one data element.');
       form.elements.filter(({ isCustom }) => isCustom).forEach((element) => checkFilledIn(validateElement(element), element.name));
-      ticketIds = await saveDatasetForm(db, form, person, { divisions, openTickets });
     } else {
       checkFilledIn(validateElement(form), form.name);
       await checkNames(db, [{ name: form.name }]);
-      const element = await saveNewElement(db, form, { ids: await listIds(db), divisions });
-      ticketIds = await openTickets({ submittedBy: person, newElements: [element] }, db);
     }
-    return { id: text(published[kind][0]), ticketIds };
+    return addDirectly(db, async (openTickets, published) => {
+      const ticketIds =
+        kind === 'dataset'
+          ? await saveDatasetForm(db, form, person, { divisions, openTickets })
+          : await openTickets({ submittedBy: person, newElements: [await saveNewElement(db, form, { ids: await listIds(db), divisions })] });
+      return { id: text(published[kind][0]), ticketIds };
+    });
+  });
+}
+
+// ---------- Bulk upload ----------
+
+// Manual Entry for many records at once, from an Excel file (PRD 6.8). The file is read and checked twice: for the
+// preview, and again when it is added, so what is saved is what the file says and the repository is as it is then.
+
+/** The bulk upload template, as the bytes of an Excel workbook. */
+export async function getBulkUploadTemplate(person) {
+  await checkCanAddDirectly(person);
+  return writeTemplate({ options: await getFormOptions(), divisions: await getDivisions() });
+}
+
+/**
+ * Reads the uploaded workbook `data` (its bytes) and what forms offer now. Returns { sheets, check }: `check(db)` checks
+ * every row against the repository (see checkRows).
+ */
+const openUpload = async (data) => {
+  const sheets = await readWorkbook(data);
+  const offered = { options: await getFormOptions(), divisions: await getDivisions() };
+  const check = async (db) => {
+    const repository = {
+      elements: (await db.query('SELECT id, name FROM data_elements')).map(({ id, name }) => ({ id: text(id), name })),
+      datasetTitles: (await db.query(`SELECT title FROM datasets WHERE status = 'active'`)).map(({ title }) => title),
+    };
+    return checkRows(sheets, { ...offered, repository });
+  };
+  return { sheets, check };
+};
+
+/**
+ * What an uploaded file would add, for the preview: { datasets, elements, extraColumns }, the first two as checkRows
+ * gives them and `extraColumns` the columns Mata leaves out, as [{ sheet, columns }]. Saves nothing.
+ */
+export async function previewBulkUpload(data, person) {
+  await checkCanAddDirectly(person);
+  const { sheets, check } = await openUpload(data);
+  const { datasets, elements } = await check(read);
+  return {
+    datasets,
+    elements,
+    extraColumns: Object.entries(sheets)
+      .filter(([, { extraColumns }]) => extraColumns.length)
+      .map(([key, { extraColumns }]) => ({ sheet: SHEETS[key], columns: extraColumns })),
+  };
+}
+
+/**
+ * Adds everything in an uploaded file straight to the repository, as Manual Entry does (PRD AP-51): all of it, or
+ * nothing when any row has a problem. Each dataset gets its tickets in the order of the file. A new data element goes
+ * with the first dataset that lists it, and later ones pick it from the repository; those no dataset lists share one
+ * ticket. Returns { datasets, elements, ticketIds }, the first two as amounts.
+ */
+export async function addBulkUpload(data, person) {
+  await checkCanAddDirectly(person);
+  const divisions = await getAllDivisions();
+  const { check } = await openUpload(data);
+
+  return transaction(async (db) => {
+    await lockFor(db, LOCK);
+    const { datasets, elements } = await check(db);
+    for (const [sheet, rows] of [[SHEETS.datasets, datasets], [SHEETS.elements, elements]]) {
+      const wrong = rows.find(({ problems }) => problems.length);
+      if (wrong) {
+        throw new Error(`Nothing was added, because Mata has changed since the preview. ${sheet}, row ${wrong.row}: ${wrong.problems[0].message} Choose the file again to check every row.`);
+      }
+    }
+
+    const ticketIds = await addDirectly(db, async (openTickets, published) => {
+      const opened = [];
+      const waiting = new Map(elements.map(({ form }) => [nameKey(form.name), form])); // New ones not in the repository yet
+      const added = new Map(); // New ones that are, by name: their repository id
+
+      for (const { form } of datasets) {
+        const listed = form.elements.map(({ name, isNew, id }) => {
+          const key = nameKey(name);
+          if (!isNew) return { id, name };
+          return added.has(key) ? { id: added.get(key), name } : { ...waiting.get(key), isCustom: true };
+        });
+        published.data_element = [];
+        opened.push(...(await saveDatasetForm(db, { ...form, elements: listed }, person, { divisions, openTickets })));
+        const rows = await db.query('SELECT id, name FROM data_elements WHERE id = ANY($1::int[])', [published.data_element]);
+        for (const { id, name } of rows) {
+          added.set(nameKey(name), text(id));
+          waiting.delete(nameKey(name));
+        }
+      }
+
+      if (waiting.size) {
+        const context = { ids: await listIds(db), divisions };
+        const newElements = [];
+        for (const form of waiting.values()) newElements.push(await saveNewElement(db, form, context));
+        opened.push(...(await openTickets({ submittedBy: person, newElements })));
+      }
+      return opened;
+    });
+    return { datasets: datasets.length, elements: elements.length, ticketIds };
   });
 }
 

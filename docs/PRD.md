@@ -93,7 +93,7 @@ The Data Catalog, Catalog Management and the Data Marketplace are mock-ups and a
 | Approve or reject the metadata specialist step (AP-8 to AP-11) | None: by assignment (AC-4) | — | — | — | ✓, on their own submission only as the council's single member (AP-16) | — |
 | **Admin Panel** | | | | | | |
 | Open it, and manage divisions, people, roles and the pick lists (6.8) | `admin.open` | — | — | — | — | ✓ |
-| Manual Entry: add a dataset or a data element without approval (6.8, AP-51) | `admin.open` | — | — | — | — | ✓ |
+| Manual Entry and Bulk Upload: add datasets and data elements without approval (6.8, AP-51) | `admin.open` | — | — | — | — | ✓ |
 
 - **AC-1** The roles and the permissions are fixed lists. Which role has which permission is stored in the database and changes only through a reviewed release of Mata, so every change has a reviewer and a date. Mata has no screen for it, and the app can't write it.
 - **AC-2** Every active person is a platform user without being added to anything, and a platform user can only see metadata. A deactivated person has no permissions (AD-6).
@@ -249,7 +249,7 @@ The admin panel keeps the design system's admin layout: a gray sidebar of sectio
 
 | Sidebar group | Section | What it shows |
 |---|---|---|
-| **Metadata Records** | Manual Entry | A form to add a dataset or a data element straight to the repository (below) |
+| **Metadata Records** | Manual Entry | A form to add a dataset or a data element straight to the repository, and a Bulk Upload button to add many from an Excel file (below) |
 | **People and Access** | Divisions | A table of divisions: name, data steward, data owner, and status: **Complete**, **Incomplete** (it lacks a data steward or data owner, so its approvals skip that step, AP-48) or **Hidden**. A Filter dropdown of checkboxes narrows it by status, or to divisions missing a steward or owner. Add, edit and hide. Editing a division is where its steward and owner are set |
 | | Users | A table of people: name, division, every role they hold as tags, such as "Data steward of Finance", email and status. Add, edit (email, name and division), reset a password (AD-10) and deactivate. Search by name, email, division or role, and filter with a dropdown of checkboxes by status (Active, Deactivated) and by role |
 | | Metadata Specialists | The council's members. Add from the users list, remove |
@@ -272,6 +272,19 @@ Where a platform administrator adds metadata by hand, without approval (AP-51). 
 - The checks are those of Add Metadata, unique data element names included (AP-49).
 - **Add to Repository** asks to confirm first, and says that everyone sees the record at once, that nobody is asked to approve it, and that it names the administrator as submitter and approver. Then the page says what was added, with its ticket IDs, and offers to view it or add another.
 - Leaving with something typed asks whether to discard it. There are no drafts.
+
+#### Bulk Upload (Built)
+
+Manual Entry for many records at once, from an Excel file. Its button is at the top of Manual Entry and opens a page of its own, `/admin/bulk-upload`, in two steps: **Upload File**, then **Preview and Add**. Rule AP-51 applies: no approval, and only platform administrators.
+
+- **The template** is an Excel workbook with three sheets. **Read Me** explains how to fill it in, every column with an example, and the values that can be used. **Datasets** has one row per dataset, and **Data Elements** one row per new data element. Either may be left empty. It is made when it is downloaded, so its dropdowns offer the divisions and list values forms offer at that moment.
+- **The columns** are the fields of Add Metadata (6.3). A dataset names its data elements in one cell, separated by semicolons or line breaks: each is a row of the Data Elements sheet or is already in the repository. Aliases are written the same way. Capitals and extra spaces don't matter in names and list values.
+- **The preview** shows every dataset and data element in the file, each with a quick look at all its fields. Nothing is saved yet.
+- **The checks** are those of Add Metadata, unique data element names included (AP-49). Every problem is listed with its sheet, row and column. The file is added as a whole or not at all: with any problem, the page offers to upload a corrected file instead of adding.
+- A dataset with the same title as another one is pointed out but allowed, since titles aren't unique. Columns that aren't in the template are named and left out.
+- **Add to Repository** asks to confirm first, as Manual Entry does. The server reads and checks the file again before saving, because the repository may have changed since the preview.
+- **The tickets** are those of Manual Entry: each dataset gets its own, with a linked one for its new data elements. A new data element that several datasets list goes with the first of them. Those that no dataset lists share one ticket.
+- **The limits** for one file are 200 datasets, 1,000 data elements and 4 MB.
 
 #### Rules
 
@@ -435,7 +448,7 @@ Changes to a dataset or data element already in the repository (6.2) go through 
 
 ### 7.11 Manual entries (Built)
 
-- **AP-51** What a platform administrator adds in Manual Entry (6.8) goes into the repository at once, without approval. The person who entered it is its submitter and the approver of every step: the governance panel names them as data steward, data owner and metadata specialist, whoever holds those roles in the owner division, and even when it has none. AP-16 doesn't apply. The record still belongs to the division chosen as its data owner. It gets the usual tickets, approved from the start, with **Manual Entry** as their submission type and one line of history saying it was added without approval. They are listed under the administrator's Outgoing Submission, not under their decisions. Only platform administrators can do this, and the server checks it. A later edit goes for approval like any other (7.9), and its approvers then replace the administrator's name as approver (AP-43).
+- **AP-51** What a platform administrator adds in Manual Entry (6.8), Bulk Upload included, goes into the repository at once, without approval. The person who entered it is its submitter and the approver of every step: the governance panel names them as data steward, data owner and metadata specialist, whoever holds those roles in the owner division, and even when it has none. AP-16 doesn't apply. The record still belongs to the division chosen as its data owner. It gets the usual tickets, approved from the start, with **Manual Entry** as their submission type and one line of history saying it was added without approval. They are listed under the administrator's Outgoing Submission, not under their decisions. Only platform administrators can do this, and the server checks it. A later edit goes for approval like any other (7.9), and its approvers then replace the administrator's name as approver (AP-43).
 
 ## 8. Non-functional requirements
 

@@ -21,7 +21,7 @@ export const ROLE_INFO = {
 
 export const MANUAL_ENTRY_INFO = {
   title: 'Manual Entry',
-  description: 'Add a dataset or a data element straight to the Metadata Repository. It skips approval: everyone sees it at once, with you named as its submitter and approver.',
+  description: 'Add a dataset or a data element straight to the Metadata Repository. It skips approval: everyone sees it at once, with you named as its submitter and approver. To add many, use Bulk Upload.',
 };
 
 // Every list people pick from in forms, with what it is for.

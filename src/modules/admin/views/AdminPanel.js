@@ -1,5 +1,6 @@
 import { GuardedLink } from '@/components/NavigationGuard';
-import { Building2, FilePlus2, KeyRound, Lock, Shapes, ShieldCheck, Table2, Type, Users } from 'lucide-react';
+import { Building2, FilePlus2, FileSpreadsheet, KeyRound, Lock, Shapes, ShieldCheck, Table2, Type, Users } from 'lucide-react';
+import { buttonClass } from '@/components/Button';
 import { SectionHeader } from './AdminParts';
 import DivisionsSection from './DivisionsSection';
 import ListSection from './ListSection';
@@ -123,7 +124,17 @@ const AdminPanel = ({ sectionId, data, actions, manualEntry }) => {
   } else if (section.id === 'manual-entry') {
     content = (
       <>
-        <SectionHeader title={MANUAL_ENTRY_INFO.title} description={MANUAL_ENTRY_INFO.description} />
+        <SectionHeader
+          title={MANUAL_ENTRY_INFO.title}
+          description={MANUAL_ENTRY_INFO.description}
+          action={
+            // Guarded, so a form with something typed in it can ask before it is left.
+            <GuardedLink href="/admin/bulk-upload" className={buttonClass('secondary')} data-testid="bulk-upload-button">
+              <FileSpreadsheet className="w-5 h-5 text-gray-500" aria-hidden="true" />
+              Bulk Upload
+            </GuardedLink>
+          }
+        />
         {manualEntry}
       </>
     );

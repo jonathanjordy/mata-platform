@@ -37,7 +37,7 @@ Mata is a modular monolith: one app, split into five modules that stay out of ea
 
 | Module | Owns |
 |---|---|
-| `business-metadata` | What data means: datasets, data elements, search, Configure Metadata (add new metadata, or edit what is approved), and the Admin Panel's Manual Entry form, which the page passes to the Admin module. Its page is called Metadata Repository, at `/repository` |
+| `business-metadata` | What data means: datasets, data elements, search, Configure Metadata (add new metadata, or edit what is approved), the Admin Panel's Manual Entry form, which the page passes to the Admin module, and Bulk Upload (`/admin/bulk-upload`), which reads and writes Excel files with `exceljs`. Its page is called Metadata Repository, at `/repository` |
 | `catalog` | Where data lives (technical metadata): Data Catalog, table details, Catalog Management |
 | `marketplace` | Data Marketplace |
 | `approvals` | Approval Management |

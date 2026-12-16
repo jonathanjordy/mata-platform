@@ -2,7 +2,12 @@
 
 import * as admin from '@/modules/admin';
 import { handOverSteps, releaseTickets } from '@/modules/approvals';
-import { addManualEntry as addToRepository, getUsage } from '@/modules/business-metadata';
+import {
+  addBulkUpload as addFileToRepository,
+  addManualEntry as addToRepository,
+  getUsage,
+  previewBulkUpload as previewFile,
+} from '@/modules/business-metadata';
 import { getCurrentUser } from '@/app/currentUser';
 
 // Each action returns { error } with a message for the page, or what it did. The Admin module refuses anyone who
@@ -76,4 +81,21 @@ export async function deleteListValue(input) {
 /** Manual Entry: adds { kind, form } to the repository without approval (PRD AP-51). Returns { id, ticketIds }. */
 export async function addManualEntry(input) {
   return attempt((person) => addToRepository(input, person));
+}
+
+/** The bytes of the file in a bulk upload's form data. */
+const uploadedFile = async (formData) => {
+  const file = formData.get('file');
+  if (!(file instanceof Blob)) throw new Error('Choose a file to upload.');
+  return file.arrayBuffer();
+};
+
+/** Bulk upload: what the file in `formData` would add, and what is wrong with it. Saves nothing. */
+export async function previewBulkUpload(formData) {
+  return attempt(async (person) => previewFile(await uploadedFile(formData), person));
+}
+
+/** Bulk upload: adds everything in the file without approval (PRD AP-51). Returns { datasets, elements, ticketIds }. */
+export async function addBulkUpload(formData) {
+  return attempt(async (person) => addFileToRepository(await uploadedFile(formData), person));
 }

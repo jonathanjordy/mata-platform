@@ -1109,16 +1109,16 @@ export async function createSubmissionTickets({ type = 'Submission', submittedBy
 /**
  * Opens tickets that are approved from the start, for what a platform administrator adds by hand (AP-51): the same
  * tickets as createSubmissionTickets, but `submittedBy` is also the one who approved every step, whoever the division's
- * data steward and data owner are, and even when it has none. Without a `dataset`, it opens only the data element
+ * data steward and data owner are, and even when it has none. The caller checks that the person may do this.
+ *
+ * `work(open)` adds one submission or many, all in the transaction `db`. It calls `open({ submittedBy, dataset,
+ * newElements }, publish)` for each, which returns its ticket ids; without a `dataset`, it opens only the data element
  * ticket. `publish(records, db)` is the Business Metadata module's publishApproved, as for `decide`: the records are in
- * the repository when this returns. The caller checks that the person may do this. Returns the ticket ids.
+ * the repository when `open` returns. Returns what `work` does.
  */
-export async function createApprovedTickets({ submittedBy, dataset = null, newElements }, publish, db) {
+export async function createApprovedTickets(work, db) {
   return change(async (db, tickets, at) => {
-    const submitterId = userIdOf(submittedBy);
-    const submitterDivisionId = await divisionOf(db, submitterId);
-
-    const open = async (kind, submissions) => {
+    const openTicket = async (kind, submissions, submitterId, submitterDivisionId) => {
       const ticket = await addTicket(db, { kind, type: 'Submission', submitterId, submitterDivisionId, at });
       const specialist = await addSpecialistStep(db, ticket.dbId, submitterId);
       for (const { submissionId, divisionId } of submissions) {
@@ -1134,14 +1134,23 @@ export async function createApprovedTickets({ submittedBy, dataset = null, newEl
       return ticket;
     };
 
-    const datasetTicket = dataset && (await open('dataset', [dataset]));
-    const elementTicket = newElements.length > 0 ? await open('data_element', newElements) : null;
-    if (datasetTicket && elementTicket) await link(db, datasetTicket.dbId, elementTicket.dbId);
+    return work(async ({ submittedBy, dataset = null, newElements }, publish) => {
+      const submitterId = userIdOf(submittedBy);
+      const submitterDivisionId = await divisionOf(db, submitterId);
+      const datasetTicket = dataset && (await openTicket('dataset', [dataset], submitterId, submitterDivisionId));
+      const elementTicket = newElements.length > 0 ? await openTicket('data_element', newElements, submitterId, submitterDivisionId) : null;
+      if (datasetTicket && elementTicket) await link(db, datasetTicket.dbId, elementTicket.dbId);
 
-    // Data elements first: the dataset lists them as the repository records they become (AP-12).
-    const after = await loadTickets(db);
-    for (const { id } of [elementTicket, datasetTicket].filter(Boolean)) await publish(approvedRecords(findTicket(after, id)), db);
-    return [datasetTicket?.id, elementTicket?.id].filter(Boolean);
+      // Data elements first: the dataset lists them as the repository records they become (AP-12).
+      const recordsOf = (kind, submissions) => ({
+        kind,
+        approvedAt: at,
+        records: submissions.map(({ submissionId }) => ({ recordId: submissionId, editOf: null })),
+      });
+      if (elementTicket) await publish(recordsOf('data_element', newElements), db);
+      if (datasetTicket) await publish(recordsOf('dataset', [dataset]), db);
+      return [datasetTicket?.id, elementTicket?.id].filter(Boolean);
+    });
   }, db);
 }
 
