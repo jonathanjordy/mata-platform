@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CircleCheck, CircleSlash, Pencil, Plus, UserCheck, UserX } from 'lucide-react';
+import { CircleCheck, CircleSlash, KeyRound, Pencil, Plus, UserCheck, UserX } from 'lucide-react';
 import Button from '@/components/Button';
 import { SearchSelectField, TextField } from '@/components/FormFields';
 import {
@@ -25,6 +25,8 @@ import {
   useAdminAction,
   withCounts,
 } from './AdminParts';
+import PasswordDialog from './PasswordDialog';
+import { isEmail } from '../email';
 
 /** Every role someone holds, as short labels. */
 const rolesOf = (person) => [
@@ -36,6 +38,7 @@ const rolesOf = (person) => [
 
 const PersonDialog = ({ editing, divisions, isBusy, onSave, onClose }) => {
   const person = editing === 'new' ? null : editing;
+  const [email, setEmail] = useState(person?.email ?? '');
   const [name, setName] = useState(person?.name ?? '');
   const [divisionId, setDivisionId] = useState(person?.divisionId ?? '');
   const [errors, setErrors] = useState({});
@@ -48,11 +51,13 @@ const PersonDialog = ({ editing, divisions, isBusy, onSave, onClose }) => {
 
   const submit = async () => {
     const found = {};
+    if (!email.trim()) found.email = 'Enter their email.';
+    else if (!isEmail(email)) found.email = 'Enter a full email address, such as name@company.com.';
     if (!name.trim()) found.name = 'Enter their name.';
     if (!divisionId) found.divisionId = 'Select their division.';
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    const result = await onSave({ id: person?.id, name, divisionId });
+    const result = await onSave({ id: person?.id, email, name, divisionId });
     if (result.error) setError(result.error);
     else onClose();
   };
@@ -63,8 +68,8 @@ const PersonDialog = ({ editing, divisions, isBusy, onSave, onClose }) => {
       title={person ? `Edit ${person.name}` : 'Add Person'}
       description={
         person
-          ? 'Change their name or move them to another division. Their roles are set in Divisions and in the Roles sections.'
-          : 'Add someone who uses Mata. Give them roles afterwards, in Divisions and in the Roles sections.'
+          ? 'Change their email or name, or move them to another division. Their roles are set in Divisions and in the Roles sections.'
+          : 'Add someone who uses Mata. You get a password to give them. Set their roles afterwards, in Divisions and in the Roles sections.'
       }
       error={error}
       isBusy={isBusy}
@@ -73,6 +78,19 @@ const PersonDialog = ({ editing, divisions, isBusy, onSave, onClose }) => {
       onSubmit={submit}
       testId="person-dialog"
     >
+      <TextField
+        id="person-email"
+        label="Email"
+        type="email"
+        required
+        value={email}
+        error={errors.email}
+        hint={person ? 'They sign in with this email. If you change it, they use the new one from their next sign-in.' : 'They sign in with this email.'}
+        onChange={(value) => {
+          setEmail(value);
+          setErrors((current) => ({ ...current, email: undefined }));
+        }}
+      />
       <TextField
         id="person-name"
         label="Name"
@@ -150,20 +168,38 @@ const deactivateHint = (person, currentUser) => {
   return CAN_DEACTIVATE;
 };
 
-/** PRD 6.8: everyone who uses Mata, with their division and every role they hold. */
-const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActive }) => {
+/** PRD 6.8: everyone who uses Mata, with their division, every role they hold and their email. */
+const UsersSection = ({ people, divisions, taken, currentUser, onSave, onResetPassword, onSetActive }) => {
   const { run, isBusy, message, setMessage } = useAdminAction();
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState([]);
   const [editing, setEditing] = useState(null);
   const [confirm, setConfirm] = useState(null);
+  const [made, setMade] = useState(null); // { person, password }: a password Mata just made, to pass on
 
   const shown = people.filter(
-    (person) => passesFilters(person, FILTERS, filters) && matches(query, person.name, person.division, ...rolesOf(person)),
+    (person) => passesFilters(person, FILTERS, filters) && matches(query, person.name, person.email, person.division, ...rolesOf(person)),
   );
 
-  const save = (input) =>
-    run(() => onSave(input), () => (input.id ? `Saved ${input.name}.` : `Added ${input.name.trim()}.`), { showError: false });
+  const save = async (input) => {
+    const name = input.name.trim();
+    const result = await run(() => onSave(input), () => (input.id ? `Saved ${name}.` : `Added ${name}.`), { showError: false });
+    if (result.password) setMade({ person: { name, email: input.email.trim().toLowerCase() }, password: result.password });
+    return result;
+  };
+
+  const askResetPassword = (person) =>
+    setConfirm({
+      title: `Reset ${person.name}’s password?`,
+      description:
+        'Mata makes a new password for you to give them. Their current one stops working at once, and they are signed out everywhere.',
+      label: 'Reset Password',
+      run: async () => {
+        const { password } = await run(() => onResetPassword({ id: person.id }), () => `Reset ${person.name}’s password.`);
+        setConfirm(null);
+        if (password) setMade({ person, password });
+      },
+    });
 
   const askDeactivate = (person) => {
     const groups = [
@@ -201,7 +237,7 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
     <>
       <SectionHeader
         title="Users"
-        description="Everyone who uses Mata, the division they work in, and every role they hold."
+        description="Everyone who uses Mata, the division they work in, every role they hold, and the email they sign in with."
         action={
           <Button onClick={() => setEditing('new')} data-testid="add-person-button">
             <Plus className="w-5 h-5" aria-hidden="true" />
@@ -212,7 +248,7 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
       <ActionMessage message={message} />
 
       <div className="flex flex-col lg:flex-row lg:items-center gap-4 mt-8">
-        <SearchField value={query} onChange={setQuery} placeholder="Search names, divisions or roles" label="Search people" testId="person-search" />
+        <SearchField value={query} onChange={setQuery} placeholder="Search names, emails, divisions or roles" label="Search people" testId="person-search" />
         <FilterMenu groups={withCounts(FILTERS, people)} selected={filters} onChange={setFilters} label="Filter people" testId="person-filter" />
         <ShownCount shown={shown.length} total={people.length} noun="person" many="people" />
       </div>
@@ -222,13 +258,14 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
           <th className="px-4 sm:px-6 py-4">Name</th>
           <th className="hidden md:table-cell px-6 py-4">Division</th>
           <th className="hidden lg:table-cell px-6 py-4">Roles</th>
+          <th className="hidden lg:table-cell px-6 py-4">Email</th>
           <th className="hidden sm:table-cell px-6 py-4">Status</th>
           <th className="px-2 py-4">
             <span className="sr-only">Actions</span>
           </th>
         </HeaderRow>
         <tbody className="divide-y divide-gray-100">
-          {shown.length === 0 && <EmptyRow columns={5}>No people match.</EmptyRow>}
+          {shown.length === 0 && <EmptyRow columns={6}>No people match.</EmptyRow>}
           {shown.map((person) => {
             const roles = rolesOf(person);
             return (
@@ -239,6 +276,7 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
                     {person.id === currentUser && <span className="font-normal text-gray-500"> (you)</span>}
                   </p>
                   <p className="md:hidden mt-0.5 text-xs text-gray-500">{person.division}</p>
+                  <p className="lg:hidden mt-0.5 text-xs text-gray-500 break-all">{person.email}</p>
                   {roles.length > 0 && (
                     <div className="lg:hidden flex flex-wrap gap-1.5 mt-2">
                       {roles.map((role) => (
@@ -258,6 +296,9 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
                   ) : (
                     <span className="text-sm text-gray-500">None</span>
                   )}
+                </td>
+                <td className="hidden lg:table-cell px-6 py-4 align-top text-sm text-gray-600" data-testid={`person-email-${person.id}`}>
+                  {person.email}
                 </td>
                 <td className="hidden sm:table-cell px-6 py-4 align-top">
                   {person.active ? (
@@ -281,18 +322,28 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
                   <RowMenu
                     label={`More actions for ${person.name}`}
                     testId={`person-menu-${person.id}`}
-                    actions={[
+                    actions={
                       person.active
-                        ? {
-                            id: 'deactivate',
-                            label: 'Deactivate',
-                            hint: deactivateHint(person, currentUser),
-                            icon: UserX,
-                            disabled: deactivateHint(person, currentUser) !== CAN_DEACTIVATE,
-                            onSelect: () => askDeactivate(person),
-                          }
-                        : { id: 'reactivate', label: 'Reactivate', hint: 'They can use Mata again', icon: UserCheck, onSelect: () => reactivate(person) },
-                    ]}
+                        ? [
+                            {
+                              id: 'reset-password',
+                              label: 'Reset Password',
+                              hint: person.id === currentUser ? 'You can’t reset your own' : 'Make a new password to give them',
+                              icon: KeyRound,
+                              disabled: person.id === currentUser,
+                              onSelect: () => askResetPassword(person),
+                            },
+                            {
+                              id: 'deactivate',
+                              label: 'Deactivate',
+                              hint: deactivateHint(person, currentUser),
+                              icon: UserX,
+                              disabled: deactivateHint(person, currentUser) !== CAN_DEACTIVATE,
+                              onSelect: () => askDeactivate(person),
+                            },
+                          ]
+                        : [{ id: 'reactivate', label: 'Reactivate', hint: 'They can use Mata again', icon: UserCheck, onSelect: () => reactivate(person) }]
+                    }
                   />
                 </td>
               </tr>
@@ -312,6 +363,7 @@ const UsersSection = ({ people, divisions, taken, currentUser, onSave, onSetActi
         />
       )}
       <ConfirmDialog confirm={confirm} isBusy={isBusy} onCancel={() => setConfirm(null)} />
+      {made && <PasswordDialog person={made.person} password={made.password} onClose={() => setMade(null)} />}
     </>
   );
 };

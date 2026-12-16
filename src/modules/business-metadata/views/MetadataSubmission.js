@@ -1,16 +1,21 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState, useTransition } from 'react';
-import { CircleAlert, Info, Plus } from 'lucide-react';
+import { CircleAlert, Info } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Button from '@/components/Button';
-import { SelectField, TagField, TextAreaField, TextField } from '@/components/FormFields';
 import { useNavigationGuard } from '@/components/NavigationGuard';
 import { formatSavedAt, useDrafts } from '../drafts';
-import { DATASET_FIELDS, ELEMENT_FIELDS, isChanged } from '../submissionFields';
-import AddDataElementSheet, { emptyElement, validateElement } from './AddDataElementSheet';
+import { DATASET_FIELDS, ELEMENT_FIELDS, isChanged, validateDataset } from '../submissionFields';
+import AddDataElementSheet, { emptyElement } from './AddDataElementSheet';
 import ApprovalReview from './ApprovalReview';
-import ElementsTable from './ElementsTable';
+import {
+  AddDataElementButton,
+  DatasetElements,
+  DatasetFields,
+  takenNamesFor,
+  validateDatasetElements,
+} from './DatasetFormParts';
 import { DiscardChangesDialog, EditNotice, Stepper } from './FormParts';
 import LoadDraftDialog from './LoadDraftDialog';
 import RequestSubmittedDialog from './RequestSubmittedDialog';
@@ -79,34 +84,11 @@ const recheckDraft = (draftForm, { existingElements, divisions, options }) => {
   };
 };
 
-/** The names a new data element can't take (PRD AP-49): every other data element in the repository and in the form. */
-const takenNamesFor = (id, form, existingElements) =>
-  [...existingElements, ...form.elements.filter((element) => element.isCustom)]
-    .filter((element) => element.id !== id)
-    .map(({ name }) => name);
-
 /** The problems on one step, as { field: message }. The keys are also the ids of the fields. */
-const validate = (step, form, existingElements = []) => {
-  const errors = {};
-  if (step === 1) {
-    if (!form.title.trim()) errors.title = 'Enter a dataset title.';
-    if (!form.type) errors.type = 'Select a dataset type.';
-    if (!form.ownerDivision) errors.ownerDivision = 'Select a data owner.';
-    if (!form.confidentialityLevel) errors.confidentialityLevel = 'Select a confidentiality level.';
-    if (!form.definition.trim()) errors.definition = 'Enter a definition.';
-  }
-  if (step === 2) {
-    const unavailable = form.elements.find((element) => element.unavailable);
-    const unfinished = form.elements.find(
-      (element) =>
-        element.isCustom &&
-        Object.keys(validateElement(element, takenNamesFor(element.id, form, existingElements))).length > 0
-    );
-    if (form.elements.length === 0) errors.elements = 'Add at least one data element to continue.';
-    else if (unavailable) errors.elements = `${unavailable.name} is no longer available. Remove it to continue.`;
-    else if (unfinished) errors.elements = `${unfinished.name} needs fixing. Edit it to see what is missing.`;
-  }
-  return errors;
+const validate = (step, form, existingElements) => {
+  if (step === 1) return validateDataset(form);
+  if (step === 2) return validateDatasetElements(form, existingElements);
+  return {};
 };
 
 /**
@@ -399,15 +381,7 @@ const MetadataSubmission = ({
                   <p className="mt-1 text-sm text-gray-600">{steps[step - 1].description}</p>
                 </div>
                 {step === 2 && form.elements.length > 0 && (
-                  <Button
-                    ref={addButtonRef}
-                    variant="secondary"
-                    onClick={() => setSheetOpen(true)}
-                    data-testid="add-data-element-button"
-                  >
-                    <Plus className="w-4 h-4" aria-hidden="true" />
-                    Add Data Element
-                  </Button>
+                  <AddDataElementButton ref={addButtonRef} onClick={() => setSheetOpen(true)} />
                 )}
               </div>
 
@@ -416,119 +390,24 @@ const MetadataSubmission = ({
               )}
               {step === 1 && recordEdit && <EditNotice name={recordEdit.name} kind="dataset" />}
 
-              {step === 1 && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                  <TextField
-                    {...bind('title')}
-                    label="Dataset Title"
-                    required
-                    placeholder="Daily Transaction Log"
-                    className="col-span-full"
-                    testId="dataset-title-input"
-                  />
-                  <SelectField
-                    {...bind('type')}
-                    label="Dataset Type"
-                    required
-                    placeholder="Select type"
-                    options={options.datasetTypes}
-                    testId="dataset-type-select"
-                  />
-                  <SelectField
-                    {...bind('ownerDivision')}
-                    label="Data Owner"
-                    required
-                    placeholder="Select division"
-                    options={divisions.filter((division) => division.canOwnData).map((division) => division.name)}
-                    testId="owner-division-select"
-                  />
-                  <SelectField
-                    {...bind('confidentialityLevel')}
-                    label="Confidentiality Level"
-                    required
-                    placeholder="Select level"
-                    options={options.confidentialityLevels}
-                    testId="dataset-confidentiality-select"
-                  />
-                  <TextAreaField
-                    {...bind('definition')}
-                    label="Dataset Definition"
-                    required
-                    rows={4}
-                    className="col-span-full"
-                    testId="dataset-definition-input"
-                  />
-                  <TagField
-                    {...bind('aliases')}
-                    label="Dataset Aliases"
-                    hint="Other names people use for it. Press Enter after each one."
-                    className="col-span-full"
-                    testId="dataset-alias-input"
-                    tagTestId="alias-pill"
-                  />
-                </div>
-              )}
+              {step === 1 && <DatasetFields bind={bind} divisions={divisions} options={options} />}
 
-              {step === 2 &&
-                (form.elements.length > 0 ? (
-                  <div id="elements" tabIndex={-1} className="outline-none" aria-describedby={errors.elements ? 'elements-message' : undefined}>
-                    <ElementsTable
-                      elements={form.elements}
-                      onRemove={(id) => {
-                        update('elements', form.elements.filter((element) => element.id !== id));
-                        setErrors((current) => ({ ...current, elements: undefined }));
-                      }}
-                      onEdit={(element) => {
-                        setEditingElement(element);
-                        setSheetOpen(true);
-                      }}
-                      states={editing?.states}
-                      changes={changes?.elements}
-                      takenNamesFor={(id) => takenNamesFor(id, form, existingElements)}
-                    />
-                    {errors.elements && (
-                      <p
-                        id="elements-message"
-                        className="flex items-center gap-1.5 mt-3 text-xs font-medium text-red-600"
-                        data-testid="elements-error"
-                      >
-                        <CircleAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        {errors.elements}
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <div
-                    className={`px-6 py-12 text-center border border-dashed rounded-lg ${
-                      errors.elements ? 'border-red-600' : 'border-gray-300'
-                    }`}
-                  >
-                    <p className="text-sm font-medium text-[#1A1A1A]">No data elements yet</p>
-                    <p className="mt-1 mb-6 text-sm text-gray-600">
-                      Customer ID or Account Balance, for example.
-                    </p>
-                    <Button
-                      ref={addButtonRef}
-                      id="elements"
-                      variant="secondary"
-                      onClick={() => setSheetOpen(true)}
-                      aria-describedby={errors.elements ? 'elements-message' : undefined}
-                      data-testid="add-data-element-button"
-                    >
-                      <Plus className="w-4 h-4" aria-hidden="true" />
-                      Add Data Element
-                    </Button>
-                    {errors.elements && (
-                      <p
-                        id="elements-message"
-                        className="flex items-center justify-center gap-1.5 mt-4 text-xs font-medium text-red-600"
-                      >
-                        <CircleAlert className="w-3.5 h-3.5" aria-hidden="true" />
-                        {errors.elements}
-                      </p>
-                    )}
-                  </div>
-                ))}
+              {step === 2 && (
+                <DatasetElements
+                  elements={form.elements}
+                  error={errors.elements}
+                  onAdd={() => setSheetOpen(true)}
+                  addButtonRef={addButtonRef}
+                  onRemove={(id) => update('elements', form.elements.filter((element) => element.id !== id))}
+                  onEdit={(element) => {
+                    setEditingElement(element);
+                    setSheetOpen(true);
+                  }}
+                  states={editing?.states}
+                  changes={changes?.elements}
+                  takenNamesFor={(id) => takenNamesFor(id, form, existingElements)}
+                />
+              )}
 
               {step === 3 && (
                 <ApprovalReview

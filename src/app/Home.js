@@ -7,7 +7,7 @@ const Home = ({ stats }) => {
         {/* Logo Placeholder */}
         <div className="flex justify-center" data-testid="logo-container">
           <div className="w-24 h-24 bg-[#A7D129] rounded-2xl flex items-center justify-center">
-            <span className="text-4xl font-bold text-[#1A1A1A]">Γ</span>
+            <span className="text-4xl font-bold text-[#1A1A1A]">M</span>
           </div>
         </div>
 

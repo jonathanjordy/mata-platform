@@ -18,7 +18,7 @@ export default async function EditDatasetPage({ params }) {
   const dataset = await getDatasetForEdit(id);
   if (!dataset) notFound();
 
-  const blocker = await getEditBlocker(id, await getCurrentUser());
+  const blocker = await getEditBlocker('dataset', dataset.id, await getCurrentUser());
   if (blocker) {
     return <EditUnavailable name={dataset.name} kind="dataset" backHref={`/repository/dataset/${id}`} {...blocker} />;
   }

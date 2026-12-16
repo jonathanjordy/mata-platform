@@ -41,8 +41,8 @@ const Layout = ({ headerExtra, children }) => {
 
   const isActive = (path) => pathname === path || pathname.startsWith(path + '/');
 
-  // Help has its own header and topic list (src/app/help), and opens in a tab of its own.
-  if (isActive('/help')) return children;
+  // Help has its own header and topic list (src/app/help), and opens in a tab of its own. Login has neither.
+  if (isActive('/help') || isActive('/login')) return children;
 
   return (
     <NavigationGuardProvider>

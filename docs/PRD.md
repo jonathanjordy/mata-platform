@@ -17,7 +17,7 @@ It brings three things together that usually live apart:
 - **A data catalog** with the technical side: the databases, tables and columns where the data is stored, collected by scanning the organization's systems.
 - **A data marketplace**, where employees browse approved datasets and request access to them.
 
-Nothing enters the repository without approval. Every new dataset and data element is reviewed by the division that owns it and then by a council of metadata specialists, so what people find in Mata can be trusted.
+Nothing enters the repository without approval. Every new dataset and data element is reviewed by the division that owns it and then by a council of metadata specialists, so what people find in Mata can be trusted. The one exception is what a platform administrator adds by hand, which always names them as the one who submitted and approved it. (AP-51)
 
 ## 2. The problem
 
@@ -63,9 +63,9 @@ In any large organization, data is spread over many systems and owned by many di
 | **Data steward** | One person per division, looking after its data day to day | Adds and edits metadata. First approver for their division's datasets and data elements |
 | **Data owner** | The head of the division, accountable for its data | Adds and edits metadata. Second approver for their division |
 | **Metadata specialist** | A council of several people who look after the whole repository | Adds and edits metadata. Final approver: checks quality, consistency and duplicates across divisions. Any one of them can decide |
-| **Platform administrator** | Mata administrator | Manages divisions, users, roles and the lists people pick from, in the Admin Panel (6.8) |
+| **Platform administrator** | Mata administrator | Adds and edits metadata, approved like anyone else's (AP-52). Manages divisions, users, roles and the lists people pick from, and can add metadata by hand without approval, in the Admin Panel (6.8) |
 
-Data stewards, data owners and metadata specialists are called **data stewards and above** in this document. Whoever sends a submission or an edit is called its submitter in section 7; that is always one of them, not a role of its own.
+Data stewards, data owners and metadata specialists are called **data stewards and above** in this document. Whoever sends a submission or an edit is called its submitter in section 7; that is always one of them or a platform administrator, not a role of its own.
 
 A division can be chosen as the owner of a dataset or data element only if it has both a data steward and a data owner.
 
@@ -83,26 +83,27 @@ The Data Catalog, Catalog Management and the Data Marketplace are mock-ups and a
 | Search, and the quick look on results | `metadata.view` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Browse the Metadata Repository, dataset and data element pages | `metadata.view` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Configure Metadata** | | | | | | |
-| Add Metadata: a new dataset and its data elements, with drafts (6.3) | `metadata.submit` | — | ✓ | ✓ | ✓ | — |
-| Edit Metadata: change an approved dataset or data element (6.2, 7.9) | `metadata.edit` | — | ✓ | ✓ | ✓ | — |
+| Add Metadata: a new dataset and its data elements, with drafts (6.3) | `metadata.submit` | — | ✓ | ✓ | ✓ | ✓ |
+| Edit Metadata: change an approved dataset or data element (6.2, 7.9) | `metadata.edit` | — | ✓ | ✓ | ✓ | ✓ |
 | **Approval Management** | | | | | | |
-| Open Approval Management (6.4) | `approvals.open` | — | ✓ | ✓ | ✓ | — |
-| Follow, retract, edit, resubmit and archive the tickets they sent (AP-30 to AP-40) | `metadata.submit` | — | ✓ | ✓ | ✓ | — |
+| Open Approval Management (6.4) | `approvals.open` | — | ✓ | ✓ | ✓ | ✓ |
+| Follow, retract, edit, resubmit and archive the tickets they sent (AP-30 to AP-40) | `metadata.submit` | — | ✓ | ✓ | ✓ | ✓ |
 | Approve or reject the data steward step (AP-5) | None: by assignment (AC-4) | — | Own division only | — | — | — |
 | Approve or reject the data owner step (AP-5) | None: by assignment (AC-4) | — | — | Own division only | — | — |
 | Approve or reject the metadata specialist step (AP-8 to AP-11) | None: by assignment (AC-4) | — | — | — | ✓, never on their own submission (AP-16) | — |
 | **Admin Panel** | | | | | | |
 | Open it, and manage divisions, people, roles and the pick lists (6.8) | `admin.open` | — | — | — | — | ✓ |
+| Manual Entry: add a dataset or a data element without approval (6.8, AP-51) | `admin.open` | — | — | — | — | ✓ |
 
 - **AC-1** The roles and the permissions are fixed lists. Which role has which permission is stored in the database and changes only through a reviewed release of Mata, so every change has a reviewer and a date. Mata has no screen for it, and the app can't write it.
 - **AC-2** Every active person is a platform user without being added to anything, and a platform user can only see metadata. A deactivated person has no permissions (AD-6).
-- **AC-3** Roles add up: someone who holds two roles can do what either allows. A platform administrator who should also submit, edit or approve needs one of the data steward and above roles as well.
-- **AC-4** Approving isn't a permission. Who decides on a step follows section 7: the division's data steward and data owner, any metadata specialist, and never on one's own submission.
+- **AC-3** Roles add up: someone who holds two roles can do what either allows. A platform administrator can add and edit metadata, but one who should also approve needs one of the data steward and above roles as well.
+- **AC-4** Approving isn't a permission. Who decides on a step follows section 7: the division's data steward and data owner, any metadata specialist, and never on one's own submission. Manual Entry is the one exception (AP-51).
 - **AC-5** Every page and every action checks the permission on the server. People don't see what they can't use: platform users see no Configure Metadata button, and the Approval Management and Admin Panel menu items are hidden from those without them. Opening such a page by its link says so and names who to ask, as the Admin Panel does (AD-1).
 - **AC-6** The platform administrator role always has `admin.open`, so administrators can't lock themselves out (AD-1).
 - **AC-7** Every change to who holds a role is recorded: who made it, when, and what it was before and after. This includes changing a division's data steward or data owner.
 
-Until this is enforced in full, Mata works like this: `metadata.submit` and `metadata.edit` are checked on the server, and Configure Metadata shows Add Metadata and Edit Metadata locked to platform users instead of hiding the button (6.2); opening Add Metadata by its link says who can add metadata. Anyone can still open Approval Management. The temporary user switcher in the header stays open to everyone until login is built.
+Until this is enforced in full, Mata works like this: `metadata.submit` and `metadata.edit` are checked on the server, and Configure Metadata shows Add Metadata and Edit Metadata locked to platform users instead of hiding the button (6.2); opening Add Metadata by its link says who can add metadata. Anyone can still open Approval Management.
 
 ## 5. Key terms
 
@@ -144,15 +145,18 @@ The business metadata, at `/repository`.
   - **Sort** offers name A to Z (the default), name Z to A, and last updated newest or oldest first. Items updated on the same day stay in name order. The sort applies to both lists.
   - **Filters** opens a row of dropdowns, one per column with a fixed set of values: Type, Data Owner and Confidentiality for datasets; Data Type, Data Domain, Data Owner and Confidentiality for data elements. Each is a list of checkboxes with how many items each value would show, as on the search page. Values picked in one filter are alternatives; different filters must all hold. Switching lists clears the filters.
   - The tab, sort and filters are kept in the URL, so a sorted and filtered list can be shared; the search text and page are not. A line above the table says how many items are shown.
+  - **Pages:** long lists are split into pages of 8 items, or 16, 24 or 50 if the person picks that.
 - A long definition is cut short in the table; clicking it shows all of it without opening the record.
 - **Dataset detail:** description, type, aliases, confidentiality, the data elements it contains, and a governance panel with who owns and stewards it and who submitted and approved it.
 - **Data element detail:** definition, aliases, example, data type and length, PII, confidentiality, domain, owner and producer division, the datasets that use it (with each one's type, data owner and confidentiality), and operational metadata: business logic, formulation, data retention, backup, restore and logs criteria, and SLA rules.
 - **Configure Metadata,** the button at the top of the page, asks whether to add or edit. **Add Metadata** opens the form in 6.3. **Edit Metadata** asks whether to change a dataset or a data element, then which one, searchable by name. One whose changes are already waiting for approval names that ticket and can't be picked (AP-44). For anyone who can't add or edit (4.1), Add Metadata or Edit Metadata is shown but locked, and says who can.
 - Records are edited only through Configure Metadata: a record's own page has no edit button.
 - Everything a record shows comes from its submission and its approval ticket (AP-28): the fields as the form filled them in, **Last Updated** from the day the ticket was approved, and the governance panel from who submitted and approved it. The repository uses the form's own field names, such as `title` and `ownerDivision` for a dataset.
-- Planned: Archive on records, and full pagination.
+- Planned: Archive on records.
 
-#### Editing approved metadata (Built)
+#### Editing approved metadata (Built, switched off)
+
+**Under development since 16 Dec 2026:** Edit Metadata is shown in Configure Metadata but can't be picked, for anyone, and the edit pages and the server refuse new edits, until the fixes in [TODO.md](TODO.md) are done. What follows is how it works once it is back.
 
 An edit changes a dataset or data element already in the repository. It goes for approval like a new submission (7.9), and the repository shows the record unchanged until it is approved.
 
@@ -174,9 +178,9 @@ Rules:
 - A dataset must contain at least one data element, new or existing.
 - A data element can't be submitted on its own, without a dataset.
 - Only approved data elements can be picked.
-- Only data stewards, data owners and metadata specialists can add metadata (`metadata.submit`, 4.1). The server refuses anyone else, and the page says who can.
+- Only data stewards, data owners, metadata specialists and platform administrators can add metadata (`metadata.submit`, 4.1). The server refuses anyone else, and the page says who can.
 - A new data element's name must not be taken: not by a data element in the repository, nor by another new one in the same form. Case and extra spaces don't count. Data elements waiting in other submissions aren't checked; the metadata specialist catches those (AP-49).
-- Leaving an unfinished form offers to save it as a draft, and Load Draft brings it back. Drafts are saved in Mata for the person who saved them, so they find them on any computer. Until login exists, that person is whoever the user switcher names.
+- Leaving an unfinished form offers to save it as a draft, and Load Draft brings it back. Drafts are saved in Mata for the person who saved them, so they find them on any computer.
 - A draft keeps no approvers. When it is opened, everything is checked again against what Mata offers now: a choice that is no longer offered, such as a hidden division or list value, goes back to "Select …", so the form asks for it again. A data element picked from the repository that isn't there any more stays in the list, struck through and marked **No longer available**; it can only be removed, and step 2 can't be left until it is. A new data element with a problem is marked **Needs fixing**. Who approves is looked up again on the review step and when the form is sent.
 - Submitting creates the approval tickets described in section 7 and shows their IDs.
 
@@ -186,7 +190,6 @@ Rules:
 - **Incoming Approval:** the tickets waiting for your decision, and the ones you already decided.
 - Each ticket in the list shows its ID, whether it is a dataset (DS) or data element (DE) ticket, and one short status. Opening a ticket shows everything else.
 - **Ticket page:** the approval chain per division, every item with where it is and why it was rejected, Approve and Reject for the person whose turn it is (inside each item's Review pop-up, AP-29), the items waiting for you marked as such, an Actions menu for the submitter (Retract, Edit, Archive, AP-30 to AP-33), and the dataset's data elements. A data element from the repository opens its page in a new tab; a new one, not in the repository yet, opens in a quick-look pop-up. The full history opens in a pop-up.
-- Until login is built, a temporary switcher in the header, styled to look out of place, sets who is "logged in". Approval Management and Add Metadata act as that person. It is a development tool and goes away with login.
 - **Edit submission:** Edit in the Actions menu opens the submission in the Add Metadata steps, with each item's approval progress, change tags and a Resubmit button (AP-34 to AP-40).
 
 ### 6.5 Data Catalog (Built on sample data)
@@ -223,7 +226,7 @@ The Admin Panel's settings are kept in the database, and every change of who hol
 | Setting | What an administrator changes | Used by |
 |---|---|---|
 | **Divisions** | Add, rename or hide a division. Set its data steward and data owner | Owner and producer pickers in Add Metadata; who approves (AP-5) |
-| **Users** | Add a person, set their division, deactivate them | Every role below; the people shown on tickets; the division someone submits from |
+| **Users** | Add a person with their email, set their division, reset their password, deactivate them | Every role below; the people shown on tickets; the division someone submits from |
 | **Data steward** | One per division, set on the division | First approval step (AP-5) |
 | **Data owner (head of division)** | One per division, set on the division | Second approval step (AP-5) |
 | **Metadata specialist council** | Add or remove members | Final approval step (AP-8 to AP-11) |
@@ -232,7 +235,6 @@ The Admin Panel's settings are kept in the database, and every change of who hol
 | **Data types** | String, Integer, Decimal, DateTime, Boolean | Data element form |
 | **Dataset types** | Dashboard, Table, View, Report | Dataset form; repository |
 | **Confidentiality levels** | C1 to C4, each with a name and a description of when to use it | Dataset and data element forms; badges everywhere |
-| **Data element categories** | Such as Identifier. Data elements have no category for now, so nothing uses this list yet | Nothing yet |
 
 **Not configurable,** on purpose:
 
@@ -247,28 +249,42 @@ The admin panel keeps the design system's admin layout: a gray sidebar of sectio
 
 | Sidebar group | Section | What it shows |
 |---|---|---|
-| **Organization** | Divisions | A table of divisions: name, data steward, data owner, and status: **Complete**, **Incomplete** (it lacks a data steward or data owner, so its approvals skip that step, AP-48) or **Hidden**. A Filter dropdown of checkboxes narrows it by status, or to divisions missing a steward or owner. Add, edit and hide. Editing a division is where its steward and owner are set |
-| | Users | A table of people: name, division, and every role they hold as tags, such as "Data steward of Finance". Add, edit (name and division) and deactivate. Search by name, division or role, and filter with a dropdown of checkboxes by status (Active, Deactivated) and by role |
-| **Roles** | Metadata Specialists | The council's members. Add from the users list, remove |
+| **Metadata Records** | Manual Entry | A form to add a dataset or a data element straight to the repository (below) |
+| **People and Access** | Divisions | A table of divisions: name, data steward, data owner, and status: **Complete**, **Incomplete** (it lacks a data steward or data owner, so its approvals skip that step, AP-48) or **Hidden**. A Filter dropdown of checkboxes narrows it by status, or to divisions missing a steward or owner. Add, edit and hide. Editing a division is where its steward and owner are set |
+| | Users | A table of people: name, division, every role they hold as tags, such as "Data steward of Finance", email and status. Add, edit (email, name and division), reset a password (AD-10) and deactivate. Search by name, email, division or role, and filter with a dropdown of checkboxes by status (Active, Deactivated) and by role |
+| | Metadata Specialists | The council's members. Add from the users list, remove |
 | | Platform Administrators | Members. Add, remove |
-| **Metadata Lists** | Data Domains, Data Types, Dataset Types, Confidentiality Levels, Data Element Categories | One section per list, all alike: values in order, each with how many records use it. Add, rename, hide or delete (AD-5). Reorder by dragging a value's six-dot handle, or with the arrow keys |
+| **Metadata Lists** | Data Domains, Data Types, Dataset Types, Confidentiality Levels | One section per list, all alike: values in order, each with how many records use it. Add, rename, hide or delete (AD-5). Reorder by dragging a value's six-dot handle, or with the arrow keys |
 
-Data steward and data owner have no Roles section of their own: they belong to a division, so they are set on the Divisions section. The Users table shows them, so it is still easy to see everything one person holds.
+Data steward and data owner have no section of their own: they belong to a division, so they are set on the Divisions section. The Users table shows them, so it is still easy to see everything one person holds.
 
-Account settings and a person's own profile are not admin settings. They go in a menu under the person's name in the header once login exists.
+Account settings and a person's own profile are not admin settings. They will go in the menu under the person's name in the header, which for now holds only Sign out.
 
 Each section shows what its changes do before they happen: editing a division says how many waiting steps will move to the new person (AD-3), and removing a metadata specialist says how many tickets will be released (AD-4). An action that a rule forbids is shown greyed out, with the reason.
+
+#### Manual Entry (Built)
+
+Where a platform administrator adds metadata by hand, without approval (AP-51). It sits at the top of the menu; the Admin Panel still opens on Divisions.
+
+- A toggle switches between **Dataset** and **Data Element**. Each form keeps what was typed while the other one shows.
+- **Dataset** asks for the same fields as Add Metadata (6.3), on one page: the dataset's information, then its data elements, picked from the repository or new. It needs at least one.
+- **Data Element** adds one data element on its own, without a dataset. Add Metadata can't do this.
+- The checks are those of Add Metadata, unique data element names included (AP-49).
+- **Add to Repository** asks to confirm first, and says that everyone sees the record at once, that nobody is asked to approve it, and that it names the administrator as submitter and approver. Then the page says what was added, with its ticket IDs, and offers to view it or add another.
+- Leaving with something typed asks whether to discard it. There are no drafts.
 
 #### Rules
 
 - **AD-1** Only platform administrators can open the admin panel; anyone else is told who the administrators are. There is always at least one: the last one can't be removed or deactivated, and nobody can remove or deactivate themselves.
 - **AD-2** Each division has at most one data steward and one data owner. One person can hold roles in several divisions, and can be both steward and owner of the same division (AP-17). A division with both is **Complete**; one without both is **Incomplete**, and can still own data: its approvals skip the missing step (AP-48). Once set, a data steward or data owner can be replaced but not removed, so waiting steps always have someone; to stop a division owning data, hide it. The steward and owner pickers are searchable dropdowns, by name or division, and list the division's own people first. Every person and division picker in the Admin Panel can be searched the same way.
-- **AD-3** When a division's data steward or data owner changes, every step waiting for the old one moves to the new one, so no ticket gets stuck with someone who left the role. Decisions already made stay with whoever made them. The ticket history records the move. If the new person submitted the ticket, their step isn't approved automatically (AP-13 applies only when a ticket is submitted or resubmitted): it waits for them to approve it like any other (decided 14 Dec 2026).
-- **AD-4** When someone leaves the metadata specialist council, the tickets they took (AP-11) are released, so any other specialist can take them. Their decisions stay. The council always keeps at least one member.
-- **AD-5** A list value or division that records already use can't be deleted, only hidden: hidden values disappear from new picks but still show on the records that have them, including when such a record is edited. A value nobody uses can be deleted. A list always keeps at least one value people can pick.
+- **AD-3** When a division's data steward or data owner changes, every step waiting for the old one moves to the new one, so no ticket gets stuck with someone who left the role. Decisions already made stay with whoever made them. The ticket history records the move. The change of role and the moved steps are saved together, or not at all. If the new person submitted the ticket, their step isn't approved automatically (AP-13 applies only when a ticket is submitted or resubmitted): it waits for them to approve it like any other (decided 14 Dec 2026).
+- **AD-4** When someone leaves the metadata specialist council, the tickets they took (AP-11) are released, so any other specialist can take them. Their decisions stay. Leaving and the release are saved together, or not at all. The council always keeps at least one member.
+- **AD-5** A list value or division that records already use can't be deleted, only hidden: hidden values disappear from new picks but still show on the records that have them, including when such a record is edited. The server checks this too: it refuses a hidden list value unless the record already had it, and refuses a hidden division as a data owner. A value nobody uses can be deleted. A list always keeps at least one value people can pick.
 - **AD-6** People are deactivated, never deleted, so tickets and history keep their names. Someone who is a division's data steward or data owner can't be deactivated until the division has someone else in that role. Deactivating takes them off the metadata specialist council (AD-4 applies) and the administrator groups; reactivating doesn't give those back.
 - **AD-7** Renaming a division, a list value or a person renames them everywhere they appear, ticket histories included, because records point at them rather than copy their name. Names stay unique within their list, ignoring case and spaces around them.
 - **AD-8** There are exactly four confidentiality levels, one per badge color in the design system. Their names and descriptions can change, and forms show both, such as "C4 · Restricted". Adding a fifth needs a new badge color first; none can be deleted.
+- **AD-9** Everyone has an email of their own, which they sign in with (6.10). The administrator enters it when adding a person, and can change it later. No two people share one, deactivated people included, and capitals don't matter.
+- **AD-10** Mata makes a random password when an administrator adds someone, or chooses Reset Password for them, and shows it once for the administrator to pass on. Whoever signs in with it must choose their own password (at least 8 characters, and not the same one) before anything else opens. A new password of either kind ends every session opened with the old one. Administrators can't reset their own: another one does.
 
 ### 6.9 Help (Built)
 
@@ -277,6 +293,15 @@ User documentation, at `/help`. **Help** at the bottom of the navigation menu op
 - Help has its own header and a list of topics on the left, grouped as Getting started (What is Mata, Key terms), Metadata (Datasets and data elements, Ownership and stewardship), People and access (Roles and permissions), Workflows (Finding metadata, Adding metadata, How approval works) and Administration (Admin Panel). A search box filters the topics.
 - Each topic has a list of its sections beside it on wide screens, links to the previous and next topic, and diagrams where a picture explains more than words.
 - The lists a topic names, such as data domains and confidentiality levels, come from the Admin Panel, so they stay true to it.
+
+### 6.10 Sign-in (Built)
+
+- Every page asks for an email and password first, Help included, then opens the page the person came for.
+- The email is the one the Admin Panel shows for the person (AD-9); capitals don't matter. The password is kept by Mata, only as a hash.
+- A wrong email and a wrong password get the same message, so it doesn't give away who is in Mata. Deactivated people (AD-6) can't sign in, and lose access at once if they were signed in.
+- The header shows who is signed in ("Signed in as Ani Wijaya"). Clicking the name opens a menu with Sign out. Signing out from an unfinished form offers to save a draft first (6.3). A sign-in lasts 7 days.
+- Someone whose password Mata made, or the first administrator of a new install, chooses their own right after signing in (AD-10).
+- Not built yet: changing one's own password at any other time ([TODO.md](TODO.md), Passwords).
 
 ## 7. Approval workflow
 
@@ -338,6 +363,7 @@ flowchart LR
 - **AP-15** The data owner step is never automatic, even when the submitter is that data owner.
 - **AP-16** A metadata specialist can't take a ticket they submitted. Another specialist has to.
 - **AP-17** If one person is both the steward and the owner of a division, they approve twice.
+- **AP-52** What a platform administrator sends through Add Metadata or Edit Metadata is approved like anyone else's: by the owner division's data steward and data owner, then a metadata specialist. Being an administrator skips no step and approves none. If they also hold one of those roles, AP-13 to AP-17 apply to them as to anyone. Only Manual Entry goes without approval (AP-51).
 
 ### 7.5 Rejection and resubmission
 
@@ -387,11 +413,13 @@ The Finance data steward submits the dataset Monthly Receivables Report, owned b
 
 Archival, unarchival and deletion of datasets and data elements, and access requests from the marketplace, will also go through Approval Management. Who approves them is not decided yet (section 10). If such a request is rejected, the record stays as it was.
 
-### 7.9 Edits of approved records (Built)
+### 7.9 Edits of approved records (Built, switched off)
+
+New edits can't be started for now (6.2). Edit tickets sent before that still go through approval.
 
 Changes to a dataset or data element already in the repository (6.2) go through the same approval as a submission, in tickets whose Submission Type is **Edit**.
 
-- **AP-41** Only data stewards, data owners and metadata specialists can edit (`metadata.edit`, 4.1). Anyone else can still see what is in the repository.
+- **AP-41** Only data stewards, data owners, metadata specialists and platform administrators can edit (`metadata.edit`, 4.1). Anyone else can still see what is in the repository.
 - **AP-42** A dataset edit opens a dataset ticket, plus a linked data element ticket if it adds new data elements, as in 7.1. A data element edit opens one data element ticket with no dataset. The approval order is 7.2's: the division that owns the record after the change, then any metadata specialist. AP-13 and AP-16 apply.
 - **AP-43** The repository keeps the record as it is until the Edit ticket is approved. Then the change replaces it (AP-28), keeping its ID; the governance panel shows the edit's approvers and still names whoever first submitted the record. A rejected, retracted or archived edit leaves it unchanged.
 - **AP-44** A record has at most one edit waiting. Another can start once that ticket is approved, archived or cancelled; until then the edit page names the ticket instead.
@@ -403,6 +431,11 @@ Changes to a dataset or data element already in the repository (6.2) go through 
 
 - **AP-48** A division can own data without a data steward or data owner (AD-2). Its items skip the missing step: with no steward they start at the owner, with no owner they go from the steward to the metadata specialist, and with neither they go straight to the metadata specialist. The review step of Add Metadata says **No data steward** or **No data owner** in their place and where approval goes instead. The approval chain and governance panels show **N/A**, the chain marks the step **Skipped**, and the history says Mata skipped it. A skipped step is not an approval by anyone. Who approves is decided when the ticket is submitted or resubmitted, never kept from a draft: a steward or owner set later doesn't reopen a step already skipped, but approves what is submitted after.
 - **AP-49** Data element names are unique, ignoring case and extra spaces. Add Metadata, dataset edits and data element edits refuse a name the repository already has (6.3). Two submissions waiting at once can still use the same name: once one is approved, a metadata specialist can't approve the other, and its Review pop-up says which data element has the name. The specialist rejects it, so the submitter renames it or picks the existing one.
+- **AP-50** A ticket keeps the division its submitter was in when they sent it, and so do the governance panels of the records it puts in the repository. Moving someone to another division changes only what they send after that. Resubmitting keeps the original division. If the division is renamed, the new name shows (AD-7).
+
+### 7.11 Manual entries (Built)
+
+- **AP-51** What a platform administrator adds in Manual Entry (6.8) goes into the repository at once, without approval. The person who entered it is its submitter and the approver of every step: the governance panel names them as data steward, data owner and metadata specialist, whoever holds those roles in the owner division, and even when it has none. It is the one exception to AP-16. The record still belongs to the division chosen as its data owner. It gets the usual tickets, approved from the start, with **Manual Entry** as their submission type and one line of history saying it was added without approval. They are listed under the administrator's Outgoing Submission, not under their decisions. Only platform administrators can do this, and the server checks it. A later edit goes for approval like any other (7.9), and its approvers then replace the administrator's name as approver (AP-43).
 
 ## 8. Non-functional requirements
 
@@ -426,18 +459,18 @@ Mata is built in four phases. The detailed list of what is still to build in eac
 1. **Now: business flow.** Every page and rule working, first on sample data, then on the database. Built so far: the repository with Configure Metadata, Add Metadata, editing approved records through Edit tickets, Approval Management with retract, edit and archive, approved submissions and edits joining the repository, the catalog, the marketplace and the Admin Panel.
 2. **The database:** built module by module (14 Dec 2026): Admin, then Business Metadata and Approvals together. The Data Catalog and the Data Marketplace stay on sample data for now.
 3. **Later: agreed topics,** not started until picked up, such as unique data element names, change history, delegation, reminders and the Marketplace's database tables.
-4. **Future:** login and roles, Catalog Management with the Python scanner, and marketplace access approval. The Docker install is built: PostgreSQL and Mata start together (`deployment/README.md`).
+4. **Future:** enforcing roles in full, Catalog Management with the Python scanner, and marketplace access approval. The Docker install is built: PostgreSQL and Mata start together (`deployment/README.md`).
 
 ## 10. Open questions
 
-1. ~~**Who can submit metadata?**~~ Decided: data stewards and above only (4.1). The automatic steward approval (AP-13) still applies when a steward submits for their own division.
+1. ~~**Who can submit metadata?**~~ Decided: data stewards and above, and platform administrators (4.1). The automatic steward approval (AP-13) still applies when a steward submits for their own division.
 2. **Does changing a dataset's data elements restart its ticket?** Proposed: no. Deleting or swapping a data element keeps the steward's and owner's approval of the dataset, because the specialist sees the final list anyway.
 3. ~~**Do edits to approved records need approval?**~~ Decided: yes, through the same flow, in Edit tickets (7.9).
 4. **Who approves archival, deletion and access requests?**
 5. **Does an approved dataset appear in the marketplace automatically,** or does someone publish it?
 6. **Archiving a dataset ticket whose data elements are already approved.** The data element ticket can be approved before the dataset is rejected. Archiving the dataset then leaves approved data elements without a dataset. Proposed: they stay pending, as if never approved, and are not added to the repository.
-7. **Who is using Mata?** Without login, Mata can't tell whose outgoing or incoming tickets to show.
-8. **How do people sign in?** Through the organization's single sign-on, or with a password kept by Mata. This decides what `users.login` holds (ERD, Roles and permissions). Partly decided: a new install has one user, the first platform administrator, who signs in as `admin` with the password `admin` and must change it at the first sign-in. Still open: how everyone else signs in.
+7. ~~**Who is using Mata?**~~ Decided: the person signed in (6.10).
+8. **How do people sign in?** Partly decided: with an email and a password kept by Mata (6.10). A new install has one user, the first platform administrator, who signs in as `admin@mata.com` with the password `admin` and must change it at the first sign-in (AD-10). Still open: whether an organization can use its single sign-on instead.
 9. **Does the current owner approve an edit that moves a record to another division?** For now only the division that owns it after the change approves (AP-42).
 
 Questions about the data itself, such as catalog paths and missing form fields, are listed in [ERD.md](ERD.md).

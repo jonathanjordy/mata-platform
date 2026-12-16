@@ -10,7 +10,7 @@ It brings together three things that usually live apart:
 - **A Data Catalog** with the technical side: the databases, tables and columns where the data is stored, with lineage, profiling and data quality.
 - **A Data Marketplace,** where employees browse approved datasets and request access to them.
 
-Nothing enters the repository without approval. Every new dataset and data element is reviewed by the division that owns it and then by a council of metadata specialists, so what people find in Mata can be trusted.
+Nothing enters the repository without approval. Every new dataset and data element is reviewed by the division that owns it and then by a council of metadata specialists, so what people find in Mata can be trusted. The one exception is what a platform administrator adds by hand, which always names them as the one who submitted and approved it.
 
 ---
 
@@ -60,7 +60,7 @@ Each owner division approves its own items (steward, then owner), and a metadata
 
 ## What's built so far
 
-Mata is at an early stage. The business flow (the repository, Add Metadata, approvals and the Admin Panel) is stored in PostgreSQL. The Data Catalog and the Data Marketplace are still mock-ups on sample data, and there is no login and no connection to real data sources yet.
+Mata is at an early stage. The business flow (the repository, Add Metadata, approvals and the Admin Panel) is stored in PostgreSQL. The Data Catalog and the Data Marketplace are still mock-ups on sample data, and there is no connection to real data sources yet.
 
 | Area | Status |
 |---|---|
@@ -71,10 +71,11 @@ Mata is at an early stage. The business flow (the repository, Add Metadata, appr
 | Admin Panel: divisions, people, roles and lists | Built |
 | Data Catalog: table details, profiling, data quality, table and column lineage | Mock-up only |
 | Data Marketplace: browse datasets and request access | Mock-up only |
+| Login with an email and password | Built |
 | In-app Help | Built |
-| PostgreSQL database: tables, sample company, reset and backups ([db/](db/README.md)) | Built; every page but the Data Catalog and the Data Marketplace runs on it |
+| PostgreSQL database: tables, sample company and reset ([db/](db/README.md)) | Built; every page but the Data Catalog and the Data Marketplace runs on it |
 | Docker install: PostgreSQL and Mata together ([deployment/](deployment/README.md)) | Built |
-| Login, Catalog Management with a scanner, marketplace access approval | Planned |
+| Catalog Management with a scanner, marketplace access approval | Planned |
 
 The roadmap is in section 9 of the [PRD](docs/PRD.md), and the detailed to-do list is in [docs/TODO.md](docs/TODO.md).
 
@@ -82,30 +83,45 @@ The roadmap is in section 9 of the [PRD](docs/PRD.md), and the detailed to-do li
 
 ## Getting started
 
-You need **Node.js 20.9 or later**, npm, and Docker for the database.
+You only need [Docker](https://docs.docker.com/get-docker/).
 
 ```bash
 git clone https://github.com/jonathanjordy/mata-platform.git
 cd mata-platform
-npm install
-cp deployment/.env.example deployment/.env   # set POSTGRES_PASSWORD
-cp .env.example .env                         # DATABASE_URL, with the same password
-docker compose -f deployment/compose.yaml up -d db
-npm run db:migrate                           # create the tables
-npm run db:seed -- --demo                    # the base data, and the sample company to try Mata with
-npm run dev
+docker compose -f deployment/compose.yaml up -d --build
 ```
 
-Then open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) and sign in as `admin@mata.com`, password `admin`. Mata then asks you to choose your own password.
 
-There is no login yet. A temporary switcher in the header lets you act as different people, so you can submit metadata as a data steward and then approve it as the data owner and a metadata specialist. Everything you change is saved in the database; `npm run db:reset` starts over, and keeps a backup first ([db/](db/README.md)).
-
-Other commands:
+Mata starts empty. To try it with a sample company, load it before you add anything:
 
 ```bash
-npm run build   # production build
-npm start       # serve the production build
-npm run lint    # check the code
+docker compose -f deployment/compose.yaml exec app npm run db:seed -- --demo
+```
+
+Then sign in as different people to follow a dataset from start to finish:
+
+| Email | Password | Role | Try |
+|---|---|---|---|
+| `admin@mata.com` | the one you chose | Platform administrator | Open the Admin Panel: divisions, people, roles and lists, and adding metadata by hand. Or submit a dataset for approval, like a data steward |
+| `hendragunawan@mata.com` | `hendra123` | Data steward | Submit a dataset for the Credit Division |
+| `hanawijayanti@mata.com` | `hana123` | Data owner | Approve it for the division |
+| `sitirahayu@mata.com` | `siti123` | Metadata specialist | Give the final approval |
+
+`admin@mata.com` is there on every install; the others come with the sample company. Everyone else in it signs in the same way: first and last name joined, then `@mata.com`, with their first name and `123` as the password. The Admin Panel lists everyone's email, under Users.
+
+For a real server, set your own database password first: see [deployment/](deployment/README.md).
+
+### Developing
+
+To change Mata's code, run only the database in Docker and Mata itself with Node.js 20.9 or later:
+
+```bash
+npm install
+cp .env.example .env                         # then set SESSION_SECRET to any long random text
+docker compose -f deployment/compose.yaml up -d db
+npm run db:seed -- --demo
+npm run dev
 ```
 
 ---
@@ -132,7 +148,7 @@ docs/           product requirements, database design and to-do list
 ## Documentation
 
 - [docs/PRD.md](docs/PRD.md): what Mata does, its roles, business rules and roadmap
-- [docs/ERD.md](docs/ERD.md): the planned database design
+- [docs/ERD.md](docs/ERD.md): the database design, with the tables built so far and those planned
 - [docs/TODO.md](docs/TODO.md): everything agreed but not built yet
 - [CLAUDE.md](CLAUDE.md): the developer guide, covering structure, conventions and design rules
 - The **Help** pages inside the app, at `/help`, explain Mata to its users

@@ -1,11 +1,11 @@
 # Mata's services: the PostgreSQL database and the app (see deployment/README.md). Run from the repo root:
 #
-#   cp deployment/.env.example deployment/.env                 once, then set POSTGRES_PASSWORD
 #   docker compose -f deployment/compose.yaml up -d --build    deploy: database and app, on http://localhost:3000
 #   docker compose -f deployment/compose.yaml up -d db         develop: only the database, next to `npm run dev`
 #   docker compose -f deployment/compose.yaml down             stop; the data stays in the mata-db volume
 #
-# Compose reads deployment/.env, next to this file, wherever it is run from.
+# Every setting has a default, so it runs as it is. To change one, copy deployment/.env.example to deployment/.env:
+# Compose reads that file, next to this one, wherever it is run from.
 name: mata
 
 services:
@@ -15,7 +15,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-mata}
       POSTGRES_USER: ${POSTGRES_USER:-mata}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deployment/.env, see deployment/.env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
     ports:
       # Only this machine can reach it. Inside compose, the app reaches it as db:5432.
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
@@ -39,7 +39,9 @@ services:
         condition: service_healthy
     environment:
       # Built from the database's settings. The password goes inside an address, so keep it to letters, digits, - and _.
-      DATABASE_URL: postgres://${POSTGRES_USER:-mata}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-mata}
+      DATABASE_URL: postgres://${POSTGRES_USER:-mata}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-mata}
+      # Empty: the app makes its own (start.sh). Never a default here, or anyone could forge a sign-in with it.
+      SESSION_SECRET: ${SESSION_SECRET:-}
     ports:
       - "${MATA_PORT:-3000}:3000"
 

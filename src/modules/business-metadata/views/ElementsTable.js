@@ -1,5 +1,5 @@
 import { Check, CircleAlert, Clock, Pencil, Trash2, Undo2, X } from 'lucide-react';
-import { validateElement } from './AddDataElementSheet';
+import { validateElement } from '../submissionFields';
 import DataElementDialog from './DataElementDialog';
 import NewElementTag from '@/components/NewElementTag';
 import ChangeTag from './ChangeTag';

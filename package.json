@@ -12,11 +12,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "db:migrate": "node db/migrate.mjs",
     "db:seed": "node db/seed.mjs",
-    "db:reset": "node db/seed.mjs --reset",
-    "db:backups": "node db/backups.mjs",
-    "db:restore": "node db/backups.mjs --restore"
+    "db:reset": "node db/seed.mjs --reset"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.11",

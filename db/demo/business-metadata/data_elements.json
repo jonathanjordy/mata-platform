@@ -2,11 +2,11 @@
   {
     "$key": "element:customer-id",
     "name": "Customer ID",
-    "definition": "Unique identifier untuk setiap nasabah dalam sistem core banking",
+    "definition": "Unique identifier of each customer in the core banking system",
     "aliases": [
       "CUST_ID",
       "CustomerIdentifier",
-      "NasabahID"
+      "ClientID"
     ],
     "example": "CUST-2024-001234",
     "data_type_id": "@data-type:string",
@@ -14,8 +14,8 @@
     "is_pii": 1,
     "confidentiality_level_id": "@confidentiality:C3",
     "data_domain_id": "@domain:customer",
-    "owner_division_id": "@division:divisi-customer-data",
-    "producer_division_id": "@division:divisi-it-core-banking",
+    "owner_division_id": "@division:customer-data-division",
+    "producer_division_id": "@division:it-core-banking-division",
     "owner_id": "@user:dian.safitri",
     "steward_id": "@user:ani.wijaya",
     "business_logic": "Generated automatically upon customer onboarding. Format: CUST-YYYY-NNNNNN where YYYY is year and NNNNNN is sequential number.",
@@ -32,11 +32,11 @@
   {
     "$key": "element:account-balance",
     "name": "Account Balance",
-    "definition": "Saldo rekening terkini dalam mata uang rupiah",
+    "definition": "Current account balance in rupiah",
     "aliases": [
       "BALANCE",
       "CurrentBalance",
-      "SaldoRekening"
+      "AcctBalance"
     ],
     "example": "15750000.50",
     "data_type_id": "@data-type:decimal",
@@ -44,8 +44,8 @@
     "is_pii": 0,
     "confidentiality_level_id": "@confidentiality:C4",
     "data_domain_id": "@domain:operations",
-    "owner_division_id": "@division:direktorat-operasional",
-    "producer_division_id": "@division:divisi-core-banking-operations",
+    "owner_division_id": "@division:operations-directorate",
+    "producer_division_id": "@division:core-banking-operations-division",
     "owner_id": "@user:yusuf.hidayat",
     "steward_id": "@user:budi.santoso",
     "business_logic": "Real-time balance calculated from opening balance plus all credits minus all debits",
@@ -62,11 +62,11 @@
   {
     "$key": "element:transaction-timestamp",
     "name": "Transaction Timestamp",
-    "definition": "Timestamp eksak saat transaksi diproses oleh sistem",
+    "definition": "Exact time the system processed the transaction",
     "aliases": [
       "TX_TIMESTAMP",
       "TransactionTime",
-      "WaktuTransaksi"
+      "TransactionDateTime"
     ],
     "example": "2025-01-15 14:32:45.123",
     "data_type_id": "@data-type:datetime",
@@ -74,8 +74,8 @@
     "is_pii": 0,
     "confidentiality_level_id": "@confidentiality:C1",
     "data_domain_id": "@domain:operations",
-    "owner_division_id": "@division:divisi-it-operations",
-    "producer_division_id": "@division:divisi-transaction-processing",
+    "owner_division_id": "@division:it-operations-division",
+    "producer_division_id": "@division:transaction-processing-division",
     "owner_id": "@user:reza.firmansyah",
     "steward_id": "@user:dewi.lestari",
     "business_logic": "Captured at transaction commit time in UTC timezone",
@@ -92,11 +92,11 @@
   {
     "$key": "element:credit-score",
     "name": "Credit Score",
-    "definition": "Skor kredit nasabah berdasarkan model internal bank (range 300-850)",
+    "definition": "Customer’s credit score based on the bank’s internal model (range 300-850)",
     "aliases": [
       "CREDIT_SCORE",
       "RiskScore",
-      "SkorKredit"
+      "CustomerCreditScore"
     ],
     "example": "720",
     "data_type_id": "@data-type:integer",
@@ -104,8 +104,8 @@
     "is_pii": 0,
     "confidentiality_level_id": "@confidentiality:C4",
     "data_domain_id": "@domain:risk",
-    "owner_division_id": "@division:divisi-risk-management",
-    "producer_division_id": "@division:divisi-credit-risk-analytics",
+    "owner_division_id": "@division:risk-management-division",
+    "producer_division_id": "@division:credit-risk-analytics-division",
     "owner_id": "@user:bambang.susilo",
     "steward_id": "@user:eko.prasetyo",
     "business_logic": "Calculated monthly using proprietary scoring model based on payment history, credit utilization, account age, and other factors",
@@ -122,11 +122,11 @@
   {
     "$key": "element:branch-code",
     "name": "Branch Code",
-    "definition": "Kode unik untuk identifikasi cabang bank (4 digit)",
+    "definition": "Unique code that identifies a bank branch (4 digits)",
     "aliases": [
       "BRANCH_CODE",
       "BranchID",
-      "KodeCabang"
+      "BranchNumber"
     ],
     "example": "0123",
     "data_type_id": "@data-type:string",
@@ -134,8 +134,8 @@
     "is_pii": 0,
     "confidentiality_level_id": "@confidentiality:C1",
     "data_domain_id": "@domain:operations",
-    "owner_division_id": "@division:direktorat-operasional",
-    "producer_division_id": "@division:divisi-branch-network",
+    "owner_division_id": "@division:operations-directorate",
+    "producer_division_id": "@division:branch-network-division",
     "owner_id": "@user:yusuf.hidayat",
     "steward_id": "@user:fitri.handayani",
     "business_logic": "Assigned during branch setup. First 2 digits represent region, last 2 digits are sequential",
@@ -152,11 +152,11 @@
   {
     "$key": "element:email-address",
     "name": "Email Address",
-    "definition": "Alamat email utama nasabah untuk komunikasi dan notifikasi",
+    "definition": "Customer’s primary email address for communication and notifications",
     "aliases": [
       "EMAIL",
       "CustomerEmail",
-      "EmailNasabah"
+      "ContactEmail"
     ],
     "example": "customer@example.com",
     "data_type_id": "@data-type:string",
@@ -164,8 +164,8 @@
     "is_pii": 1,
     "confidentiality_level_id": "@confidentiality:C3",
     "data_domain_id": "@domain:customer",
-    "owner_division_id": "@division:divisi-customer-data",
-    "producer_division_id": "@division:divisi-customer-onboarding",
+    "owner_division_id": "@division:customer-data-division",
+    "producer_division_id": "@division:customer-onboarding-division",
     "owner_id": "@user:dian.safitri",
     "steward_id": "@user:ani.wijaya",
     "business_logic": "Validated during customer registration and can be updated through customer portal or branch",
@@ -182,11 +182,11 @@
   {
     "$key": "element:loan-amount",
     "name": "Loan Amount",
-    "definition": "Jumlah pinjaman yang disetujui dalam rupiah",
+    "definition": "Approved loan amount in rupiah",
     "aliases": [
       "LOAN_AMOUNT",
       "ApprovedAmount",
-      "JumlahPinjaman"
+      "ApprovedLoanAmount"
     ],
     "example": "500000000.00",
     "data_type_id": "@data-type:decimal",
@@ -194,8 +194,8 @@
     "is_pii": 0,
     "confidentiality_level_id": "@confidentiality:C4",
     "data_domain_id": "@domain:credit",
-    "owner_division_id": "@division:divisi-kredit",
-    "producer_division_id": "@division:divisi-loan-origination",
+    "owner_division_id": "@division:credit-division",
+    "producer_division_id": "@division:loan-origination-division",
     "owner_id": "@user:hana.wijayanti",
     "steward_id": "@user:hendra.gunawan",
     "business_logic": "Approved loan amount after credit assessment and approval workflow",
@@ -212,11 +212,11 @@
   {
     "$key": "element:product-type",
     "name": "Product Type",
-    "definition": "Jenis produk banking (savings, checking, loan, credit_card, etc.)",
+    "definition": "Type of banking product (savings, checking, loan, credit_card, etc.)",
     "aliases": [
       "PRODUCT_TYPE",
       "ProductCategory",
-      "JenisProduk"
+      "BankingProductType"
     ],
     "example": "savings",
     "data_type_id": "@data-type:string",
@@ -224,8 +224,8 @@
     "is_pii": 0,
     "confidentiality_level_id": "@confidentiality:C1",
     "data_domain_id": "@domain:product",
-    "owner_division_id": "@division:divisi-product-management",
-    "producer_division_id": "@division:divisi-product-development",
+    "owner_division_id": "@division:product-management-division",
+    "producer_division_id": "@division:product-development-division",
     "owner_id": "@user:irfan.maulana",
     "steward_id": "@user:indah.permata",
     "business_logic": "Predefined product types from product catalog",
@@ -242,11 +242,11 @@
   {
     "$key": "element:kyc-status",
     "name": "KYC Status",
-    "definition": "Status verifikasi KYC nasabah (verified, pending, expired)",
+    "definition": "Customer’s KYC verification status (verified, pending, expired)",
     "aliases": [
       "KYC_STATUS",
       "VerificationStatus",
-      "StatusKYC"
+      "KYCVerification"
     ],
     "example": "verified",
     "data_type_id": "@data-type:string",
@@ -254,8 +254,8 @@
     "is_pii": 0,
     "confidentiality_level_id": "@confidentiality:C3",
     "data_domain_id": "@domain:compliance",
-    "owner_division_id": "@division:divisi-compliance",
-    "producer_division_id": "@division:divisi-kyc-operations",
+    "owner_division_id": "@division:compliance-division",
+    "producer_division_id": "@division:kyc-operations-division",
     "owner_id": "@user:teguh.santosa",
     "steward_id": "@user:kartika.sari",
     "business_logic": "Updated based on document verification workflow. Expires after 2 years and requires re-verification",
@@ -272,11 +272,11 @@
   {
     "$key": "element:monthly-income",
     "name": "Monthly Income",
-    "definition": "Pendapatan bulanan nasabah yang dilaporkan saat aplikasi",
+    "definition": "Customer’s monthly income as reported in the application",
     "aliases": [
       "MONTHLY_INCOME",
       "CustomerIncome",
-      "PendapatanBulanan"
+      "MonthlyEarnings"
     ],
     "example": "25000000.00",
     "data_type_id": "@data-type:decimal",
@@ -284,8 +284,8 @@
     "is_pii": 1,
     "confidentiality_level_id": "@confidentiality:C4",
     "data_domain_id": "@domain:customer",
-    "owner_division_id": "@division:divisi-customer-data",
-    "producer_division_id": "@division:divisi-credit-assessment",
+    "owner_division_id": "@division:customer-data-division",
+    "producer_division_id": "@division:credit-assessment-division",
     "owner_id": "@user:dian.safitri",
     "steward_id": "@user:ani.wijaya",
     "business_logic": "Self-reported during application, verified against supporting documents",
@@ -302,11 +302,11 @@
   {
     "$key": "element:risk-rating",
     "name": "Risk Rating",
-    "definition": "Rating risiko nasabah (low, medium, high)",
+    "definition": "Customer’s risk rating (low, medium, high)",
     "aliases": [
       "RISK_RATING",
       "CustomerRisk",
-      "RatingRisiko"
+      "RiskLevel"
     ],
     "example": "medium",
     "data_type_id": "@data-type:string",
@@ -314,8 +314,8 @@
     "is_pii": 0,
     "confidentiality_level_id": "@confidentiality:C3",
     "data_domain_id": "@domain:risk",
-    "owner_division_id": "@division:divisi-risk-management",
-    "producer_division_id": "@division:divisi-risk-analytics",
+    "owner_division_id": "@division:risk-management-division",
+    "producer_division_id": "@division:risk-analytics-division",
     "owner_id": "@user:bambang.susilo",
     "steward_id": "@user:eko.prasetyo",
     "business_logic": "Derived from credit score, transaction patterns, and external credit bureau data",
@@ -332,11 +332,11 @@
   {
     "$key": "element:mobile-number",
     "name": "Mobile Number",
-    "definition": "Nomor telepon mobile nasabah untuk OTP dan notifikasi",
+    "definition": "Customer’s mobile phone number for OTPs and notifications",
     "aliases": [
       "MOBILE_NO",
       "PhoneNumber",
-      "NomorHP"
+      "MobilePhone"
     ],
     "example": "+628123456789",
     "data_type_id": "@data-type:string",
@@ -344,8 +344,8 @@
     "is_pii": 1,
     "confidentiality_level_id": "@confidentiality:C3",
     "data_domain_id": "@domain:customer",
-    "owner_division_id": "@division:divisi-customer-data",
-    "producer_division_id": "@division:divisi-customer-service",
+    "owner_division_id": "@division:customer-data-division",
+    "producer_division_id": "@division:customer-service-division",
     "owner_id": "@user:dian.safitri",
     "steward_id": "@user:ani.wijaya",
     "business_logic": "Validated during registration. Used for 2FA and transaction notifications",
@@ -362,10 +362,10 @@
   {
     "$key": "element:transaction-channel-code",
     "name": "Transaction Channel Code",
-    "definition": "Kode kanal tempat transaksi dilakukan, seperti teller, ATM, mobile banking atau internet banking",
+    "definition": "Code of the channel where the transaction was made, such as teller, ATM, mobile banking or internet banking",
     "aliases": [
       "TXN_CHANNEL",
-      "KodeKanal"
+      "ChannelCode"
     ],
     "example": "MBK",
     "data_type_id": "@data-type:string",
@@ -373,8 +373,8 @@
     "is_pii": 0,
     "confidentiality_level_id": "@confidentiality:C2",
     "data_domain_id": "@domain:operations",
-    "owner_division_id": "@division:direktorat-keuangan",
-    "producer_division_id": "@division:divisi-core-banking-operations",
+    "owner_division_id": "@division:finance-directorate",
+    "producer_division_id": "@division:core-banking-operations-division",
     "owner_id": "@user:ratna.kusuma",
     "steward_id": "@user:budi.santoso",
     "business_logic": "Taken from the channel that started the transaction. One code per channel, from the channel reference table.",
@@ -391,10 +391,10 @@
   {
     "$key": "element:outstanding-loan-exposure",
     "name": "Outstanding Loan Exposure",
-    "definition": "Total sisa pokok pinjaman nasabah yang belum dibayar pada akhir hari",
+    "definition": "Total unpaid principal of the customer’s loans at end of day",
     "aliases": [
       "OS_LOAN",
-      "SisaPokok"
+      "OutstandingPrincipal"
     ],
     "example": "125000000.00",
     "data_type_id": "@data-type:decimal",
@@ -402,8 +402,8 @@
     "is_pii": 0,
     "confidentiality_level_id": "@confidentiality:C3",
     "data_domain_id": "@domain:credit",
-    "owner_division_id": "@division:divisi-kredit",
-    "producer_division_id": "@division:divisi-loan-origination",
+    "owner_division_id": "@division:credit-division",
+    "producer_division_id": "@division:loan-origination-division",
     "owner_id": "@user:hana.wijayanti",
     "steward_id": "@user:hendra.gunawan",
     "business_logic": "Sum of unpaid principal of every active loan of the customer, at end of day.",

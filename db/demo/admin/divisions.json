@@ -1,189 +1,189 @@
 [
   {
-    "$key": "division:direktorat-keuangan",
-    "name": "Direktorat Keuangan",
+    "$key": "division:finance-directorate",
+    "name": "Finance Directorate",
     "data_steward_id": "@user:budi.santoso",
     "data_owner_id": "@user:ratna.kusuma",
     "hidden_at": null
   },
   {
-    "$key": "division:direktorat-operasional",
-    "name": "Direktorat Operasional",
+    "$key": "division:operations-directorate",
+    "name": "Operations Directorate",
     "data_steward_id": "@user:fitri.handayani",
     "data_owner_id": "@user:yusuf.hidayat",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-branch-network",
-    "name": "Divisi Branch Network",
+    "$key": "division:branch-network-division",
+    "name": "Branch Network Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-compliance",
-    "name": "Divisi Compliance",
+    "$key": "division:compliance-division",
+    "name": "Compliance Division",
     "data_steward_id": "@user:kartika.sari",
     "data_owner_id": "@user:teguh.santosa",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-core-banking-operations",
-    "name": "Divisi Core Banking Operations",
+    "$key": "division:core-banking-operations-division",
+    "name": "Core Banking Operations Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-corporate-banking",
-    "name": "Divisi Corporate Banking",
+    "$key": "division:corporate-banking-division",
+    "name": "Corporate Banking Division",
     "data_steward_id": "@user:joko.widodo",
     "data_owner_id": "@user:surya.wibowo",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-data-governance",
-    "name": "Divisi Data Governance",
+    "$key": "division:data-governance-division",
+    "name": "Data Governance Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-credit-assessment",
-    "name": "Divisi Credit Assessment",
+    "$key": "division:credit-assessment-division",
+    "name": "Credit Assessment Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-credit-risk-analytics",
-    "name": "Divisi Credit Risk Analytics",
+    "$key": "division:credit-risk-analytics-division",
+    "name": "Credit Risk Analytics Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-customer-data",
-    "name": "Divisi Customer Data",
+    "$key": "division:customer-data-division",
+    "name": "Customer Data Division",
     "data_steward_id": "@user:ani.wijaya",
     "data_owner_id": "@user:dian.safitri",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-customer-experience",
-    "name": "Divisi Customer Experience",
+    "$key": "division:customer-experience-division",
+    "name": "Customer Experience Division",
     "data_steward_id": "@user:indah.permata",
     "data_owner_id": "@user:nadia.putri",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-customer-onboarding",
-    "name": "Divisi Customer Onboarding",
+    "$key": "division:customer-onboarding-division",
+    "name": "Customer Onboarding Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-customer-service",
-    "name": "Divisi Customer Service",
+    "$key": "division:customer-service-division",
+    "name": "Customer Service Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-digital-banking",
-    "name": "Divisi Digital Banking",
+    "$key": "division:digital-banking-division",
+    "name": "Digital Banking Division",
     "data_steward_id": "@user:hendra.gunawan",
     "data_owner_id": "@user:linda.halim",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-it-core-banking",
-    "name": "Divisi IT Core Banking",
+    "$key": "division:it-core-banking-division",
+    "name": "IT Core Banking Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-it-operations",
-    "name": "Divisi IT Operations",
+    "$key": "division:it-operations-division",
+    "name": "IT Operations Division",
     "data_steward_id": "@user:dewi.lestari",
     "data_owner_id": "@user:reza.firmansyah",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-kyc-operations",
-    "name": "Divisi KYC Operations",
+    "$key": "division:kyc-operations-division",
+    "name": "KYC Operations Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-kartu-kredit",
-    "name": "Divisi Kartu Kredit",
+    "$key": "division:credit-card-division",
+    "name": "Credit Card Division",
     "data_steward_id": "@user:dewi.lestari",
     "data_owner_id": "@user:maya.anggraini",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-kredit",
-    "name": "Divisi Kredit",
+    "$key": "division:credit-division",
+    "name": "Credit Division",
     "data_steward_id": "@user:hendra.gunawan",
     "data_owner_id": "@user:hana.wijayanti",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-loan-origination",
-    "name": "Divisi Loan Origination",
+    "$key": "division:loan-origination-division",
+    "name": "Loan Origination Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-product-development",
-    "name": "Divisi Product Development",
+    "$key": "division:product-development-division",
+    "name": "Product Development Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-product-management",
-    "name": "Divisi Product Management",
+    "$key": "division:product-management-division",
+    "name": "Product Management Division",
     "data_steward_id": "@user:indah.permata",
     "data_owner_id": "@user:irfan.maulana",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-risk-analytics",
-    "name": "Divisi Risk Analytics",
+    "$key": "division:risk-analytics-division",
+    "name": "Risk Analytics Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-risk-management",
-    "name": "Divisi Risk Management",
+    "$key": "division:risk-management-division",
+    "name": "Risk Management Division",
     "data_steward_id": "@user:eko.prasetyo",
     "data_owner_id": "@user:bambang.susilo",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-transaction-processing",
-    "name": "Divisi Transaction Processing",
+    "$key": "division:transaction-processing-division",
+    "name": "Transaction Processing Division",
     "data_steward_id": null,
     "data_owner_id": null,
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-treasury",
-    "name": "Divisi Treasury",
+    "$key": "division:treasury-division",
+    "name": "Treasury Division",
     "data_steward_id": "@user:ani.wijaya",
     "data_owner_id": "@user:diana.sutanto",
     "hidden_at": null
   },
   {
-    "$key": "division:divisi-wealth-management",
-    "name": "Divisi Wealth Management",
+    "$key": "division:wealth-management-division",
+    "name": "Wealth Management Division",
     "data_steward_id": "@user:ani.wijaya",
     "data_owner_id": "@user:agus.setiawan",
     "hidden_at": null

@@ -1,38 +1,41 @@
 #!/usr/bin/env node
 /**
- * Fills Mata's PostgreSQL database from the JSON files next to this script (see db/README.md).
+ * Sets up Mata's PostgreSQL database: creates the tables in db/tables/, if there are none yet, and fills them from the
+ * JSON files in db/base/ and db/demo/ (see db/README.md).
  *
  *   node db/seed.mjs                 base data only: what every install needs
  *   node db/seed.mjs --demo          base data and the sample company
  *   node db/seed.mjs --check         checks the files without a database: every table known, every pointer resolved
- *   node db/seed.mjs --reset         a fresh start: deletes every record, demo data and anything people added, then
- *                                    loads the base data again (with --demo, the demo data too). Asks first, unless
- *                                    --yes is given, and keeps a copy of every table in a backup schema
+ *   node db/seed.mjs --reset         a fresh start: drops every table, with demo data and anything people added, then
+ *                                    creates them again and loads the base data (with --demo, the demo data too).
+ *                                    This is also how a change to db/tables/ is applied. Asks first, unless
+ *                                    --yes is given, and can't be undone
  *
- * The database is the one in DATABASE_URL (or .env at the repo root), and its tables must exist: run
- * `npm run db:migrate` first. The base data is loaded once, into an empty database. The demo data is loaded only into
- * a database that holds nothing but the base data, so it never mixes with an organization's own records. Everything
- * is saved in one transaction: all of it or none of it.
+ * The database is the one in DATABASE_URL (or .env at the repo root). The base data is loaded once, into an empty
+ * database. The demo data is loaded only into a database that holds nothing but the base data, so it never mixes with
+ * an organization's own records. Everything is saved in one transaction: all of it or none of it.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import {
   ALL_TABLES, HERE, ROOT, TABLES, DbError,
-  allowFixedTables, backUp, commit, confirm, connect, databaseUrl, describe, existingTables, quote, run,
+  allowFixedTables, commit, confirm, connect, databaseUrl, describe, existingTables, quote, run,
 } from './connect.mjs';
 
 // How a base row is found again once it is in the database, so demo data can point at it on a later run.
 const NATURAL_KEYS = {
   roles: 'key',
   permissions: 'key',
-  users: 'login',
+  users: 'email',
   data_domains: 'name',
   data_types: 'name',
   dataset_types: 'name',
   confidentiality_levels: 'name',
-  element_categories: 'name',
   divisions: 'name',
 };
+
+// Any number will do, as long as it's always the same: it stops two copies of Mata setting up the database at once.
+const LOCK = 7_244_016;
 
 // ---------- Reading and checking the files ----------
 
@@ -89,6 +92,45 @@ function check(sets) {
       });
     }
   }
+}
+
+// ---------- Creating the tables ----------
+
+/** Creates every table from db/tables/, one file per module, inside the open transaction. */
+async function createTables(client) {
+  for (const moduleName of Object.keys(TABLES)) {
+    const path = join(HERE, 'tables', `${moduleName}.sql`);
+    try {
+      await client.query(readFileSync(path, 'utf8'));
+    } catch (error) {
+      const where = error.position ? ` (near character ${error.position})` : '';
+      throw new DbError(`${relative(ROOT, path)}${where}: ${error.message}.`);
+    }
+  }
+  const missing = await missingTables(client);
+  if (missing.length) throw new DbError(`db/tables/ doesn't create ${missing.join(', ')}, which TABLES in db/connect.mjs lists.`);
+}
+
+/** The tables of TABLES the database doesn't have. */
+async function missingTables(client) {
+  const existing = await existingTables(client);
+  return ALL_TABLES.filter((table) => !existing.has(table));
+}
+
+/** Drops every table of TABLES, inside the open transaction. Returns how many rows they held. */
+async function dropTables(client) {
+  const existing = await existingTables(client);
+  let total = 0;
+  for (const table of existing) total += await count(client, table);
+  try {
+    if (existing.size) await client.query(`DROP TABLE ${[...existing].map(quote).join(', ')}`);
+    await client.query('DROP FUNCTION IF EXISTS refuse_fixed_table_change()');
+  } catch (error) {
+    // Something Mata doesn't list, such as a table that was renamed in db/tables/, still points at one of these.
+    if (error.code === '2BP01') throw new DbError(`${error.message}: ${error.detail ?? ''} Drop what isn't Mata's any more by hand first.`);
+    throw error;
+  }
+  return total;
 }
 
 // ---------- Loading ----------
@@ -184,30 +226,13 @@ async function confirmReset(opts) {
   if (opts.yes) return;
   const ok = await confirm(
     `This deletes every record in ${describe(databaseUrl())}: the demo data and anything people added, including ` +
-      `changes to the base lists. Then it loads the base data again${opts.demo ? ' and the demo data' : ''}. ` +
-      'A copy of every table is kept first, in a backup schema.',
+      `changes to the base lists. Then it creates the tables again and loads the base data${opts.demo ? ' and the demo data' : ''}. ` +
+      'No copy is kept, so this can\'t be undone.',
     'reset',
   ).catch((error) => {
     throw new DbError(`--reset deletes every record. ${error.message}`);
   });
   if (!ok) throw new DbError('Nothing was changed.');
-}
-
-/** Empties every table the seed files know, inside the open transaction. New ids start from 1 again. */
-async function empty(client, existing) {
-  const tables = ALL_TABLES.filter((table) => existing.has(table));
-  let total = 0;
-  for (const table of tables) total += await count(client, table);
-  try {
-    await client.query(`TRUNCATE ${tables.map(quote).join(', ')} RESTART IDENTITY`);
-  } catch (error) {
-    // Another table points at one of these, so emptying them would leave it pointing at nothing.
-    if (error.code === '0A000') {
-      throw new DbError(`${error.message}. ${error.detail ?? ''} Add that table to TABLES in db/connect.mjs.`);
-    }
-    throw error;
-  }
-  return total;
 }
 
 // ---------- Command line ----------
@@ -244,27 +269,25 @@ async function main() {
 
   const client = await connect();
   try {
-    const sets = opts.demo ? [base, demo] : [base];
-    const existing = await existingTables(client);
-    const missing = sets.flatMap((set) => set.files.map(({ table }) => table)).filter((table) => !existing.has(table));
-    if (missing.length) {
-      throw new DbError(`The database has no table ${[...new Set(missing)].join(', ')}. Run npm run db:migrate first.`);
-    }
     if (opts.reset) await confirmReset(opts);
 
     const ids = new Map();
-    const withIds = await tablesWithIds(client);
     const report = [];
     await client.query('BEGIN');
     try {
+      await client.query('SELECT pg_advisory_xact_lock($1)', [LOCK]);
       await allowFixedTables(client);
+      if (opts.reset) report.push(`Deleted: ${await dropTables(client)} rows.`);
+      const missing = await missingTables(client);
+      if (missing.length === ALL_TABLES.length) {
+        await createTables(client);
+        report.push(`Tables: ${ALL_TABLES.length} created.`);
+      } else if (missing.length) {
+        throw new DbError(`The database has some of Mata's tables, but not ${missing.join(', ')}. To start over, use --reset.`);
+      }
+      const withIds = await tablesWithIds(client);
       // Divisions and users point at each other, so every foreign key is checked once, at commit.
       await client.query('SET CONSTRAINTS ALL DEFERRED');
-      if (opts.reset) {
-        const copy = await backUp(client, 'reset');
-        report.push(`Copy of every table before the reset: backup schema ${copy.name} (${copy.rows} rows).`);
-        report.push(`Deleted: ${await empty(client, existing)} rows.`);
-      }
 
       let installed = false;
       for (const { table } of base.files) if ((await count(client, table)) > 0) installed = true;

@@ -7,6 +7,7 @@ CREATE TABLE approval_tickets (
   number integer NOT NULL,          -- counts up per kind: DG-DS-1, DG-DE-1
   type text NOT NULL CHECK (type IN ('Submission', 'Edit', 'Deletion', 'Archival', 'Unarchival')),
   submitted_by_id integer NOT NULL REFERENCES users (id) DEFERRABLE,
+  submitted_by_division_id integer REFERENCES divisions (id) DEFERRABLE,   -- the one they were in when they sent it (AP-50)
   linked_ticket_id integer REFERENCES approval_tickets (id) DEFERRABLE,   -- the other ticket of the same submission
   revision integer NOT NULL DEFAULT 1,                                     -- +1 each time it is resubmitted
   status text NOT NULL DEFAULT 'waiting'

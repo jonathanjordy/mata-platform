@@ -792,7 +792,7 @@
     "decided_at": "2025-01-08T11:00:00+07:00"
   },
   {
-    "step_id": "@step:DG-DS-13/direktorat-keuangan/data_steward",
+    "step_id": "@step:DG-DS-13/finance-directorate/data_steward",
     "item_id": "@item:DG-DS-13-1",
     "revision": 1,
     "decision": "approved",
@@ -803,7 +803,7 @@
     "decided_at": "2026-11-04T10:02:00+07:00"
   },
   {
-    "step_id": "@step:DG-DS-13/direktorat-keuangan/data_owner",
+    "step_id": "@step:DG-DS-13/finance-directorate/data_owner",
     "item_id": "@item:DG-DS-13-1",
     "revision": 1,
     "decision": "approved",
@@ -825,7 +825,7 @@
     "decided_at": "2026-11-10T11:20:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-13/direktorat-keuangan/data_steward",
+    "step_id": "@step:DG-DE-13/finance-directorate/data_steward",
     "item_id": "@item:DG-DE-13-1",
     "revision": 1,
     "decision": "approved",
@@ -836,7 +836,7 @@
     "decided_at": "2026-11-04T10:02:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-13/direktorat-keuangan/data_owner",
+    "step_id": "@step:DG-DE-13/finance-directorate/data_owner",
     "item_id": "@item:DG-DE-13-1",
     "revision": 1,
     "decision": "approved",
@@ -858,7 +858,7 @@
     "decided_at": "2026-11-10T11:15:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-13/divisi-kredit/data_steward",
+    "step_id": "@step:DG-DE-13/credit-division/data_steward",
     "item_id": "@item:DG-DE-13-2",
     "revision": 1,
     "decision": "approved",
@@ -869,7 +869,7 @@
     "decided_at": "2026-11-04T16:45:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-13/divisi-kredit/data_owner",
+    "step_id": "@step:DG-DE-13/credit-division/data_owner",
     "item_id": "@item:DG-DE-13-2",
     "revision": 1,
     "decision": "approved",
@@ -891,7 +891,7 @@
     "decided_at": "2026-11-10T11:15:00+07:00"
   },
   {
-    "step_id": "@step:DG-DS-14/divisi-kartu-kredit/data_steward",
+    "step_id": "@step:DG-DS-14/credit-card-division/data_steward",
     "item_id": "@item:DG-DS-14-1",
     "revision": 1,
     "decision": "approved",
@@ -902,7 +902,7 @@
     "decided_at": "2026-11-13T13:00:00+07:00"
   },
   {
-    "step_id": "@step:DG-DS-14/divisi-kartu-kredit/data_owner",
+    "step_id": "@step:DG-DS-14/credit-card-division/data_owner",
     "item_id": "@item:DG-DS-14-1",
     "revision": 1,
     "decision": "approved",
@@ -924,7 +924,7 @@
     "decided_at": "2026-11-18T10:40:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-14/divisi-kartu-kredit/data_steward",
+    "step_id": "@step:DG-DE-14/credit-card-division/data_steward",
     "item_id": "@item:DG-DE-14-1",
     "revision": 1,
     "decision": "rejected",
@@ -935,7 +935,7 @@
     "decided_at": "2026-11-13T12:50:00+07:00"
   },
   {
-    "step_id": "@step:DG-DS-15/direktorat-keuangan/data_steward",
+    "step_id": "@step:DG-DS-15/finance-directorate/data_steward",
     "item_id": "@item:DG-DS-15-1",
     "revision": 1,
     "decision": "approved",
@@ -946,7 +946,7 @@
     "decided_at": "2026-12-02T09:30:00+07:00"
   },
   {
-    "step_id": "@step:DG-DS-15/direktorat-keuangan/data_owner",
+    "step_id": "@step:DG-DS-15/finance-directorate/data_owner",
     "item_id": "@item:DG-DS-15-1",
     "revision": 1,
     "decision": "approved",
@@ -957,7 +957,7 @@
     "decided_at": "2026-12-03T11:00:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-15/direktorat-keuangan/data_steward",
+    "step_id": "@step:DG-DE-15/finance-directorate/data_steward",
     "item_id": "@item:DG-DE-15-1",
     "revision": 1,
     "decision": "approved",
@@ -968,7 +968,7 @@
     "decided_at": "2026-12-02T09:30:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-15/direktorat-keuangan/data_owner",
+    "step_id": "@step:DG-DE-15/finance-directorate/data_owner",
     "item_id": "@item:DG-DE-15-1",
     "revision": 1,
     "decision": "approved",
@@ -979,7 +979,7 @@
     "decided_at": "2026-12-03T11:00:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-15/divisi-treasury/data_steward",
+    "step_id": "@step:DG-DE-15/treasury-division/data_steward",
     "item_id": "@item:DG-DE-15-2",
     "revision": 1,
     "decision": "approved",
@@ -990,7 +990,7 @@
     "decided_at": "2026-12-02T14:15:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-15/divisi-treasury/data_owner",
+    "step_id": "@step:DG-DE-15/treasury-division/data_owner",
     "item_id": "@item:DG-DE-15-2",
     "revision": 1,
     "decision": "approved",
@@ -1001,7 +1001,7 @@
     "decided_at": "2026-12-04T08:50:00+07:00"
   },
   {
-    "step_id": "@step:DG-DS-16/divisi-kredit/data_steward",
+    "step_id": "@step:DG-DS-16/credit-division/data_steward",
     "item_id": "@item:DG-DS-16-1",
     "revision": 1,
     "decision": "approved",
@@ -1012,7 +1012,7 @@
     "decided_at": "2026-12-05T08:20:00+07:00"
   },
   {
-    "step_id": "@step:DG-DS-16/divisi-kredit/data_owner",
+    "step_id": "@step:DG-DS-16/credit-division/data_owner",
     "item_id": "@item:DG-DS-16-1",
     "revision": 1,
     "decision": "approved",
@@ -1023,7 +1023,7 @@
     "decided_at": "2026-12-06T10:10:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-16/divisi-kredit/data_steward",
+    "step_id": "@step:DG-DE-16/credit-division/data_steward",
     "item_id": "@item:DG-DE-16-1",
     "revision": 1,
     "decision": "approved",
@@ -1034,7 +1034,7 @@
     "decided_at": "2026-12-05T08:20:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-16/divisi-kredit/data_owner",
+    "step_id": "@step:DG-DE-16/credit-division/data_owner",
     "item_id": "@item:DG-DE-16-1",
     "revision": 1,
     "decision": "approved",
@@ -1045,7 +1045,7 @@
     "decided_at": "2026-12-06T10:10:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-16/divisi-kredit/data_steward",
+    "step_id": "@step:DG-DE-16/credit-division/data_steward",
     "item_id": "@item:DG-DE-16-2",
     "revision": 1,
     "decision": "approved",
@@ -1056,7 +1056,7 @@
     "decided_at": "2026-12-05T08:20:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-16/divisi-kredit/data_owner",
+    "step_id": "@step:DG-DE-16/credit-division/data_owner",
     "item_id": "@item:DG-DE-16-2",
     "revision": 1,
     "decision": "approved",
@@ -1067,7 +1067,7 @@
     "decided_at": "2026-12-06T10:10:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-16/divisi-risk-management/data_steward",
+    "step_id": "@step:DG-DE-16/risk-management-division/data_steward",
     "item_id": "@item:DG-DE-16-3",
     "revision": 1,
     "decision": "approved",
@@ -1078,7 +1078,7 @@
     "decided_at": "2026-12-08T13:40:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-16/divisi-treasury/data_steward",
+    "step_id": "@step:DG-DE-16/treasury-division/data_steward",
     "item_id": "@item:DG-DE-16-4",
     "revision": 1,
     "decision": "approved",
@@ -1089,18 +1089,18 @@
     "decided_at": "2026-12-08T09:05:00+07:00"
   },
   {
-    "step_id": "@step:DG-DE-16/divisi-treasury/data_owner",
+    "step_id": "@step:DG-DE-16/treasury-division/data_owner",
     "item_id": "@item:DG-DE-16-4",
     "revision": 1,
     "decision": "rejected",
     "is_automatic": 0,
     "is_skipped": 0,
-    "reason": "Treasury already publishes this ratio in Laporan Likuiditas Harian. Reuse that data element instead of creating a new one.",
+    "reason": "Treasury already publishes this ratio in Daily Liquidity Report. Reuse that data element instead of creating a new one.",
     "decided_by_id": "@user:diana.sutanto",
     "decided_at": "2026-12-09T16:20:00+07:00"
   },
   {
-    "step_id": "@step:DG-DS-17/divisi-digital-banking/data_steward",
+    "step_id": "@step:DG-DS-17/digital-banking-division/data_steward",
     "item_id": "@item:DG-DS-17-1",
     "revision": 1,
     "decision": "approved",
@@ -1111,7 +1111,7 @@
     "decided_at": "2026-12-10T15:00:00+07:00"
   },
   {
-    "step_id": "@step:DG-DS-19/divisi-kredit/data_steward",
+    "step_id": "@step:DG-DS-19/credit-division/data_steward",
     "item_id": "@item:DG-DS-19-1",
     "revision": 1,
     "decision": "approved",

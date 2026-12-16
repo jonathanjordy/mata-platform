@@ -29,6 +29,12 @@ export const GuardedLink = ({ href, ...props }) => {
   );
 };
 
+/** Returns `guarded(run)`, for something else that leaves the page, such as signing out: the page can ask first. */
+export const useGuarded = () => {
+  const guardRef = useContext(GuardContext);
+  return (run) => (guardRef.current ? guardRef.current(run) : run());
+};
+
 /**
  * While `active`, calls `onLeave(proceed)` when someone clicks a link or goes back; call `proceed` to let
  * them go. Closing or reloading the tab can only show the browser's own warning.
@@ -43,8 +49,12 @@ export const useNavigationGuard = (active, onLeave) => {
   // going back then lands on the same page, where there is time to ask.
   const hasCopy = useRef(false);
 
+  // `href` is where to go, or a function that leaves the page itself (useGuarded).
   const go = (href) => {
-    if (hasCopy.current) {
+    if (typeof href === 'function') {
+      hasCopy.current = false;
+      href();
+    } else if (hasCopy.current) {
       hasCopy.current = false;
       router.replace(href); // Over the copy, so Back does not have to pass this page twice
     } else {

@@ -1,17 +1,16 @@
 [
   {
-    "$key": "dataset-submission:dashboard-keuangan-harian",
-    "dataset_id": "@dataset:dashboard-keuangan-harian",
-    "title": "Dashboard Keuangan Harian",
-    "definition": "Dashboard komprehensif yang menampilkan metrik keuangan harian termasuk pendapatan, pengeluaran, dan arus kas untuk semua cabang",
+    "$key": "dataset-submission:daily-finance-dashboard",
+    "dataset_id": "@dataset:daily-finance-dashboard",
+    "title": "Daily Finance Dashboard",
+    "definition": "Comprehensive dashboard of daily financial metrics, including revenue, expenses and cash flow for all branches",
     "dataset_type_id": "@dataset-type:dashboard",
     "aliases": [
-      "Daily Finance Dashboard",
       "DFD",
       "Fin Daily"
     ],
     "confidentiality_level_id": "@confidentiality:C2",
-    "owner_division_id": "@division:direktorat-keuangan",
+    "owner_division_id": "@division:finance-directorate",
     "owner_id": "@user:ratna.kusuma",
     "steward_id": "@user:budi.santoso",
     "created_at": "2025-01-05T09:00:00+07:00",
@@ -19,10 +18,10 @@
     "published_at": "2025-01-08T11:00:00+07:00"
   },
   {
-    "$key": "dataset-submission:data-nasabah-prioritas",
-    "dataset_id": "@dataset:data-nasabah-prioritas",
-    "title": "Data Nasabah Prioritas",
-    "definition": "Database lengkap nasabah prioritas dengan informasi profil, riwayat transaksi, dan preferensi layanan banking",
+    "$key": "dataset-submission:priority-customer-data",
+    "dataset_id": "@dataset:priority-customer-data",
+    "title": "Priority Customer Data",
+    "definition": "Complete database of priority customers, with their profile, transaction history and banking service preferences",
     "dataset_type_id": "@dataset-type:table",
     "aliases": [
       "Priority Customers",
@@ -30,7 +29,7 @@
       "High Value Clients"
     ],
     "confidentiality_level_id": "@confidentiality:C4",
-    "owner_division_id": "@division:divisi-wealth-management",
+    "owner_division_id": "@division:wealth-management-division",
     "owner_id": "@user:agus.setiawan",
     "steward_id": "@user:ani.wijaya",
     "created_at": "2025-01-03T09:00:00+07:00",
@@ -38,10 +37,10 @@
     "published_at": "2025-01-06T11:00:00+07:00"
   },
   {
-    "$key": "dataset-submission:laporan-arus-kas-bulanan",
-    "dataset_id": "@dataset:laporan-arus-kas-bulanan",
-    "title": "Laporan Arus Kas Bulanan",
-    "definition": "Laporan arus kas konsolidasi bulanan mencakup semua unit bisnis dan segmen operasional bank",
+    "$key": "dataset-submission:monthly-cash-flow-report",
+    "dataset_id": "@dataset:monthly-cash-flow-report",
+    "title": "Monthly Cash Flow Report",
+    "definition": "Monthly consolidated cash flow report covering all of the bank’s business units and operating segments",
     "dataset_type_id": "@dataset-type:dashboard",
     "aliases": [
       "Monthly Cashflow",
@@ -49,7 +48,7 @@
       "Cash Flow"
     ],
     "confidentiality_level_id": "@confidentiality:C3",
-    "owner_division_id": "@division:direktorat-keuangan",
+    "owner_division_id": "@division:finance-directorate",
     "owner_id": "@user:ratna.kusuma",
     "steward_id": "@user:budi.santoso",
     "created_at": "2025-01-02T09:00:00+07:00",
@@ -57,10 +56,10 @@
     "published_at": "2025-01-05T11:00:00+07:00"
   },
   {
-    "$key": "dataset-submission:transaksi-kartu-kredit-real-time",
-    "dataset_id": "@dataset:transaksi-kartu-kredit-real-time",
-    "title": "Transaksi Kartu Kredit Real-time",
-    "definition": "Stream data real-time untuk semua transaksi kartu kredit dengan deteksi fraud terintegrasi",
+    "$key": "dataset-submission:real-time-credit-card-transactions",
+    "dataset_id": "@dataset:real-time-credit-card-transactions",
+    "title": "Real-time Credit Card Transactions",
+    "definition": "Real-time data stream of all credit card transactions, with integrated fraud detection",
     "dataset_type_id": "@dataset-type:table",
     "aliases": [
       "CC Transactions",
@@ -68,7 +67,7 @@
       "Real-time CC"
     ],
     "confidentiality_level_id": "@confidentiality:C3",
-    "owner_division_id": "@division:divisi-kartu-kredit",
+    "owner_division_id": "@division:credit-card-division",
     "owner_id": "@user:maya.anggraini",
     "steward_id": "@user:dewi.lestari",
     "created_at": "2025-01-04T09:00:00+07:00",
@@ -76,10 +75,10 @@
     "published_at": "2025-01-07T11:00:00+07:00"
   },
   {
-    "$key": "dataset-submission:skor-kredit-nasabah",
-    "dataset_id": "@dataset:skor-kredit-nasabah",
-    "title": "Skor Kredit Nasabah",
-    "definition": "Model penilaian kredit dan scoring untuk semua aplikasi pinjaman dengan data historis 5 tahun",
+    "$key": "dataset-submission:customer-credit-score",
+    "dataset_id": "@dataset:customer-credit-score",
+    "title": "Customer Credit Score",
+    "definition": "Credit assessment and scoring model for all loan applications, with 5 years of historical data",
     "dataset_type_id": "@dataset-type:table",
     "aliases": [
       "Credit Scoring",
@@ -87,7 +86,7 @@
       "Risk Score"
     ],
     "confidentiality_level_id": "@confidentiality:C4",
-    "owner_division_id": "@division:divisi-risk-management",
+    "owner_division_id": "@division:risk-management-division",
     "owner_id": "@user:bambang.susilo",
     "steward_id": "@user:eko.prasetyo",
     "created_at": "2025-01-01T09:00:00+07:00",
@@ -95,10 +94,10 @@
     "published_at": "2025-01-04T11:00:00+07:00"
   },
   {
-    "$key": "dataset-submission:performa-cabang-regional",
-    "dataset_id": "@dataset:performa-cabang-regional",
-    "title": "Performa Cabang Regional",
-    "definition": "Dashboard analitik performa semua cabang per region dengan KPI operasional dan finansial",
+    "$key": "dataset-submission:regional-branch-performance",
+    "dataset_id": "@dataset:regional-branch-performance",
+    "title": "Regional Branch Performance",
+    "definition": "Analytics dashboard of every branch’s performance by region, with operational and financial KPIs",
     "dataset_type_id": "@dataset-type:dashboard",
     "aliases": [
       "Branch Performance",
@@ -106,7 +105,7 @@
       "Branch Analytics"
     ],
     "confidentiality_level_id": "@confidentiality:C2",
-    "owner_division_id": "@division:direktorat-operasional",
+    "owner_division_id": "@division:operations-directorate",
     "owner_id": "@user:yusuf.hidayat",
     "steward_id": "@user:fitri.handayani",
     "created_at": "2025-01-04T09:00:00+07:00",
@@ -114,10 +113,10 @@
     "published_at": "2025-01-07T11:00:00+07:00"
   },
   {
-    "$key": "dataset-submission:log-transaksi-digital-banking",
-    "dataset_id": "@dataset:log-transaksi-digital-banking",
-    "title": "Log Transaksi Digital Banking",
-    "definition": "Log komprehensif semua transaksi melalui mobile banking dan internet banking",
+    "$key": "dataset-submission:digital-banking-transaction-log",
+    "dataset_id": "@dataset:digital-banking-transaction-log",
+    "title": "Digital Banking Transaction Log",
+    "definition": "Comprehensive log of all transactions made through mobile banking and internet banking",
     "dataset_type_id": "@dataset-type:table",
     "aliases": [
       "Digital TX Log",
@@ -125,7 +124,7 @@
       "Digital Banking Logs"
     ],
     "confidentiality_level_id": "@confidentiality:C2",
-    "owner_division_id": "@division:divisi-digital-banking",
+    "owner_division_id": "@division:digital-banking-division",
     "owner_id": "@user:linda.halim",
     "steward_id": "@user:hendra.gunawan",
     "created_at": "2025-01-03T09:00:00+07:00",
@@ -133,10 +132,10 @@
     "published_at": "2025-01-06T11:00:00+07:00"
   },
   {
-    "$key": "dataset-submission:analisis-churn-nasabah",
-    "dataset_id": "@dataset:analisis-churn-nasabah",
-    "title": "Analisis Churn Nasabah",
-    "definition": "Model prediktif dan data historis untuk analisis churn rate nasabah dengan faktor-faktor penyebab",
+    "$key": "dataset-submission:customer-churn-analysis",
+    "dataset_id": "@dataset:customer-churn-analysis",
+    "title": "Customer Churn Analysis",
+    "definition": "Predictive model and historical data for analyzing the customer churn rate and the factors behind it",
     "dataset_type_id": "@dataset-type:dashboard",
     "aliases": [
       "Churn Analysis",
@@ -144,7 +143,7 @@
       "Attrition Data"
     ],
     "confidentiality_level_id": "@confidentiality:C2",
-    "owner_division_id": "@division:divisi-customer-experience",
+    "owner_division_id": "@division:customer-experience-division",
     "owner_id": "@user:nadia.putri",
     "steward_id": "@user:indah.permata",
     "created_at": "2024-12-30T09:00:00+07:00",
@@ -152,18 +151,18 @@
     "published_at": "2025-01-03T11:00:00+07:00"
   },
   {
-    "$key": "dataset-submission:rekening-giro-korporat",
-    "dataset_id": "@dataset:rekening-giro-korporat",
-    "title": "Rekening Giro Korporat",
-    "definition": "Data lengkap rekening giro untuk nasabah korporat dengan transaksi dan saldo real-time",
+    "$key": "dataset-submission:corporate-current-accounts",
+    "dataset_id": "@dataset:corporate-current-accounts",
+    "title": "Corporate Current Accounts",
+    "definition": "Complete data on corporate customers’ current accounts, with real-time transactions and balances",
     "dataset_type_id": "@dataset-type:table",
     "aliases": [
       "Corporate Accounts",
-      "Corp Giro",
+      "Corp Current Accounts",
       "Business Accounts"
     ],
     "confidentiality_level_id": "@confidentiality:C4",
-    "owner_division_id": "@division:divisi-corporate-banking",
+    "owner_division_id": "@division:corporate-banking-division",
     "owner_id": "@user:surya.wibowo",
     "steward_id": "@user:joko.widodo",
     "created_at": "2025-01-04T09:00:00+07:00",
@@ -171,10 +170,10 @@
     "published_at": "2025-01-07T11:00:00+07:00"
   },
   {
-    "$key": "dataset-submission:deposit-investasi-portfolio",
-    "dataset_id": "@dataset:deposit-investasi-portfolio",
-    "title": "Deposit & Investasi Portfolio",
-    "definition": "Database portfolio investasi dan deposito nasabah dengan valuasi dan performance tracking",
+    "$key": "dataset-submission:deposit-investment-portfolio",
+    "dataset_id": "@dataset:deposit-investment-portfolio",
+    "title": "Deposit & Investment Portfolio",
+    "definition": "Database of customers’ investment and time deposit portfolios, with valuation and performance tracking",
     "dataset_type_id": "@dataset-type:table",
     "aliases": [
       "Investment Portfolio",
@@ -182,7 +181,7 @@
       "Treasury Portfolio"
     ],
     "confidentiality_level_id": "@confidentiality:C3",
-    "owner_division_id": "@division:divisi-treasury",
+    "owner_division_id": "@division:treasury-division",
     "owner_id": "@user:diana.sutanto",
     "steward_id": "@user:ani.wijaya",
     "created_at": "2025-01-02T09:00:00+07:00",
@@ -193,7 +192,7 @@
     "$key": "dataset-submission:kyc-verification-records",
     "dataset_id": "@dataset:kyc-verification-records",
     "title": "KYC Verification Records",
-    "definition": "Records verifikasi KYC (Know Your Customer) untuk semua nasabah baru dan update berkala",
+    "definition": "KYC (Know Your Customer) verification records for all new customers, and their periodic updates",
     "dataset_type_id": "@dataset-type:table",
     "aliases": [
       "KYC Records",
@@ -201,7 +200,7 @@
       "Compliance KYC"
     ],
     "confidentiality_level_id": "@confidentiality:C4",
-    "owner_division_id": "@division:divisi-compliance",
+    "owner_division_id": "@division:compliance-division",
     "owner_id": "@user:teguh.santosa",
     "steward_id": "@user:kartika.sari",
     "created_at": "2025-01-03T09:00:00+07:00",
@@ -209,10 +208,10 @@
     "published_at": "2025-01-06T11:00:00+07:00"
   },
   {
-    "$key": "dataset-submission:laporan-likuiditas-harian",
-    "dataset_id": "@dataset:laporan-likuiditas-harian",
-    "title": "Laporan Likuiditas Harian",
-    "definition": "Dashboard monitoring likuiditas bank secara real-time dengan rasio dan threshold regulatory",
+    "$key": "dataset-submission:daily-liquidity-report",
+    "dataset_id": "@dataset:daily-liquidity-report",
+    "title": "Daily Liquidity Report",
+    "definition": "Dashboard that monitors the bank’s liquidity in real time, with regulatory ratios and thresholds",
     "dataset_type_id": "@dataset-type:dashboard",
     "aliases": [
       "Liquidity Dashboard",
@@ -220,7 +219,7 @@
       "Bank Liquidity"
     ],
     "confidentiality_level_id": "@confidentiality:C3",
-    "owner_division_id": "@division:divisi-treasury",
+    "owner_division_id": "@division:treasury-division",
     "owner_id": "@user:diana.sutanto",
     "steward_id": "@user:budi.santoso",
     "created_at": "2025-01-04T09:00:00+07:00",
@@ -231,14 +230,14 @@
     "$key": "dataset-submission:daily-transaction-log",
     "dataset_id": "@dataset:daily-transaction-log",
     "title": "Daily Transaction Log",
-    "definition": "Catatan seluruh transaksi nasabah per hari dari semua kanal, untuk rekonsiliasi dan pelaporan",
+    "definition": "Record of all customer transactions per day from every channel, for reconciliation and reporting",
     "dataset_type_id": "@dataset-type:table",
     "aliases": [
       "Daily Txn Log",
-      "Log Transaksi Harian"
+      "Daily Transactions"
     ],
     "confidentiality_level_id": "@confidentiality:C3",
-    "owner_division_id": "@division:direktorat-keuangan",
+    "owner_division_id": "@division:finance-directorate",
     "owner_id": "@user:ratna.kusuma",
     "steward_id": "@user:budi.santoso",
     "created_at": "2026-11-03T09:12:00+07:00",
@@ -249,13 +248,13 @@
     "$key": "dataset-submission:credit-card-spending-summary",
     "dataset_id": "@dataset:credit-card-spending-summary",
     "title": "Credit Card Spending Summary",
-    "definition": "Ringkasan belanja kartu kredit per nasabah per bulan, dikelompokkan menurut kategori produk",
+    "definition": "Summary of credit card spending per customer per month, grouped by product category",
     "dataset_type_id": "@dataset-type:report",
     "aliases": [
       "CC Spending"
     ],
     "confidentiality_level_id": "@confidentiality:C3",
-    "owner_division_id": "@division:divisi-kartu-kredit",
+    "owner_division_id": "@division:credit-card-division",
     "owner_id": "@user:maya.anggraini",
     "steward_id": "@user:dewi.lestari",
     "created_at": "2026-11-12T08:40:00+07:00",
@@ -266,13 +265,13 @@
     "$key": "dataset-submission:branch-cash-position-report",
     "dataset_id": null,
     "title": "Branch Cash Position Report",
-    "definition": "Posisi kas setiap cabang pada akhir hari, dengan suku bunga penempatan antarbank untuk kelebihan kas",
+    "definition": "Cash position of each branch at end of day, with the interbank placement rate for excess cash",
     "dataset_type_id": "@dataset-type:report",
     "aliases": [
       "Cash Position"
     ],
     "confidentiality_level_id": "@confidentiality:C2",
-    "owner_division_id": "@division:direktorat-keuangan",
+    "owner_division_id": "@division:finance-directorate",
     "owner_id": "@user:ratna.kusuma",
     "steward_id": "@user:budi.santoso",
     "created_at": "2026-12-01T10:05:00+07:00",
@@ -283,14 +282,14 @@
     "$key": "dataset-submission:monthly-credit-risk-report",
     "dataset_id": null,
     "title": "Monthly Credit Risk Report",
-    "definition": "Laporan bulanan risiko kredit portofolio pinjaman: eksposur, tunggakan, probabilitas gagal bayar dan agunan",
+    "definition": "Monthly report on the credit risk of the loan portfolio: exposure, arrears, probability of default and collateral",
     "dataset_type_id": "@dataset-type:report",
     "aliases": [
       "Credit Risk Monthly",
-      "Laporan Risiko Kredit"
+      "Credit Risk Report"
     ],
     "confidentiality_level_id": "@confidentiality:C3",
-    "owner_division_id": "@division:divisi-kredit",
+    "owner_division_id": "@division:credit-division",
     "owner_id": "@user:hana.wijayanti",
     "steward_id": "@user:hendra.gunawan",
     "created_at": "2026-12-05T08:20:00+07:00",
@@ -301,13 +300,13 @@
     "$key": "dataset-submission:mobile-banking-daily-active-users",
     "dataset_id": null,
     "title": "Mobile Banking Daily Active Users",
-    "definition": "Jumlah nasabah unik yang masuk ke aplikasi mobile banking setiap hari",
+    "definition": "Number of unique customers who sign in to the mobile banking app each day",
     "dataset_type_id": "@dataset-type:dashboard",
     "aliases": [
       "MB DAU"
     ],
     "confidentiality_level_id": "@confidentiality:C1",
-    "owner_division_id": "@division:divisi-digital-banking",
+    "owner_division_id": "@division:digital-banking-division",
     "owner_id": "@user:linda.halim",
     "steward_id": "@user:hendra.gunawan",
     "created_at": "2026-12-10T15:00:00+07:00",
@@ -318,11 +317,11 @@
     "$key": "dataset-submission:wealth-customer-portfolio",
     "dataset_id": null,
     "title": "Wealth Customer Portfolio",
-    "definition": "Portofolio investasi nasabah wealth beserta profil risikonya dan pinjaman yang dijamin",
+    "definition": "Investment portfolio of wealth customers, with its risk profile and their secured loans",
     "dataset_type_id": "@dataset-type:view",
     "aliases": [],
     "confidentiality_level_id": "@confidentiality:C4",
-    "owner_division_id": "@division:divisi-wealth-management",
+    "owner_division_id": "@division:wealth-management-division",
     "owner_id": "@user:agus.setiawan",
     "steward_id": "@user:ani.wijaya",
     "created_at": "2026-12-11T11:30:00+07:00",
@@ -333,11 +332,11 @@
     "$key": "dataset-submission:loan-collection-daily-summary",
     "dataset_id": null,
     "title": "Loan Collection Daily Summary",
-    "definition": "Ringkasan harian penagihan pinjaman per cabang",
+    "definition": "Daily summary of loan collections per branch",
     "dataset_type_id": "@dataset-type:report",
     "aliases": [],
     "confidentiality_level_id": "@confidentiality:C2",
-    "owner_division_id": "@division:divisi-kredit",
+    "owner_division_id": "@division:credit-division",
     "owner_id": "@user:hana.wijayanti",
     "steward_id": "@user:hendra.gunawan",
     "created_at": "2026-12-12T11:25:37+07:00",

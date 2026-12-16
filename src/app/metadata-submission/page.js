@@ -8,7 +8,7 @@ import { deleteFormDraft, restoreFormDraft, saveFormDraft, submitMetadataForm } 
 export const metadata = { title: 'Add Metadata' };
 
 export default async function MetadataSubmissionPage() {
-  // PRD 4.1: only data stewards, data owners and metadata specialists add metadata.
+  // PRD 4.1: only data stewards, data owners, metadata specialists and platform administrators add metadata.
   const person = await getCurrentUser();
   if (!(await canSubmitMetadata(person))) {
     return <EditUnavailable reason="submit" name="Metadata Repository" backHref="/repository" />;

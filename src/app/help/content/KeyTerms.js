@@ -75,8 +75,8 @@ const KeyTerms = () => (
           ['Data steward', 'The person who looks after a division’s data day to day. First to approve its submissions.'],
           ['Data owner', 'The head of a division, accountable for its data. Approves after the data steward.'],
           ['Metadata specialist', 'A member of the council that gives the final approval on every submission, across all divisions.'],
-          ['Submitter', 'Whoever sends a submission through Add Metadata. Not a role of its own.'],
-          ['Platform administrator', 'Someone who can open the Admin Panel and change its settings.'],
+          ['Submitter', 'Whoever sends a submission through Add Metadata or Edit Metadata. Not a role of its own.'],
+          ['Platform administrator', 'Someone who can open the Admin Panel and change its settings, and add and edit metadata like a data steward.'],
         ]}
       />
     </Section>

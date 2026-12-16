@@ -118,7 +118,6 @@ CREATE INDEX dataset_submission_data_elements_submission ON dataset_submission_d
 CREATE TABLE metadata_drafts (
   id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   saved_by_id integer NOT NULL REFERENCES users (id) DEFERRABLE,
-  dataset_submission_id integer REFERENCES dataset_submissions (id) DEFERRABLE,  -- only when editing a rejected one
   step integer NOT NULL,            -- the step it opens on
   furthest_step integer NOT NULL,   -- the last step reached
   form jsonb NOT NULL,

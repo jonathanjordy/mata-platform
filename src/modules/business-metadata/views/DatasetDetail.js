@@ -118,7 +118,7 @@ const DatasetDetail = ({ dataset }) => {
                         <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">
                           Data Element Title
                         </th>
-                        <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">
+                        <th className="w-[32%] min-w-64 px-6 py-4 text-left text-xs font-semibold text-gray-500">
                           Definition
                         </th>
                         <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">
@@ -145,7 +145,7 @@ const DatasetDetail = ({ dataset }) => {
                               <div className="font-medium text-[#1A1A1A]">{element.name}</div>
                             </td>
                             <td className="px-6 py-4">
-                              <DefinitionCell definition={element.definition} maxLength={50} />
+                              <DefinitionCell definition={element.definition} />
                             </td>
                             <td className="px-6 py-4">
                               <span className="badge badge-data-element">{element.dataType}</span>
@@ -175,7 +175,6 @@ const DatasetDetail = ({ dataset }) => {
           {/* Right Column - Governance Sidebar */}
           <GovernanceSidebar
             governance={governance}
-            ownerDivision={dataset.ownerDivision}
             confidentialityLevel={dataset.confidentialityLevel}
           />
         </div>

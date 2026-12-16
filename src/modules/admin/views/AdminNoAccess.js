@@ -9,9 +9,6 @@ const AdminNoAccess = ({ administrators }) => (
       <p className="mt-2 text-base leading-relaxed text-gray-600">
         Ask one of them to change a setting for you: {administrators.join(', ')}.
       </p>
-      <p className="mt-4 text-sm leading-relaxed text-gray-500">
-        Until Mata has a login, pick one of them in the yellow switcher in the header to try the Admin Panel.
-      </p>
     </div>
   </div>
 );

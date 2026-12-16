@@ -1,9 +1,7 @@
 /**
- * What the db scripts (migrate.mjs, seed.mjs, backups.mjs) share: the connection to Mata's PostgreSQL database, and
- * the list of tables the seed files fill.
+ * What seed.mjs uses to reach Mata's PostgreSQL database, and the list of its tables.
  *
- * The database is the one in DATABASE_URL. When it isn't set, the scripts read it from .env at the repo root, as
- * Next.js does.
+ * The database is the one in DATABASE_URL. When it isn't set, it is read from .env at the repo root, as Next.js does.
  */
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -13,13 +11,13 @@ import pg from 'pg';
 export const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(HERE, '..');
 
-// Every table a seed file may fill, by module (docs/ERD.md), in loading order: a row should point only at rows loaded
+// Every table, by module (docs/ERD.md): each module's are created by db/tables/<module>.sql. In loading order: a row should point only at rows loaded
 // before it. A pointer to a row loaded later (divisions point at their data steward, who belongs to a division) is
-// saved empty and filled in once everything is in. A reset empties these tables and a backup copies them.
+// saved empty and filled in once everything is in. A reset drops these tables and creates them again.
 export const TABLES = {
   admin: [
     'roles', 'permissions', 'role_permissions',
-    'data_domains', 'data_types', 'dataset_types', 'confidentiality_levels', 'element_categories',
+    'data_domains', 'data_types', 'dataset_types', 'confidentiality_levels',
     'divisions', 'users', 'role_members', 'access_change_log',
   ],
   'business-metadata': [
@@ -82,7 +80,7 @@ export async function existingTables(client) {
 
 /**
  * Lets this transaction change roles, permissions and role_permissions, which the AC-1 triggers otherwise refuse.
- * Only database updates, the seed script and backups call it; the app never does.
+ * Only the seed script calls it; the app never does.
  */
 export const allowFixedTables = (client) => client.query("SELECT set_config('mata.release_update', 'on', true)");
 
@@ -100,55 +98,6 @@ export async function commit(client) {
     throw error;
   }
 }
-
-// ---------- Backup schemas ----------
-//
-// Before a reset or a restore, every table in TABLES is copied into a schema of its own, named for the time it was
-// taken, such as backup_2026_12_14_093000. The copy is made in the same transaction as what follows, so it is
-// complete and consistent. It lives in the same database: an undo for a reset, not protection against losing the
-// database. The schema's comment says it is one of Mata's, and why and when it was taken.
-
-const BACKUP_PREFIX = 'backup_';
-
-/** Copies every table of TABLES into a new backup schema, inside the open transaction. Returns its name and rows. */
-export async function backUp(client, reason) {
-  const now = new Date();
-  const stamp = now.toISOString().slice(0, 19).replace(/-/g, '_').replace('T', '_').replace(/:/g, '');
-  let name = `${BACKUP_PREFIX}${stamp}`;
-  for (let n = 2; (await client.query('SELECT 1 FROM pg_namespace WHERE nspname = $1', [name])).rowCount; n++) {
-    name = `${BACKUP_PREFIX}${stamp}_${n}`;
-  }
-  await client.query(`CREATE SCHEMA ${quote(name)}`);
-  const existing = await existingTables(client);
-  let rows = 0;
-  for (const table of ALL_TABLES.filter((t) => existing.has(t))) {
-    const { rowCount } = await client.query(`CREATE TABLE ${quote(name)}.${quote(table)} AS TABLE public.${quote(table)}`);
-    rows += rowCount;
-  }
-  const { rows: [last] } = await client.query('SELECT max(name) AS name FROM schema_migrations');
-  const about = { mata_backup: 1, reason, taken_at: now.toISOString(), database_update: last?.name ?? null, rows };
-  await client.query(`COMMENT ON SCHEMA ${quote(name)} IS ${literal(JSON.stringify(about))}`);
-  return { name, rows };
-}
-
-/** Mata's backup schemas, newest first: { name, reason, taken_at, database_update, rows }. */
-export async function listBackups(client) {
-  const { rows } = await client.query(
-    `SELECT nspname AS name, obj_description(oid, 'pg_namespace') AS about
-       FROM pg_namespace WHERE nspname LIKE $1 ORDER BY nspname DESC`,
-    [`${BACKUP_PREFIX}%`],
-  );
-  return rows.flatMap(({ name, about }) => {
-    try {
-      const parsed = JSON.parse(about);
-      return parsed?.mata_backup ? [{ name, ...parsed }] : [];
-    } catch {
-      return [];
-    }
-  });
-}
-
-const literal = (text) => `'${text.replace(/'/g, "''")}'`;
 
 /** Asks a question in the terminal; true only when the answer is `word`. Refuses when nobody can be asked. */
 export async function confirm(question, word, flag = '--yes') {

@@ -7,8 +7,8 @@ const Person = ({ name, division }) => (
   </>
 );
 
-/** The governance panel beside a dataset or data element. `ownerDivision` is the data owner's division. */
-const GovernanceSidebar = ({ governance, ownerDivision, confidentialityLevel }) => (
+/** The governance panel beside a dataset or data element. */
+const GovernanceSidebar = ({ governance, confidentialityLevel }) => (
   <aside
     className="bg-white rounded-lg border border-gray-200 p-6 lg:sticky lg:top-24 lg:self-start"
     data-testid="governance-sidebar"
@@ -26,7 +26,7 @@ const GovernanceSidebar = ({ governance, ownerDivision, confidentialityLevel }) 
       <h3 className="text-sm font-semibold text-[#1A1A1A] mb-4">Approval Info</h3>
       <dl className="space-y-4">
         <Field label="Data Owner">
-          <Person name={governance.dataOwnerName} division={ownerDivision} />
+          <Person name={governance.dataOwnerName} />
         </Field>
         <Field label="Data Steward">
           <Person name={governance.dataSteward} />

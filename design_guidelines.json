@@ -61,7 +61,7 @@
     "hero_search": {
       "style": "Centered, Minimalist",
       "animation": "Typewriter effect in placeholder",
-      "terms": ["dashboard keuangan", "data pelanggan", "laporan arus kas"]
+      "terms": ["finance dashboard", "customer data", "cash flow report"]
     },
     "cards": {
       "style": "Flat, white background, subtle border, no heavy shadow",

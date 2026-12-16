@@ -7,7 +7,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import Button from '@/components/Button';
 import { useNavigationGuard } from '@/components/NavigationGuard';
 import { ELEMENT_FIELDS, fieldChanges } from '../submissionFields';
-import { ElementFields, validateElement } from './AddDataElementSheet';
+import { ElementFields } from './AddDataElementSheet';
 import { ApprovalList, ApprovalRow } from './ApprovalReview';
 import { DiscardChangesDialog, EditNotice, Stepper } from './FormParts';
 import RequestSubmittedDialog from './RequestSubmittedDialog';

@@ -57,6 +57,18 @@
   },
   {
     "role_id": "@role:platform_administrator",
+    "permission_id": "@permission:metadata.submit"
+  },
+  {
+    "role_id": "@role:platform_administrator",
+    "permission_id": "@permission:metadata.edit"
+  },
+  {
+    "role_id": "@role:platform_administrator",
+    "permission_id": "@permission:approvals.open"
+  },
+  {
+    "role_id": "@role:platform_administrator",
     "permission_id": "@permission:admin.open"
   }
 ]

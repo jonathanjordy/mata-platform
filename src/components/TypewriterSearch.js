@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 
 /** Example searches, in the words people in the organization use. */
-export const searchTerms = ['dashboard keuangan', 'data pelanggan', 'laporan arus kas'];
+export const searchTerms = ['finance dashboard', 'customer data', 'cash flow report'];
 
 /** The search bar. `initialQuery` fills it, as on the results page; the placeholder types example searches while it is empty. */
 const TypewriterSearch = ({ size = 'large', initialQuery = '' }) => {

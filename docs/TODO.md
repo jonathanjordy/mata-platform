@@ -8,41 +8,25 @@ The next pieces of the business flow, built on the database.
 
 | Item | What it is | Where it is described |
 |---|---|---|
+| **Fix Edit Metadata, then switch it back on** | Switched off on 16 Dec 2026 and shown as under development, because the data element form is broken and the edit flow has loopholes. The fixes are listed in [Fixing Edit Metadata](#fixing-edit-metadata) below | PRD 6.2, 7.9 |
 | **Edit history of a data element** | Every edit is kept and shown on the data element's page: when it was edited, by whom, and what changed, so people can tell it is not the version they knew. A first step towards Change history in the Later list | PRD 6.2 |
 | **Archive mechanism** | Take an approved dataset or data element out of use, and bring it back (unarchive). The request goes through Approval Management as an Archival or Unarchival ticket; if it is rejected, the record stays as it was. The Archive buttons were taken off the dataset and data element pages until this is built. Still open: who approves it, whether an archived record still shows in search and the repository, and what happens to the datasets that use an archived data element | PRD 6.2, section 7; open question 4 |
-| **Full pagination in the repository** | Page through long lists of datasets and data elements | PRD 6.2 |
-| **Permission checks** | One `can(person, permission)` check in the Admin module, with which role has which permission read from `role_permissions`. It replaces today's separate checks such as `isPlatformAdministrator`, `canSubmitMetadata` and `canEditMetadata`. Every server action checks it, menus and buttons hide what a person can't use, and a page they can't open says who to ask. Submitting metadata is already limited to data stewards and above; with this, so is opening Approval Management, and platform users no longer see Configure Metadata. Works with the temporary user switcher. Not to start until the matrix in PRD 4.1 is confirmed for enforcing | PRD 4.1, AC-1 to AC-7 |
+| **Permission checks** | One `can(person, permission)` check in the Admin module, with which role has which permission read from `role_permissions`. It replaces today's separate checks such as `isPlatformAdministrator`, `canSubmitMetadata` and `canEditMetadata`. Every server action checks it, menus and buttons hide what a person can't use, and a page they can't open says who to ask. Submitting metadata is already limited to data stewards and above, and platform administrators; with this, so is opening Approval Management, and platform users no longer see Configure Metadata. Not to start until the matrix in PRD 4.1 is confirmed for enforcing | PRD 4.1, AC-1 to AC-7 |
 
-## Next: database, in build order
+### Fixing Edit Metadata
 
-The Catalog stays on sample data (decided 14 Dec 2026): its pages keep reading `mockData.js`. Its tables and demo rows are in the database already, unused until the catalog is picked up again.
+Found by testing the flow on 16 Dec 2026. Fixes 2, 4, 5 and 7 also matter to new submissions, which are not switched off.
 
-1. **Admin:** built (14 Dec 2026). The Admin module reads and writes PostgreSQL through `src/lib/db.js`: divisions, users (a new one gets a `login` from their name), the five pick lists, `role_members` for metadata specialists and platform administrators, and `access_change_log` for every role added or removed and every steward or owner replaced (AC-7). Everything that names a person, division or list value stores its id, so renaming one renames it everywhere (AD-7), and people are passed around by user id (built 15 Dec 2026).
-2. **Business Metadata and Approvals:** built together (14 Dec 2026), because Add Metadata writes both in one go. Business Metadata reads and writes the submission tables and the repository tables; Approvals reads and writes tickets, items, steps, decisions and `approval_events`. Both `mockData.js` files, `src/lib/sampleStore.js` and `src/proxy.js` are gone, and `db/demo` is the only copy of the sample company. Records and tickets are addressed by database id (`/repository/dataset/7`); ticket ids such as `DG-DS-13` are worked out from kind and number. Dates are stored as times and formatted on the page. Drafts are in `metadata_drafts`, for the person who saved them (built 15 Dec 2026).
+1. **The data element form is broken.** Continue does nothing: `DataElementEdit.js` uses `validateElement` but no longer imports it, since it moved to `submissionFields.js`. Resubmitting a data element Edit ticket uses the same form. Turn on ESLint's `no-undef` too, so lint catches this next time.
+2. **Approving a version nobody looked at.** A submitter can retract, change and resubmit while an approver has the ticket open, and the approver's click then approves the new version. Send the revision the approver sees with the decision, and refuse it if the ticket has moved on (AP-31).
+3. **An old form undoes a newer edit.** A form opened before someone else's edit was approved puts the old values back when sent. Send the version the form started from, and refuse it if the record has changed since.
+4. **A correction to an approved data element is lost.** A dataset ticket can be rejected after its new data elements were approved and published. The form then says their names are taken, so it can't be resubmitted as it is; and a correction that does get through is approved but never reaches the repository (`publishElement` skips what was published already). Decide whether such a data element can still be changed there or only through its own edit.
+5. **A record can stay locked.** Only the submitter can archive a rejected or retracted ticket, so when they are deactivated nobody can edit that record again (AP-32, AP-44). Let someone else archive it, such as a platform administrator.
+6. **A lost role still counts.** `resubmitElementEdit` doesn't check whether the person may still edit; `resubmitMetadata` does.
+7. **Required fields aren't checked on the server.** A request that skips the form can send a blank name or definition, aliases that aren't text, and a missing Is PII, which is saved as No. Run `validateDataset` and `validateElement` on the server for every way of sending, as Manual Entry does.
+8. **Edits that change nothing get through** (AP-45): a trailing space, a data element taken out and added back, or a resubmission changed back to what the repository has.
 
-### How the move was built
-
-Kept for whoever moves the next module.
-
-- **Database container, connection, updates, sample data, reset and backups, app container:** see `deployment/README.md` and `db/README.md`. Starting Mata loads only the base data; the demo company is loaded on purpose with `npm run db:seed -- --demo` (decided 14 Dec 2026). Backup schemas are an undo, not a disaster backup: they live in the same database.
-- **One module, its own tables:** a module writes only its own tables. It may read another module's tables, to show names and to know what a record is, but changes them only by calling that module.
-- **Saving across modules in one go (decided 14 Dec 2026):** the caller opens the transaction with `transaction()` from `src/lib/db.js` and passes its `db` along; a function that gets one joins it instead of opening its own. Add Metadata, resubmitting and edits are opened by Business Metadata, which hands `db` to Approvals. Business Metadata and Approvals share one lock (`lockFor(db, 'mata.metadata')`), so two saves never number tickets or publish at the same time.
-- **Copying approved tickets into the repository (AP-28, AP-43):** happens inside the approval itself. Approvals' `decide` takes a `publish` function, which the server action passes in as Business Metadata's `publishApproved`; that keeps Approvals from importing Business Metadata. Data element tickets are published before their dataset ticket, in the same transaction as the decision.
-- **Ticket history:** decisions are rows in `approval_decisions`; everything else that happens to a ticket (taken, released, steps handed over, retracted, archived, resubmitted, data elements changed or deleted, cancelled) is a row in `approval_events`. The rows hold ids, not text: the Approvals module builds the sentences when it reads them.
-- **Governance panel:** read from a record's published submissions and their tickets, not stored. The submitter comes from the oldest approved submission, the approvers from the newest.
-
-**Staying on sample data after the move**
-
-These have no tables in the first build, so they keep reading `mockData.js`. Expected, not a bug:
-
-- The whole Data Catalog (decided 14 Dec 2026). Its tables (`data_sources`, `scans`, `catalog_assets`, `catalog_columns`) and their demo rows are in the database, but the catalog pages keep reading `mockData.js` until the catalog is picked up again. The sample data differs from `db/demo`: every sample table shows the same nine columns, with typed-in descriptions and glossary names that aren't data elements, while `db/demo` gives each table its own. The Profiling, Data Quality, Lineage and Data Sample tabs have no tables at all yet (ERD, Catalog, later); data samples are never stored.
-- The catalog's one link into the repository: sample table `cat-002` points at dataset `7` in the demo data (`tableDatasetLinks` in the catalog's `mockData.js`) and reads it through `getDataset`. Without the demo data the link shows nothing.
-- The Data Marketplace (Later list above). Its listings name owners such as `Risk Dept`, which aren't divisions.
-- Data element categories: the table is in the ERD, but nothing uses it (see Waiting for a decision).
-
-**Checking it**
-
-There are no automated tests. After each build step, go through the whole flow with the user switcher: submit, approve at every step, reject and resubmit, edit an approved record, change roles in the Admin Panel. Then restart the app and make sure everything is still there.
+Once these are fixed, set `EDITING_ENABLED` to true in `src/modules/business-metadata/index.js`, and take the under development notes out of PRD 6.2 and 7.9 and the Help page Roles. Whether the current owner also approves moving a record to another division is a separate decision (PRD open question 9).
 
 ## Later: agreed, not to be started until picked up
 
@@ -55,23 +39,25 @@ There are no automated tests. After each build step, go through the whole flow w
 | **Links between data elements** | Contains, References and Is Derived From links from one data element to another, such as Customer Lifetime Value is derived from Order Amount. They need a way to be entered and approved first, and may belong with lineage. Until then a data element page lists only the datasets that use it |
 | **Linking the catalog to the repository** | Linking a table to a dataset and a column to a data element from the catalog. The pages already show a link (one sample table, to dataset 7 of the demo data), and the Glossary column has a Connect button that does nothing yet. Still open: who may link, whether a link needs approval, and whether one table may serve more than one dataset. This is when the catalog's core moves onto the database: data sources, tables and columns, with the links in `catalog_assets.dataset_id` and `catalog_columns.data_element_id` (decided 14 Dec 2026) |
 | **Marketplace: listings and access requests** | The Data Marketplace's database tables: `listings`, `access_requests` and `access_request_items` (ERD, Marketplace, later). Until then the marketplace runs on sample data, and approvals cover only dataset and data element submissions |
+| **Database migrations** | For when Mata is published: a new version must be able to change the tables without deleting anyone's records. Numbered SQL files that each run once, applied on every start. They were built, then replaced by `db/tables/` while nobody uses Mata yet (decided 16 Dec 2026): commit `d9a64f7` has the runner, `db/migrate.mjs`. Bring it back before the first public release, with the tables as they are then as the first file |
+| **Undo for a database reset** | For when Mata is published and people keep real records in it. A reset copies every table into a backup schema first, with commands to list, restore and delete those copies. It was built, then removed while nobody uses Mata yet (decided 16 Dec 2026): commit `d9a64f7` has it, in `db/backups.mjs`, `backUp` and `listBackups` in `db/connect.mjs`, and the Backups section of `db/README.md`. A copy from before a column was removed couldn't be restored; settle that when it returns |
 | **Colour tokens** | Replace the hex colour classes used across `src/` (`text-[#1A1A1A]`, `bg-[#A7D129]`, `ring-[#A7D129]`, `text-[#5A7416]`, `bg-[#FAFAFA]`, the `shadow-[…]` values) with named Tailwind theme tokens from the design system: `mata-ink`, `mata-lime`, `mata-lime-hover`, `mata-lime-ink`, `mata-surface-subtle`, and `shadow-card`, `shadow-hover`, `shadow-raised`, `shadow-canvas`. Define them once in `tailwind.config.js` with CSS variables in `globals.css`, then update `CLAUDE.md` and `design_guidelines.json` to name the tokens. A pure refactor: nothing should look different. Raised by the Hallmark check on the lineage explorer |
 
 ## Future
 
 | Topic | What it is |
 |---|---|
-| **Login and roles** | Real sign-in. It finds the user through `users.login`, and the permission checks then use that user instead of the temporary user switcher in the header, which goes away. A new install's only user is `admin` with the password `admin` (PRD open question 8): signing in checks `users.password_hash`, and while `must_change_password` is set, Mata asks for a new password before anything else |
+| **Passwords** | Generated passwords, Reset Password and choosing one's own at the first sign-in are built (PRD AD-10). Still to build: people change their own password at any other time, from the menu under their name; a limit on wrong passwords in a row; and a way back in for the only platform administrator who forgot theirs, such as a command run on the server |
 | **Catalog Management** | Register data sources and run scans (PRD 6.6) |
 | **Python scanner** | Reads tables and columns from the organization's databases into the catalog |
 | **Marketplace access approval** | Approving the access requests the marketplace cart sends (PRD 6.7) |
-| **Disaster backups** | Copy the database somewhere else on a schedule (`pg_dump` from the `db` container), so losing the server doesn't lose the data. The Docker install itself is built (`deployment/README.md`); the backup schemas a reset keeps live in the same database and don't cover this |
+| **Disaster backups** | Copy the database somewhere else on a schedule (`pg_dump` from the `db` container), so losing the server doesn't lose the data. The Docker install itself is built (`deployment/README.md`) |
 
 ## Waiting for a decision
 
 These block or shape items above. The full wording is in the PRD and ERD.
 
-- **PRD open questions** (section 10): how people sign in, which decides what `users.login` holds; whether the current owner also approves an edit that moves a record to another division; who approves archival, deletion and access requests; whether approved datasets appear in the marketplace automatically; what happens to approved data elements when their dataset ticket is archived.
+- **PRD open questions** (section 10): whether people can also sign in through the organization's single sign-on; whether the current owner also approves an edit that moves a record to another division; who approves archival, deletion and access requests; whether approved datasets appear in the marketplace automatically; what happens to approved data elements when their dataset ticket is archived.
 - **ERD questions to settle:** whether marketplace listings are always datasets; what the first part of a catalog path is.
 - **Design system gaps:**
   - The Retracted, Archived and Cancelled statuses have no badge colors in the design system. Cancelled and Archived use gray for now, and Retracted uses the red of Rejected.
@@ -79,5 +65,4 @@ These block or shape items above. The full wording is in the PRD and ERD.
   - The lime-filled "Waiting for action" tag on tickets isn't in the design system.
   - The design system still describes the old approval chain (Steward → Owner → Specialist → Head) and uses names with underscores in its examples.
 - **"Submitted By" once a record can be edited:** the governance panel on a dataset or data element page shows who submitted it. For now an approved edit keeps the original submitter and date, and shows the edit's approvers. Whether it should become the last editor, or show both, is to discuss before building the edit history.
-- **Data element categories:** data elements have no category for now. The Admin Panel still has the Data Element Categories list, which nothing uses. Decide whether categories come back or the list goes.
 - **Data element aliases:** sample aliases such as `CUST_ID` still use underscores. Decide whether aliases count as business names (no underscores) or may hold technical names.

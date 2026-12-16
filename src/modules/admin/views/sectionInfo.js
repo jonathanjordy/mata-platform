@@ -19,6 +19,11 @@ export const ROLE_INFO = {
   },
 };
 
+export const MANUAL_ENTRY_INFO = {
+  title: 'Manual Entry',
+  description: 'Add a dataset or a data element straight to the Metadata Repository. It skips approval: everyone sees it at once, with you named as its submitter and approver.',
+};
+
 // Every list people pick from in forms, with what it is for.
 export const LIST_INFO = {
   dataDomains: {
@@ -40,10 +45,5 @@ export const LIST_INFO = {
     title: 'Confidentiality Levels',
     one: 'confidentiality level',
     description: 'How carefully data must be handled. Every dataset and data element has a level, shown as a colored badge.',
-  },
-  elementCategories: {
-    title: 'Data Element Categories',
-    one: 'category',
-    description: 'What sort of information a data element is, shown on its page.',
   },
 };

@@ -200,11 +200,22 @@ const specialistStage = (ticket) => {
   };
 };
 
+/**
+ * PRD AP-51: whether a platform administrator added what the ticket covers by hand. Nothing stores it: the submitter
+ * is also the metadata specialist who approved it, which AP-16 rules out for every other ticket.
+ */
+const isManualEntry = (ticket) => activeItems(ticket).some((item) => sameId(decisionOf(item, 'specialist')?.byId, ticket.submitterId));
+
 const listOfNames = (names) =>
   names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
 /** AP-25, AP-27: everything that happened, newest first. Decisions made together are one entry. */
 const timelineOf = (ticket) => {
+  // AP-51: nobody decided anything, so the history doesn't list approvals.
+  if (isManualEntry(ticket)) {
+    return [{ at: ticket.submittedAt, by: ticket.submittedBy, text: 'added this in Manual Entry, without sending it for approval' }];
+  }
+
   const groups = new Map();
   for (const item of ticket.items) {
     for (const decision of [...item.pastDecisions, ...item.decisions]) {
@@ -253,7 +264,7 @@ const editOf = (ticket) => {
 const summaryOf = (ticket) => ({
   id: ticket.id,
   kind: ticket.kind,
-  type: ticket.type,
+  type: isManualEntry(ticket) ? 'Manual Entry' : ticket.type,
   // A data element edit has no dataset: the list shows the data element's name instead.
   datasetName: ticket.dataset?.name ?? null,
   elementName: ticket.dataset ? null : (ticket.items[0]?.name ?? null),
@@ -305,7 +316,7 @@ async function loadTickets(db) {
     `SELECT t.*, u.name AS submitted_by, d.name AS submitted_by_division
        FROM approval_tickets t
        JOIN users u ON u.id = t.submitted_by_id
-       LEFT JOIN divisions d ON d.id = u.division_id
+       LEFT JOIN divisions d ON d.id = t.submitted_by_division_id
       ORDER BY t.id`,
   );
   const stepRows = await db.query(
@@ -354,7 +365,8 @@ async function loadTickets(db) {
     type: row.type,
     submittedBy: row.submitted_by,
     submitterId: text(row.submitted_by_id),
-    submittedByDivision: row.submitted_by_division,
+    submittedByDivision: row.submitted_by_division, // The division they were in when they sent it (AP-50)
+    submitterDivisionId: row.submitted_by_division_id,
     submittedAt: iso(row.submitted_at),
     revision: row.revision,
     storedStatus: row.status,
@@ -533,7 +545,7 @@ const readTickets = () => loadTickets({ query });
 /** The database id of a user passed in as text. */
 const userIdOf = (person) => {
   const id = Number(person);
-  if (!Number.isInteger(id) || id <= 0) throw new Error('Pick who you are in the user switcher first.');
+  if (!Number.isInteger(id) || id <= 0) throw new Error('Sign in first.');
   return id;
 };
 
@@ -552,12 +564,16 @@ const addEvent = (db, { ticketId, revision, event, at, actorId = null, otherTick
     [ticketId, revision, event, actorId, at, otherTicketId, itemId, stepId, fromUserId, toUserId, changes && JSON.stringify(changes)],
   );
 
+/** The division a user is in now, or null: what a ticket they send keeps (AP-50). */
+const divisionOf = async (db, userId) => (await db.query('SELECT division_id FROM users WHERE id = $1', [userId]))[0]?.division_id ?? null;
+
 /** Opens a ticket of `kind`, numbered after the last one of its kind. */
-const addTicket = async (db, { kind, type, submitterId, at }) => {
+const addTicket = async (db, { kind, type, submitterId, submitterDivisionId, at }) => {
   const [{ number }] = await db.query('SELECT coalesce(max(number), 0) + 1 AS number FROM approval_tickets WHERE kind = $1', [kind]);
   const [{ id }] = await db.query(
-    `INSERT INTO approval_tickets (kind, number, type, submitted_by_id, submitted_at) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [kind, number, type, submitterId, at],
+    `INSERT INTO approval_tickets (kind, number, type, submitted_by_id, submitted_by_division_id, submitted_at)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [kind, number, type, submitterId, submitterDivisionId, at],
   );
   return { dbId: id, id: codeOf(kind, number) };
 };
@@ -666,8 +682,9 @@ const saveStatuses = async (db, tickets, at) => {
 const columns = (rows, width) => Array.from({ length: width }, (_, index) => rows.map((row) => row[index]));
 
 /**
- * Runs a change to tickets in a transaction, or in `outer`, the one a Business Metadata function opened. `work` gets
- * the transaction and every ticket as it was, and returns what the change gives back. Statuses are stored afresh after.
+ * Runs a change to tickets in a transaction, or in `outer`, the one a Business Metadata or Admin function opened.
+ * `work` gets the transaction and every ticket as it was, and returns what the change gives back. Statuses are stored
+ * afresh after.
  */
 const change = (work, outer) =>
   transaction(async (db) => {
@@ -690,6 +707,7 @@ export async function getTickets(person) {
   const decided = sorted.filter(
     (ticket) =>
       !waiting.includes(ticket) &&
+      !isManualEntry(ticket) && // AP-51: theirs, but never a decision asked of them
       ticket.items.some((item) =>
         item.decisions.some((decision) => sameId(decision.byId, person) && !decision.automatic && decision.decision !== 'retracted')
       )
@@ -811,17 +829,18 @@ export async function getApprovalHistory(subjectType, ids) {
 
 /**
  * Repository datasets and data elements with an edit still open, so nobody starts a second one (PRD 6.2):
- * { [repository id]: ticket id }. An edit stays open until it is approved, archived or cancelled. `db` reads inside
- * a Business Metadata transaction.
+ * { dataset: { [repository id]: ticket id }, data_element: { … } }. Kept apart by kind, because a dataset and a data
+ * element can have the same id. An edit stays open until it is approved, archived or cancelled. `db` reads inside a
+ * Business Metadata transaction.
  */
 export async function getOpenEdits(db) {
   const tickets = db ? await loadTickets(db) : await readTickets();
-  return Object.fromEntries(
-    openTickets(tickets)
-      .map((ticket) => [editOf(ticket), ticket.id])
-      .filter(([edit]) => edit)
-      .map(([edit, id]) => [edit.of, id])
-  );
+  const open = { dataset: {}, data_element: {} };
+  for (const ticket of openTickets(tickets)) {
+    const edit = editOf(ticket);
+    if (edit) open[edit.kind][edit.of] = ticket.id;
+  }
+  return open;
 }
 
 /** The two tickets of a submission: { dataset, elements }, either of which may be null. */
@@ -888,9 +907,9 @@ export async function getSubmissionForEdit(ticketId, person, db) {
  * AD-3: the data steward or data owner (`role`: steward or owner) of division `divisionId` changed from user `fromId`
  * to user `toId`. Every step not decided yet moves to the new person, even when they submitted the ticket: they then
  * approve it like any other step. Decisions already made stay with whoever made them. The ticket history says so.
- * Returns the ids of the tickets that changed.
+ * Returns the ids of the tickets that changed. `db` is the transaction the Admin module changed the division in.
  */
-export async function handOverSteps({ divisionId, role, fromId: from, toId: to }, person) {
+export async function handOverSteps({ divisionId, role, fromId: from, toId: to }, person, db) {
   return change(async (db, tickets, at) => {
     const [actorId, fromId, toId] = [userIdOf(person), userIdOf(from), userIdOf(to)];
     const moved = [];
@@ -903,14 +922,15 @@ export async function handOverSteps({ divisionId, role, fromId: from, toId: to }
       moved.push(ticket.id);
     }
     return moved;
-  });
+  }, db);
 }
 
 /**
  * AD-4: user `specialistId` left the metadata specialist council. The tickets they took are released, so any other
- * specialist can take them. Their decisions stay. Returns the ids of the tickets released.
+ * specialist can take them. Their decisions stay. Returns the ids of the tickets released. `db` is the transaction the
+ * Admin module took them off the council in.
  */
-export async function releaseTickets(specialistId, person) {
+export async function releaseTickets(specialistId, person, db) {
   return change(async (db, tickets, at) => {
     const released = openTickets(tickets).filter((ticket) => sameId(ticket.specialistId, specialistId));
     if (!released.length) return [];
@@ -920,7 +940,7 @@ export async function releaseTickets(specialistId, person) {
       await addEvent(db, { ticketId: ticket.dbId, revision: ticket.revision, event: 'released', at, actorId, fromUserId: fromId });
     }
     return released.map(({ id }) => id);
-  });
+  }, db);
 }
 
 /**
@@ -1058,18 +1078,58 @@ export async function archiveTicket({ ticketId }, person) {
 export async function createSubmissionTickets({ type = 'Submission', submittedBy, dataset, newElements }, db) {
   return change(async (db, tickets, at) => {
     const submitterId = userIdOf(submittedBy);
-    const datasetTicket = await addTicket(db, { kind: 'dataset', type, submitterId, at });
+    const submitterDivisionId = await divisionOf(db, submitterId);
+    const datasetTicket = await addTicket(db, { kind: 'dataset', type, submitterId, submitterDivisionId, at });
     await addItem(db, datasetTicket.dbId, { subjectType: 'dataset_submission', subjectId: dataset.submissionId, approvers: dataset, submitterId, at });
     await addSpecialistStep(db, datasetTicket.dbId);
     if (newElements.length === 0) return [datasetTicket.id];
 
-    const elementTicket = await addTicket(db, { kind: 'data_element', type, submitterId, at });
+    const elementTicket = await addTicket(db, { kind: 'data_element', type, submitterId, submitterDivisionId, at });
     for (const element of newElements) {
       await addItem(db, elementTicket.dbId, { subjectType: 'data_element_submission', subjectId: element.submissionId, approvers: element, submitterId, at });
     }
     await addSpecialistStep(db, elementTicket.dbId);
     await link(db, datasetTicket.dbId, elementTicket.dbId);
     return [datasetTicket.id, elementTicket.id];
+  }, db);
+}
+
+/**
+ * Opens tickets that are approved from the start, for what a platform administrator adds by hand (AP-51): the same
+ * tickets as createSubmissionTickets, but `submittedBy` is also the one who approved every step, whoever the division's
+ * data steward and data owner are, and even when it has none. Without a `dataset`, it opens only the data element
+ * ticket. `publish(records, db)` is the Business Metadata module's publishApproved, as for `decide`: the records are in
+ * the repository when this returns. The caller checks that the person may do this. Returns the ticket ids.
+ */
+export async function createApprovedTickets({ submittedBy, dataset = null, newElements }, publish, db) {
+  return change(async (db, tickets, at) => {
+    const submitterId = userIdOf(submittedBy);
+    const submitterDivisionId = await divisionOf(db, submitterId);
+
+    const open = async (kind, submissions) => {
+      const ticket = await addTicket(db, { kind, type: 'Submission', submitterId, submitterDivisionId, at });
+      const specialist = await addSpecialistStep(db, ticket.dbId, submitterId);
+      for (const { submissionId, divisionId } of submissions) {
+        const [{ id: itemId }] = await db.query(
+          'INSERT INTO approval_items (ticket_id, subject_type, subject_submission_id, division_id) VALUES ($1, $2, $3, $4) RETURNING id',
+          [ticket.dbId, `${kind}_submission`, submissionId, divisionId],
+        );
+        const { steward, owner } = await branchSteps(db, ticket.dbId, { divisionId, stewardId: submitterId, ownerId: submitterId });
+        for (const stepId of [steward, owner, specialist]) {
+          await addDecision(db, { stepId, itemId, revision: 1, decision: 'approved', at, byId: submitterId });
+        }
+      }
+      return ticket;
+    };
+
+    const datasetTicket = dataset && (await open('dataset', [dataset]));
+    const elementTicket = newElements.length > 0 ? await open('data_element', newElements) : null;
+    if (datasetTicket && elementTicket) await link(db, datasetTicket.dbId, elementTicket.dbId);
+
+    // Data elements first: the dataset lists them as the repository records they become (AP-12).
+    const after = await loadTickets(db);
+    for (const { id } of [elementTicket, datasetTicket].filter(Boolean)) await publish(approvedRecords(findTicket(after, id)), db);
+    return [datasetTicket?.id, elementTicket?.id].filter(Boolean);
   }, db);
 }
 
@@ -1082,7 +1142,7 @@ export async function createSubmissionTickets({ type = 'Submission', submittedBy
 export async function createElementEditTicket({ submittedBy, element }, db) {
   return change(async (db, tickets, at) => {
     const submitterId = userIdOf(submittedBy);
-    const ticket = await addTicket(db, { kind: 'data_element', type: 'Edit', submitterId, at });
+    const ticket = await addTicket(db, { kind: 'data_element', type: 'Edit', submitterId, submitterDivisionId: await divisionOf(db, submitterId), at });
     await addItem(db, ticket.dbId, { subjectType: 'data_element_submission', subjectId: element.submissionId, approvers: element, submitterId, at });
     await addSpecialistStep(db, ticket.dbId);
     return ticket.id;
@@ -1132,7 +1192,9 @@ export async function resubmitSubmission({ ticketId, dataset, existingElements, 
     // The data elements: a ticket is opened for the first new one if the submission had none (AP-36).
     let opened = false;
     if (!elementTicket && elements.length > 0) {
-      const added = await addTicket(db, { kind: 'data_element', type: datasetTicket.type, submitterId: datasetTicket.submitterId, at });
+      // It belongs to the same submission, so it keeps the same submitter and division (AP-50).
+      const { type, submitterId, submitterDivisionId } = datasetTicket;
+      const added = await addTicket(db, { kind: 'data_element', type, submitterId, submitterDivisionId, at });
       const specialistId = datasetTicket.steps.find(({ stage }) => stage === 'specialist')?.userId ?? null;
       await addSpecialistStep(db, added.dbId, specialistId);
       await link(db, datasetTicket.dbId, added.dbId);

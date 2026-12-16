@@ -16,7 +16,7 @@
     "database_name": "production",
     "schema_name": "public",
     "name": "transaction_history",
-    "dataset_id": "@dataset:log-transaksi-digital-banking",
+    "dataset_id": "@dataset:digital-banking-transaction-log",
     "last_scan_id": "@scan:core-banking-db"
   },
   {

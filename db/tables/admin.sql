@@ -1,6 +1,6 @@
 -- Admin module: the shared lists, people, and roles and permissions (docs/ERD.md, Shared lists; PRD 4.1, 6.8).
 --
--- Conventions for every database update:
+-- Conventions for every table:
 --   * Ids are identity columns: the database gives each row its id.
 --   * Every foreign key is DEFERRABLE, so a transaction that needs to can check them at commit
 --     (SET CONSTRAINTS ALL DEFERRED). Divisions and users point at each other, so those are always checked at commit.
@@ -41,14 +41,6 @@ CREATE TABLE confidentiality_levels (
   hidden_at timestamptz
 );
 
-CREATE TABLE element_categories (
-  id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  name text NOT NULL UNIQUE,
-  description text,
-  position integer NOT NULL DEFAULT 0,
-  hidden_at timestamptz
-);
-
 -- ---------- Divisions and people ----------
 
 CREATE TABLE divisions (
@@ -63,7 +55,7 @@ CREATE TABLE users (
   id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name text NOT NULL,
   division_id integer REFERENCES divisions (id) DEFERRABLE INITIALLY DEFERRED,  -- the division they submit from
-  login text NOT NULL UNIQUE,       -- what sign-in matches, once it is built
+  email text NOT NULL UNIQUE,       -- in lowercase: what people sign in with (AD-9)
   password_hash text,               -- scrypt$N$r$p$salt$hash, never the password; empty without a password
   must_change_password boolean NOT NULL DEFAULT false,
   deactivated_at timestamptz
@@ -120,9 +112,9 @@ CREATE TABLE access_change_log (
   before_user_id integer REFERENCES users (id) DEFERRABLE             -- the steward or owner replaced
 );
 
--- AC-1: roles, permissions and which role has which are fixed. Only the database updates that ship with a release of
--- Mata change them, and the seed script when it installs or resets the base data. Both turn on mata.release_update
--- for their own transaction; the app never does, so anything it tries is refused.
+-- AC-1: roles, permissions and which role has which are fixed. Only a release of Mata changes them, through
+-- the seed script when it installs or resets the base data. It turns on mata.release_update for its own transaction;
+-- the app never does, so anything it tries is refused.
 CREATE FUNCTION refuse_fixed_table_change() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN

@@ -54,15 +54,15 @@ const FieldShell = ({ id, label, required, hint, error, className = '', children
   </div>
 );
 
-/** One line of text. */
-export const TextField = ({ value, onChange, placeholder, testId, ...field }) => (
+/** One line of text. `type` can be email or password; `autoComplete` lets the browser or a password manager fill it in. */
+export const TextField = ({ value, onChange, placeholder, type = 'text', autoComplete = 'off', testId, ...field }) => (
   <FieldShell {...field}>
     <input
-      type="text"
+      type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      autoComplete="off"
+      autoComplete={autoComplete}
       className={`${controlClass} h-12`}
       data-testid={testId ?? field.id}
       {...controlProps(field)}

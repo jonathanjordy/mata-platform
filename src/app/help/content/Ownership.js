@@ -108,11 +108,11 @@ const Ownership = () => (
         columns={['Field', 'What it shows']}
         rows={[
           ['Confidentiality Level', 'How carefully it must be handled, as a C1 to C4 badge'],
-          ['Data Owner', 'The owner division’s data owner, with the division under their name'],
+          ['Data Owner', 'The owner division’s data owner'],
           ['Data Steward', 'The owner division’s data steward'],
           ['Metadata Specialist', 'Who gave the final approval'],
           ['Approved Date', 'When it became active'],
-          ['Submitted By', 'Who submitted it, with their division'],
+          ['Submitted By', 'Who submitted it, with the division they were in at the time'],
           ['Submitted Date', 'When it was submitted'],
         ]}
       />

@@ -1,30 +1,32 @@
 import { GuardedLink } from '@/components/NavigationGuard';
-import { Building2, KeyRound, Lock, Shapes, ShieldCheck, Table2, Tags, Type, Users } from 'lucide-react';
+import { Building2, FilePlus2, KeyRound, Lock, Shapes, ShieldCheck, Table2, Type, Users } from 'lucide-react';
+import { SectionHeader } from './AdminParts';
 import DivisionsSection from './DivisionsSection';
 import ListSection from './ListSection';
 import RoleSection from './RoleSection';
-import { LIST_INFO, ROLE_INFO } from './sectionInfo';
+import { LIST_INFO, MANUAL_ENTRY_INFO, ROLE_INFO } from './sectionInfo';
 import UsersSection from './UsersSection';
 
 // The sidebar, in the groups of PRD 6.8. Each section has the id used in the URL: /admin?section=<id>.
 const GROUPS = [
   {
-    name: 'Organization',
+    name: 'Metadata Records',
+    sections: [{ id: 'manual-entry', name: MANUAL_ENTRY_INFO.title, icon: FilePlus2 }],
+  },
+  {
+    name: 'People and Access',
     sections: [
       { id: 'divisions', name: 'Divisions', icon: Building2, count: ({ divisions }) => divisions.filter((d) => !d.hidden).length },
       { id: 'users', name: 'Users', icon: Users, count: ({ people }) => people.filter((p) => p.active).length },
+      ...[
+        { id: 'metadata-specialists', role: 'metadataSpecialist', icon: ShieldCheck },
+        { id: 'platform-administrators', role: 'platformAdministrator', icon: KeyRound },
+      ].map((section) => ({
+        ...section,
+        name: ROLE_INFO[section.role].title,
+        count: ({ people }) => people.filter((p) => p.active && p[ROLE_INFO[section.role].flag]).length,
+      })),
     ],
-  },
-  {
-    name: 'Roles',
-    sections: [
-      { id: 'metadata-specialists', role: 'metadataSpecialist', icon: ShieldCheck },
-      { id: 'platform-administrators', role: 'platformAdministrator', icon: KeyRound },
-    ].map((section) => ({
-      ...section,
-      name: ROLE_INFO[section.role].title,
-      count: ({ people }) => people.filter((p) => p.active && p[ROLE_INFO[section.role].flag]).length,
-    })),
   },
   {
     name: 'Metadata Lists',
@@ -33,7 +35,6 @@ const GROUPS = [
       { id: 'data-types', list: 'dataTypes', icon: Type },
       { id: 'dataset-types', list: 'datasetTypes', icon: Table2 },
       { id: 'confidentiality-levels', list: 'confidentialityLevels', icon: Lock },
-      { id: 'element-categories', list: 'elementCategories', icon: Tags },
     ].map((section) => ({
       ...section,
       name: LIST_INFO[section.list].title,
@@ -42,6 +43,7 @@ const GROUPS = [
   },
 ];
 const SECTIONS = GROUPS.flatMap(({ sections }) => sections);
+const FIRST_OPEN = 'divisions'; // What /admin opens on
 
 /** The sections down the left side, in groups. On phones they are a row that scrolls sideways above the content. */
 const SectionNav = ({ activeId, data }) => (
@@ -72,7 +74,7 @@ const SectionNav = ({ activeId, data }) => (
                     >
                       <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
                       <span className="flex-1">{name}</span>
-                      <span className={`text-xs ${active ? 'text-[#1A1A1A]' : 'text-gray-500'}`}>{count(data)}</span>
+                      {count && <span className={`text-xs ${active ? 'text-[#1A1A1A]' : 'text-gray-500'}`}>{count(data)}</span>}
                     </GuardedLink>
                   </li>
                 );
@@ -87,10 +89,11 @@ const SectionNav = ({ activeId, data }) => (
 
 /**
  * PRD 6.8: the Admin Panel. `data` holds { divisions, people, lists, openWork, currentUser }, with `usedBy` on each
- * division and list value; `actions` holds the server actions each section calls.
+ * division and list value; `actions` holds the server actions each section calls. `manualEntry` is
+ * the form of the Manual Entry section: it belongs to the Business Metadata module, so the page passes it in.
  */
-const AdminPanel = ({ sectionId, data, actions }) => {
-  const section = SECTIONS.find(({ id }) => id === sectionId) ?? SECTIONS[0];
+const AdminPanel = ({ sectionId, data, actions, manualEntry }) => {
+  const section = SECTIONS.find(({ id }) => id === (sectionId ?? FIRST_OPEN)) ?? SECTIONS.find(({ id }) => id === FIRST_OPEN);
   const { divisions, people, lists, openWork, currentUser } = data;
 
   let content;
@@ -113,8 +116,16 @@ const AdminPanel = ({ sectionId, data, actions }) => {
         taken={openWork.taken}
         currentUser={currentUser}
         onSave={actions.savePerson}
+        onResetPassword={actions.resetPassword}
         onSetActive={actions.setPersonActive}
       />
+    );
+  } else if (section.id === 'manual-entry') {
+    content = (
+      <>
+        <SectionHeader title={MANUAL_ENTRY_INFO.title} description={MANUAL_ENTRY_INFO.description} />
+        {manualEntry}
+      </>
     );
   } else if (section.role) {
     content = (

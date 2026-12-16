@@ -1,8 +1,8 @@
 import { Arrow, Box, Diagram, Line, Text } from '../Diagram';
-import { Callout, DocLink, List, No, P, Section, Table, Yes } from '../DocParts';
+import { DocLink, List, No, P, Section, Table, Yes } from '../DocParts';
 import { topicHref } from '../topics';
 
-// PRD section 4 and 4.1 (AC-1 to AC-6), with the separation of duties of AP-13 to AP-17.
+// PRD section 4 and 4.1 (AC-1 to AC-6), with the separation of duties of AP-13 to AP-17 and AP-52.
 
 export const sections = [
   { id: 'roles', title: 'The roles' },
@@ -10,7 +10,7 @@ export const sections = [
   { id: 'who-can-do-what', title: 'Who can do what' },
   { id: 'assigning', title: 'How someone gets a role' },
   { id: 'fair-reviews', title: 'Rules that keep reviews fair' },
-  { id: 'trying-roles', title: 'Trying roles before sign-in' },
+  { id: 'signing-in', title: 'Signing in' },
 ];
 const title = Object.fromEntries(sections.map(({ id, title }) => [id, title]));
 
@@ -47,18 +47,20 @@ const Roles = () => (
         caption="The roles in Mata"
         columns={['Role', 'Who', 'What they do']}
         rows={[
-          ['Platform user', 'Every employee', 'Search and browse metadata and the catalog, request access in the marketplace, and submit new metadata'],
-          ['Data steward', 'One person per division', 'Looks after the division’s data day to day. First approver for its datasets and data elements'],
-          ['Data owner', 'The head of each division', 'Accountable for the division’s data. Second approver, after the data steward'],
-          ['Metadata specialist', 'A council of several people', 'Final approver for every division: checks quality, consistency and duplicates. Any one member can decide'],
-          ['Platform administrator', 'Mata’s administrators', 'Manage divisions, people, roles and the lists forms offer, in the Admin Panel'],
+          ['Platform user', 'Every employee', 'Search and browse metadata and the catalog, and request access in the marketplace'],
+          ['Data steward', 'One person per division', 'Looks after the division’s data day to day. Adds and edits metadata. First approver for the division’s datasets and data elements'],
+          ['Data owner', 'The head of each division', 'Accountable for the division’s data. Adds and edits metadata. Second approver, after the data steward'],
+          ['Metadata specialist', 'A council of several people', 'Adds and edits metadata. Final approver for every division: checks quality, consistency and duplicates. Any one member can decide'],
+          ['Platform administrator', 'Mata’s administrators', 'Add and edit metadata, approved like anyone else’s. Manage divisions, people, roles and the lists forms offer, in the Admin Panel'],
         ]}
       />
       <P>
         <strong className="font-semibold text-[#1A1A1A]">Submitter</strong> isn’t a role of its own: it is whoever sends a
-        submission through Add Metadata. For now, everyone can submit. Data stewards and data owners belong to a division;{' '}
+        submission through Add Metadata or Edit Metadata. Data stewards, data owners, metadata specialists and platform
+        administrators can. Data stewards and data owners belong to a division;{' '}
         <DocLink href={topicHref('ownership')}>Ownership and stewardship</DocLink> explains how.
       </P>
+      <P>Edit Metadata is still under development, so nobody can edit what is already in the repository yet.</P>
     </Section>
 
     <Section id="in-the-flow" title={title['in-the-flow']}>
@@ -72,10 +74,11 @@ const Roles = () => (
         rows={[
           ['Search and browse the repository, catalog and marketplace', <Yes key="1" />, <Yes key="2" />, <Yes key="3" />, <Yes key="4" />],
           ['Request access in the marketplace', <Yes key="1" />, <Yes key="2" />, <Yes key="3" />, <Yes key="4" />],
-          ['Add metadata and manage their own tickets', <Yes key="1" />, <Yes key="2" />, <Yes key="3" />, <Yes key="4" />],
+          ['Add and edit metadata, and manage their own tickets', <No key="1" />, <Yes key="2" />, <Yes key="3" />, <Yes key="4" />],
           ['Approve submissions for their division', <No key="1" />, <Yes key="2" />, <No key="3" />, <No key="4" />],
           ['Give the final approval', <No key="1" />, <No key="2" />, <Yes key="3" />, <No key="4" />],
           ['Open the Admin Panel', <No key="1" />, <No key="2" />, <No key="3" />, <Yes key="4" />],
+          ['Add metadata by hand, without approval', <No key="1" />, <No key="2" />, <No key="3" />, <Yes key="4" />],
         ]}
       />
       <P>
@@ -91,7 +94,7 @@ const Roles = () => (
         </li>
         <li>
           Metadata specialists and platform administrators are groups. Members are added or removed
-          under <strong className="font-semibold text-[#1A1A1A]">Admin Panel → Roles</strong>.
+          under <strong className="font-semibold text-[#1A1A1A]">Admin Panel → People and Access</strong>.
         </li>
         <li>
           One person can hold several roles. The <strong className="font-semibold text-[#1A1A1A]">Users</strong> table in the
@@ -113,20 +116,23 @@ const Roles = () => (
         <li>A metadata specialist can’t take a ticket they submitted. Another member of the council has to.</li>
         <li>If one person is both steward and owner of a division, they approve twice: once in each role.</li>
         <li>
+          What a platform administrator adds or edits through Configure Metadata goes through the same approval as anyone
+          else’s. Only Manual Entry in the Admin Panel skips it.
+        </li>
+        <li>
           Who approves isn’t a setting. It is always the owner division’s steward and owner, then a metadata specialist. See{' '}
           <DocLink href={topicHref('approvals')}>How approval works</DocLink>.
         </li>
       </List>
     </Section>
 
-    <Section id="trying-roles" title={title['trying-roles']}>
-      <Callout title="The temporary user switcher">
-        <p>
-          Mata has no sign-in yet. The yellow switcher at the top right of Mata’s header chooses who you are: pick a data
-          steward to see what waits in their Incoming Approval, a metadata specialist to give final approvals, or a platform
-          administrator to open the Admin Panel. It is a tool for trying Mata out, and goes away once sign-in is built.
-        </p>
-      </Callout>
+    <Section id="signing-in" title={title['signing-in']}>
+      <P>
+        Sign in with your email and the password a platform administrator gave you. The first time, Mata asks you to choose your
+        own. If you forget it, ask an administrator to reset it. Once you are in, Mata shows what your roles allow, such as the tickets waiting for
+        you in Incoming Approval. Your name is at the top right of the header: click it to sign out. You stay signed in for
+        seven days.
+      </P>
     </Section>
   </>
 );

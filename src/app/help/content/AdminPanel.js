@@ -2,11 +2,12 @@ import { CircleCheck, CircleDashed, EyeOff } from 'lucide-react';
 import { DocLink, List, P, Section, Table, Ui } from '../DocParts';
 import { topicHref } from '../topics';
 
-// PRD section 6.8 and its rules AD-1 to AD-8. The list values shown are the Admin Panel's own, as they are now.
+// PRD section 6.8 and its rules AD-1 to AD-8, and AP-51. The list values shown are the Admin Panel's own, as they are now.
 
 export const sections = [
   { id: 'access', title: 'Who can open it' },
   { id: 'layout', title: 'How it is laid out' },
+  { id: 'manual-entry', title: 'Manual entry' },
   { id: 'divisions', title: 'Divisions' },
   { id: 'users', title: 'Users' },
   { id: 'roles', title: 'Roles' },
@@ -20,7 +21,6 @@ const LIST_NAMES = [
   ['dataTypes', 'Data Types', 'Every new data element'],
   ['datasetTypes', 'Dataset Types', 'Every new dataset'],
   ['confidentialityLevels', 'Confidentiality Levels', 'Datasets and data elements, and badges everywhere'],
-  ['elementCategories', 'Data Element Categories', 'Nothing yet: data elements have no category for now'],
 ];
 
 // The division statuses as the Divisions table shows them.
@@ -54,17 +54,42 @@ const AdminPanel = ({ lists }) => (
         caption="Sections of the Admin Panel"
         columns={['Section', 'Group', 'What you do there']}
         rows={[
-          ['Divisions', 'Organization', 'Add, rename and hide divisions, and set each one’s data steward and data owner'],
-          ['Users', 'Organization', 'Add people, set their division, and deactivate them'],
-          ['Metadata Specialists', 'Roles', 'Choose the members of the council that gives final approvals'],
-          ['Platform Administrators', 'Roles', 'Choose who can open the Admin Panel'],
-          ['Data Domains, Data Types, Dataset Types, Confidentiality Levels, Data Element Categories', 'Metadata Lists', 'Set the values forms offer'],
+          ['Manual Entry', 'Metadata Records', 'Add a dataset or a data element without approval'],
+          ['Divisions', 'People and Access', 'Add, rename and hide divisions, and set each one’s data steward and data owner'],
+          ['Users', 'People and Access', 'Add people, set their division, reset their password, and deactivate them'],
+          ['Metadata Specialists', 'People and Access', 'Choose the members of the council that gives final approvals'],
+          ['Platform Administrators', 'People and Access', 'Choose who can open the Admin Panel'],
+          ['Data Domains, Data Types, Dataset Types, Confidentiality Levels', 'Metadata Lists', 'Set the values forms offer'],
         ]}
       />
       <P>
         Before a change takes effect, its section says what it will do, such as how many waiting approval steps move to a new
         person. An action a rule doesn’t allow is greyed out, with the reason next to it.
       </P>
+    </Section>
+
+    <Section id="manual-entry" title={title['manual-entry']}>
+      <P>
+        <Ui>Manual Entry</Ui>, at the top of the list, adds a dataset with its data elements, or a data element on its own,
+        straight to the Metadata Repository. Nobody is asked to approve it, so check it before you confirm: everyone sees it
+        at once.
+      </P>
+      <List>
+        <li>The fields and checks are the same as in <DocLink href={topicHref('add-metadata')}>Adding metadata</DocLink>.</li>
+        <li>
+          The record names you as its submitter, and as the data steward, data owner and metadata specialist who approved it.
+          It still belongs to the division you choose as its data owner.
+        </li>
+        <li>
+          It gets a ticket in Approval Management that is approved from the start, with <Ui>Manual Entry</Ui> as its
+          submission type.
+        </li>
+        <li>Later changes to it go for approval like any other edit.</li>
+        <li>
+          To have metadata reviewed first, use <Ui>Configure Metadata</Ui> in the Metadata Repository instead. What you add or
+          edit there is approved like anyone else’s.
+        </li>
+      </List>
     </Section>
 
     <Section id="divisions" title={title.divisions}>
@@ -98,13 +123,26 @@ const AdminPanel = ({ lists }) => (
 
     <Section id="users" title={title.users}>
       <List>
-        <li>Add a person and choose their division. Their division is the one they submit from.</li>
         <li>
-          Edit a person to change their name or move them to another division. A new name shows everywhere they appear,
-          including tickets they sent or decided on. Two people can’t have the same name.
+          Add a person with their email, name and division. They sign in with the email, so no two people can have the same
+          one. Their division is the one they submit from.
         </li>
         <li>
-          Every role a person holds shows as a tag, such as “Data steward of Finance”. Search by name, division or role,
+          Mata then makes a password for them and shows it once: copy it and give it to them. They choose their own when they
+          first sign in.
+        </li>
+        <li>
+          If someone forgets their password, choose <strong className="font-semibold text-[#1A1A1A]">Reset Password</strong> in
+          the menu at the end of their row. Mata makes a new one for you to give them, and signs them out everywhere. Another
+          administrator has to reset yours.
+        </li>
+        <li>
+          Edit a person to change their email or name, or move them to another division. A new name shows everywhere they appear,
+          including tickets they sent or decided on. A new division applies only to what they send from then on: tickets
+          they already sent keep the old one. Two people can’t have the same name.
+        </li>
+        <li>
+          Every role a person holds shows as a tag, such as “Data steward of Finance”. Search by name, email, division or role,
           and filter by status or role.
         </li>
         <li>

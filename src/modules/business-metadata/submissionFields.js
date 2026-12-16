@@ -1,4 +1,4 @@
-// The fields of the Add Metadata form that a submission keeps, used to save it and to tell what an edit changed.
+// The fields of the Add Metadata form that a submission keeps, used to check it, save it and tell what an edit changed.
 // Shared by the module's functions and its views.
 
 /** Step 1: the dataset. */
@@ -16,6 +16,41 @@ export const OPERATIONAL_FIELDS = ['backupCriteria', 'restoreCriteria', 'logsCri
 
 /** A data element name as it is compared for uniqueness (PRD AP-49): case, spacing and surrounding spaces don't count. */
 export const nameKey = (name = '') => name.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/** The problems with the dataset's own fields, as { field: message }. The keys are also the ids of the fields. */
+export const validateDataset = (form) => {
+  const errors = {};
+  if (!form.title.trim()) errors.title = 'Enter a dataset title.';
+  if (!form.type) errors.type = 'Select a dataset type.';
+  if (!form.ownerDivision) errors.ownerDivision = 'Select a data owner.';
+  if (!form.confidentialityLevel) errors.confidentialityLevel = 'Select a confidentiality level.';
+  if (!form.definition.trim()) errors.definition = 'Enter a definition.';
+  return errors;
+};
+
+/**
+ * The problems with a data element, as { field: message }, in the order the fields appear, so the first is the one
+ * nearest the top. `canPick` says whether the form can use the existing data element instead when the name is taken.
+ */
+export const validateElement = (element, takenNames = [], { canPick = true } = {}) => {
+  const errors = {};
+  const taken = takenNames.find((name) => nameKey(name) === nameKey(element.name));
+  if (!element.name.trim()) errors.name = 'Enter a name.';
+  // PRD AP-49: data element names are unique.
+  else if (taken) {
+    errors.name = `A data element called ${taken} already exists. ${canPick ? 'Pick it instead, or choose' : 'Choose'} another name.`;
+  }
+  if (!element.definition.trim()) errors.definition = 'Enter a definition.';
+  if (!element.dataDomain) errors.dataDomain = 'Select a data domain.';
+  if (!element.dataOwner) errors.dataOwner = 'Select a data owner.';
+  if (!element.dataProducer) errors.dataProducer = 'Select a data producer.';
+  if (!element.dataType) errors.dataType = 'Select a data type.';
+  if (!element.length.trim()) errors.length = 'Enter a length.';
+  if (!element.example.trim()) errors.example = 'Enter an example.';
+  if (element.isPII === null) errors.isPII = 'Answer Yes or No.';
+  if (!element.confidentialityLevel) errors.confidentialityLevel = 'Select a confidentiality level.';
+  return errors;
+};
 
 const same = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
 

@@ -70,9 +70,7 @@ const DatasetPeek = ({ dataset, trigger, footer = null }) => {
             </FieldGroup>
 
             <FieldGroup title="Governance">
-              <Field label="Data Owner">
-                <Person name={governance?.dataOwnerName} division={dataset.ownerDivision} />
-              </Field>
+              <Field label="Data Owner"><Person name={governance?.dataOwnerName} /></Field>
               <Field label="Data Steward"><Person name={governance?.dataSteward} /></Field>
               <Field label="Metadata Specialist"><Person name={governance?.metadataSpecialist} /></Field>
               <Field label="Approved Date"><Value>{governance?.approvedDate}</Value></Field>

@@ -1,5 +1,7 @@
 import 'server-only';
 import { isStillUsed, query, transaction } from '@/lib/db';
+import { isEmail } from './email';
+import { generatePassword, hashPassword, isPassword, passwordStamp } from './password';
 
 // The Admin module's public functions: the divisions, people, roles and lists the rest of Mata is set up with.
 // The rules are in section 6.8 of docs/PRD.md; comments name them as AD-1, AD-2 and so on. Who may do what is in
@@ -7,7 +9,7 @@ import { isStillUsed, query, transaction } from '@/lib/db';
 //
 // Stored in PostgreSQL (docs/ERD.md, Shared lists and Roles and permissions). Ids are given out as text, such as "12",
 // because pages compare them with what forms send back. People are passed around by id: `actor`, `person` and the
-// user switcher's choice are user ids. Records point at divisions, list values and people by id, so renaming one
+// signed-in person are user ids. Records point at divisions, list values and people by id, so renaming one
 // renames it everywhere (AD-7).
 
 const LISTS = {
@@ -15,7 +17,6 @@ const LISTS = {
   dataTypes: 'data_types',
   datasetTypes: 'dataset_types',
   confidentialityLevels: 'confidentiality_levels',
-  elementCategories: 'element_categories',
 };
 // The roles whose members the Admin Panel sets (role_members). The others take their members from elsewhere.
 const ROLES = {
@@ -40,7 +41,7 @@ const SAME_NAME = 'lower(btrim(name)) = lower(btrim($1))';
 // ---------- Reading ----------
 
 const PEOPLE = `
-  SELECT u.id, u.name, u.division_id, d.name AS division, u.deactivated_at IS NULL AS active,
+  SELECT u.id, u.name, u.email, u.division_id, d.name AS division, u.deactivated_at IS NULL AS active,
          EXISTS (SELECT 1 FROM role_members m JOIN roles r ON r.id = m.role_id
                   WHERE m.user_id = u.id AND r.key = 'metadata_specialist') AS is_metadata_specialist,
          EXISTS (SELECT 1 FROM role_members m JOIN roles r ON r.id = m.role_id
@@ -52,6 +53,7 @@ const PEOPLE = `
 const personView = (row) => ({
   id: text(row.id),
   name: row.name,
+  email: row.email,
   divisionId: text(row.division_id),
   division: row.division,
   active: row.active,
@@ -105,22 +107,47 @@ export async function getPerson(id) {
   return row ? personView(row) : null;
 }
 
+const SIGN_IN = 'SELECT id, password_hash, must_change_password FROM users WHERE deactivated_at IS NULL';
+
+// `stamp` ties a session to the password it was opened with, so a new password ends it (AD-10).
+const signInView = (row) => ({
+  id: text(row.id),
+  stamp: passwordStamp(row.password_hash),
+  mustChangePassword: row.must_change_password,
+});
+
+/** The active person with this email and password, as { id, stamp, mustChangePassword }, or null (AD-9). */
+export async function checkSignIn({ email, password }) {
+  const [row] = await query(`${SIGN_IN} AND email = $1`, [email.trim().toLowerCase()]);
+  return (await isPassword(password, row?.password_hash)) ? signInView(row) : null;
+}
+
+/** The person a session is for, as checkSignIn gives them, or null once they are deactivated (AD-6) or have a new password. */
+export async function getActiveUser({ id, stamp }) {
+  const [row] = await query(`${SIGN_IN} AND id = $1`, [toId(id)]);
+  const person = row && signInView(row);
+  return person?.stamp === stamp ? person : null;
+}
+
+const SHORTEST_PASSWORD = 8;
+
 /**
- * Who is using Mata, from the user id the header's temporary user switcher keeps (`chosen`). Without one, or when it
- * names nobody, it is the `admin` user every install starts with (PRD open question 8). Login replaces this.
+ * AD-10: the password someone chooses for themselves, in place of the one Mata made. It doesn't ask for the old one, so
+ * it works only while they still have to choose. Returns them as checkSignIn does, for their new session.
  */
-export async function resolveCurrentUser(chosen) {
-  const userId = toId(chosen);
-  const [row] = await query(
-    `SELECT id FROM (
-       SELECT id, 1 AS choice FROM users WHERE id = $1
-       UNION ALL SELECT id, 2 FROM users WHERE login = 'admin' AND deactivated_at IS NULL
-       UNION ALL SELECT u.id, 3 FROM users u JOIN role_members m ON m.user_id = u.id JOIN roles r ON r.id = m.role_id
-                  WHERE r.key = 'platform_administrator' AND u.deactivated_at IS NULL
-     ) candidates ORDER BY choice, id LIMIT 1`,
-    [userId ?? 0],
-  );
-  return text(row?.id);
+export async function choosePassword({ id, password }) {
+  return transaction(async (db) => {
+    const [row] = await db.query(`${SIGN_IN} AND id = $1 FOR UPDATE`, [toId(id)]);
+    if (!row?.must_change_password) throw new Error('You already chose your password. Sign in with it.');
+    if (password.length < SHORTEST_PASSWORD) throw new Error(`Use at least ${SHORTEST_PASSWORD} characters.`);
+    if (await isPassword(password, row.password_hash)) throw new Error('Choose a password other than the one you signed in with.');
+    const [saved] = await db.query(
+      `UPDATE users SET password_hash = $2, must_change_password = false WHERE id = $1
+       RETURNING id, password_hash, must_change_password`,
+      [row.id, await hashPassword(password)],
+    );
+    return signInView(saved);
+  });
 }
 
 /** The user ids of the metadata specialist council's active members. */
@@ -148,12 +175,18 @@ export async function canSubmitMetadata(person) {
 
 /**
  * Whether `person` may edit approved datasets and data elements (PRD 6.2): the data steward or data owner of any
- * division, or a metadata specialist. It becomes the `metadata.edit` permission (PRD 4.1).
+ * division, a metadata specialist, or a platform administrator. What they send is approved like anyone else's (AP-52).
+ * It becomes the `metadata.edit` permission (PRD 4.1).
  */
 export async function canEditMetadata(id) {
   const person = await findPerson({ query }, id);
   if (!person?.active) return false;
-  return person.is_metadata_specialist || person.steward_of.length > 0 || person.owner_of.length > 0;
+  return (
+    person.is_metadata_specialist ||
+    person.is_platform_administrator ||
+    person.steward_of.length > 0 ||
+    person.owner_of.length > 0
+  );
 }
 
 const listQuery = (list) => {
@@ -228,10 +261,14 @@ const activePerson = async (db, id) => {
 
 /**
  * Adds a division, or changes one. `dataSteward` and `dataOwner` are person ids. A new name shows wherever the
- * division is used (AD-7). Returns the role changes, so waiting approval steps can move to the new person (AD-3):
- * each is { divisionId, role, fromId, toId }.
+ * division is used (AD-7). Returns { id, moved }, `moved` being how many tickets went to a new steward or owner.
+ *
+ * AD-3: steps waiting for a replaced steward or owner move to the new one, in the same transaction, so both are saved or
+ * neither. `handOver(change, db)` is the Approvals module's handOverSteps, given { divisionId, role, fromId, toId }; it
+ * returns the ids of the tickets it changed.
  */
-export async function saveDivision({ id, name, dataSteward, dataOwner }, actor) {
+export async function saveDivision({ id, name, dataSteward, dataOwner }, actor, handOver) {
+  if (typeof handOver !== 'function') throw new Error('saveDivision needs the function that hands over waiting steps.');
   return asAdministrator(actor, async (db, admin) => {
     const newName = required(name, 'a name for the division');
     const divisionId = id ? toId(id) : null;
@@ -249,7 +286,7 @@ export async function saveDivision({ id, name, dataSteward, dataOwner }, actor) 
       for (const [person, roleKey] of [[steward, 'data_steward'], [owner, 'data_owner']]) {
         if (person) await logAccess(db, { changedBy: admin.id, change: 'role added', userId: person.id, roleKey, divisionId: added.id });
       }
-      return { id: text(added.id), handovers: [] };
+      return { id: text(added.id), moved: 0 };
     }
 
     const division = (await db.query(`${DIVISIONS} WHERE d.id = $1`, [divisionId]))[0];
@@ -262,7 +299,7 @@ export async function saveDivision({ id, name, dataSteward, dataOwner }, actor) 
       divisionId, newName, steward?.id ?? null, owner?.id ?? null,
     ]);
 
-    const handovers = [];
+    const moved = new Set();
     for (const [role, roleKey, fromId, to] of [
       ['steward', 'data_steward', division.data_steward_id, steward],
       ['owner', 'data_owner', division.data_owner_id, owner],
@@ -276,9 +313,11 @@ export async function saveDivision({ id, name, dataSteward, dataOwner }, actor) 
         divisionId,
         beforeUserId: fromId,
       });
-      if (fromId) handovers.push({ divisionId: text(divisionId), role, fromId: text(fromId), toId: text(to.id) });
+      if (!fromId) continue;
+      const tickets = await handOver({ divisionId: text(divisionId), role, fromId: text(fromId), toId: text(to.id) }, db);
+      tickets.forEach((ticketId) => moved.add(ticketId));
     }
-    return { id: text(divisionId), handovers };
+    return { id: text(divisionId), moved: moved.size };
   });
 }
 
@@ -311,25 +350,28 @@ export async function deleteDivision({ id }, actor, usedBy = 0) {
   });
 }
 
-/** A login for someone new, from their name: `budi.santoso`, or `budi.santoso.2` when that one is taken. */
-const newLogin = async (db, name) => {
-  const base = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'user';
-  const taken = new Set((await db.query("SELECT login FROM users WHERE login = $1 OR login LIKE $1 || '.%'", [base])).map(({ login }) => login));
-  let login = base;
-  for (let n = 2; taken.has(login); n++) login = `${base}.${n}`;
-  return login;
+/** Gives someone a generated password, to replace at their next sign-in, and returns it. Only its hash is kept (AD-10). */
+const givePassword = async (db, userId) => {
+  const password = generatePassword();
+  await db.query('UPDATE users SET password_hash = $2, must_change_password = true WHERE id = $1', [userId, await hashPassword(password)]);
+  return password;
 };
 
 /**
- * Adds a person, or changes one's name or division. Names are unique, so people can tell each other apart in pickers
- * and ticket histories; a new name shows everywhere they appear (AD-7). Their login stays as it was.
+ * Adds a person, or changes one's email, name or division. Names are unique, so people can tell each other apart in
+ * pickers and ticket histories; a new name shows everywhere they appear (AD-7). So are emails: people sign in with
+ * theirs (AD-9). Someone new comes back as { id, password }: the only time their first password is shown.
  */
-export async function savePerson({ id, name, divisionId }, actor) {
+export async function savePerson({ id, email, name, divisionId }, actor) {
   return asAdministrator(actor, async (db) => {
     const division = (await db.query('SELECT id, name, hidden_at IS NOT NULL AS hidden FROM divisions WHERE id = $1', [toId(divisionId)]))[0];
     if (!division) throw new Error('Choose a division.');
+    const newEmail = required(email, 'their email').toLowerCase();
+    if (!isEmail(newEmail)) throw new Error('Enter a full email address, such as name@company.com.');
     const newName = required(name, 'their name');
     const personId = id ? toId(id) : null;
+    const [sameEmail] = await db.query('SELECT name FROM users WHERE email = $1 AND id IS DISTINCT FROM $2', [newEmail, personId]);
+    if (sameEmail) throw new Error(`${sameEmail.name} already uses ${newEmail}.`);
     if ((await db.query(`SELECT 1 FROM users WHERE ${SAME_NAME} AND id IS DISTINCT FROM $2`, [newName, personId])).length) {
       throw new Error(`${newName} is already in Mata.`);
     }
@@ -338,15 +380,29 @@ export async function savePerson({ id, name, divisionId }, actor) {
       const person = (await db.query('SELECT id, division_id FROM users WHERE id = $1', [personId]))[0];
       if (!person) throw new Error('This person no longer exists.');
       if (division.hidden && person.division_id !== division.id) throw new Error(`${division.name} is hidden. Choose another division.`);
-      await db.query('UPDATE users SET name = $2, division_id = $3 WHERE id = $1', [person.id, newName, division.id]);
+      await db.query('UPDATE users SET email = $2, name = $3, division_id = $4 WHERE id = $1', [person.id, newEmail, newName, division.id]);
       return { id: text(person.id) };
     }
 
     if (division.hidden) throw new Error(`${division.name} is hidden. Choose another division.`);
-    const [added] = await db.query('INSERT INTO users (name, division_id, login) VALUES ($1, $2, $3) RETURNING id', [
-      newName, division.id, await newLogin(db, newName),
+    const [added] = await db.query('INSERT INTO users (email, name, division_id) VALUES ($1, $2, $3) RETURNING id', [
+      newEmail, newName, division.id,
     ]);
-    return { id: text(added.id) };
+    return { id: text(added.id), password: await givePassword(db, added.id) };
+  });
+}
+
+/**
+ * AD-10: a new password for someone who can't sign in, returned as { password }. Their old one stops working and they are
+ * signed out everywhere. Administrators can't reset their own: it would sign them out before they saw the new one.
+ */
+export async function resetPassword({ id }, actor) {
+  return asAdministrator(actor, async (db, admin) => {
+    const person = await findPerson(db, id);
+    if (!person) throw new Error('This person no longer exists.');
+    if (!person.active) throw new Error(`${person.name} is deactivated. Reactivate them first.`);
+    if (person.id === admin.id) throw new Error('You can’t reset your own password.');
+    return { password: await givePassword(db, person.id) };
   });
 }
 
@@ -372,17 +428,27 @@ const removeFromRole = async (db, admin, userId, roleKey) => {
 };
 
 /**
- * AD-6: deactivates or reactivates a person. Deactivating takes them off every council and group; it is refused while
- * they are a division's data steward or data owner. Returns `leftCouncil`, their user id, when they were a metadata
- * specialist, so the tickets they took can be released (AD-4).
+ * AD-4: someone left the metadata specialist council, so the tickets they took are released in the same transaction:
+ * both are saved, or neither. `release(userId, db)` is the Approvals module's releaseTickets, which returns the ids of
+ * the tickets it released. Returns how many there were.
  */
-export async function setPersonActive({ id, active }, actor) {
+const leaveCouncil = async (db, userId, release) => (await release(text(userId), db)).length;
+
+const NEEDS_RELEASE = 'Taking someone off the council needs the function that releases their tickets.';
+
+/**
+ * AD-6: deactivates or reactivates a person. Deactivating takes them off every council and group; it is refused while
+ * they are a division's data steward or data owner. Returns { released }: how many tickets a metadata specialist had
+ * taken, which `release` (see leaveCouncil) gives back to the council (AD-4).
+ */
+export async function setPersonActive({ id, active }, actor, release) {
+  if (typeof release !== 'function') throw new Error(NEEDS_RELEASE);
   return asAdministrator(actor, async (db, admin) => {
     const person = (await db.query(`${PEOPLE} WHERE u.id = $1`, [toId(id)]))[0];
     if (!person) throw new Error('This person no longer exists.');
     if (active) {
       await db.query('UPDATE users SET deactivated_at = NULL WHERE id = $1', [person.id]);
-      return { leftCouncil: null };
+      return { released: 0 };
     }
     if (person.id === admin.id) throw new Error('You can’t deactivate yourself.');
     const looksAfter = [...new Set([...person.steward_of, ...person.owner_of])].sort();
@@ -395,15 +461,17 @@ export async function setPersonActive({ id, active }, actor) {
     for (const key of held) await assertRoleCanLose(db, person.id, key);
     for (const key of held) await removeFromRole(db, admin, person.id, key);
     await db.query('UPDATE users SET deactivated_at = coalesce(deactivated_at, now()) WHERE id = $1', [person.id]);
-    return { leftCouncil: person.is_metadata_specialist ? text(person.id) : null };
+    return { released: person.is_metadata_specialist ? await leaveCouncil(db, person.id, release) : 0 };
   });
 }
 
 /**
  * Adds a person to a role's members, or takes them off. `role` is metadataSpecialist or platformAdministrator. Returns
- * `leftCouncil`, their user id, when a metadata specialist left, so their tickets can be released (AD-4).
+ * { released }: how many tickets a metadata specialist who left had taken, which `release` (see leaveCouncil) gives back
+ * to the council (AD-4).
  */
-export async function setRole({ personId, role, member }, actor) {
+export async function setRole({ personId, role, member }, actor, release) {
+  if (typeof release !== 'function') throw new Error(NEEDS_RELEASE);
   return asAdministrator(actor, async (db, admin) => {
     const roleKey = ROLES[role];
     if (!roleKey) throw new Error('This role doesn’t exist.');
@@ -422,15 +490,15 @@ export async function setRole({ personId, role, member }, actor) {
         ]);
         await logAccess(db, { changedBy: admin.id, change: 'role added', userId: person.id, roleKey });
       }
-      return { leftCouncil: null };
+      return { released: 0 };
     }
-    if (!isMember) return { leftCouncil: null };
+    if (!isMember) return { released: 0 };
     if (roleKey === 'platform_administrator' && person.id === admin.id) {
       throw new Error('You can’t remove yourself. Another platform administrator has to.');
     }
     await assertRoleCanLose(db, person.id, roleKey);
     await removeFromRole(db, admin, person.id, roleKey);
-    return { leftCouncil: roleKey === 'metadata_specialist' ? text(person.id) : null };
+    return { released: roleKey === 'metadata_specialist' ? await leaveCouncil(db, person.id, release) : 0 };
   });
 }
 

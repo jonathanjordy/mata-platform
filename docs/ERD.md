@@ -1,6 +1,6 @@
 # Mata database design
 
-One PostgreSQL database, 28 tables now and 12 later, designed from what every page shows or collects. The 28 are built (`db/migrations/`, see `db/README.md`). Admin, Business Metadata and Approvals read and write theirs; the Catalog and the Marketplace still run on sample data.
+One PostgreSQL database, 27 tables now and 12 later, designed from what every page shows or collects. The 27 are built (`db/tables/`, see `db/README.md`). Admin, Business Metadata and Approvals read and write theirs; the Catalog and the Marketplace still run on sample data.
 
 **How to read the diagrams:** `||--o{` means one row on the left has many rows on the right. `|o` means the link is optional. A table without columns listed belongs to another section.
 
@@ -25,7 +25,6 @@ erDiagram
     approval_steps ||--o{ approval_decisions : ""
     approval_items ||--o{ approval_decisions : ""
     approval_tickets ||--o{ approval_events : ""
-    dataset_submissions |o--o{ metadata_drafts : ""
     dataset_submissions |o..o{ approval_items : ""
     data_element_submissions |o..o{ approval_items : ""
 ```
@@ -34,7 +33,7 @@ Links to the shared lists (`divisions`, `users` and the lists people pick from) 
 
 | Module | Tables |
 |---|---|
-| Shared lists (Admin) | `divisions`, `users`, `data_domains`, `data_types`, `dataset_types`, `confidentiality_levels`, `element_categories` |
+| Shared lists (Admin) | `divisions`, `users`, `data_domains`, `data_types`, `dataset_types`, `confidentiality_levels` |
 | Roles and permissions (Admin) | `roles`, `permissions`, `role_permissions`, `role_members`, `access_change_log` |
 | Catalog | `data_sources`, `scans`, `catalog_assets`, `catalog_columns` |
 | Business Metadata: submissions | `dataset_submissions`, `data_element_submissions`, `dataset_submission_data_elements`, `metadata_drafts` |
@@ -48,7 +47,7 @@ Each module reads and writes only its own tables, and asks another module for da
 
 ## Shared lists
 
-Set in the Admin Panel (PRD 6.8, rules AD-1 to AD-8) and owned by the Admin module. The pages write the same division or domain in different ways, such as `Risk Management` and `Risk Dept`. Keeping each list in one place gives everyone the same spelling. Sign-in will find a user through `users.login`.
+Set in the Admin Panel (PRD 6.8, rules AD-1 to AD-10) and owned by the Admin module. The pages write the same division or domain in different ways, such as `Risk Management` and `Risk Dept`. Keeping each list in one place gives everyone the same spelling. Sign-in finds a user through `users.email`.
 
 In Add Metadata, people choose a division as the data owner of the dataset and of each new data element. Mata then fills in that division's data steward and data owner, the person who approves. Any division that isn't hidden can be chosen as a data owner or producer. One without a data steward or data owner skips that approval step (PRD AP-48).
 
@@ -70,9 +69,9 @@ erDiagram
         integer id PK
         text name
         integer division_id FK "the division they submit from"
-        text login UK "what sign-in matches, once it is built (PRD open question 8)"
+        text email UK "in lowercase: what people sign in with (AD-9)"
         text password_hash "optional: scrypt hash, for those who sign in with a password Mata keeps"
-        boolean must_change_password "true asks for a new password at the next sign-in"
+        boolean must_change_password "true asks for a new password at the next sign-in (AD-10)"
         timestamptz deactivated_at "optional"
     }
     data_domains {
@@ -103,16 +102,9 @@ erDiagram
         text description
         timestamptz hidden_at "optional"
     }
-    element_categories {
-        integer id PK
-        text name UK "Identifier, Financial Metric"
-        text description
-        integer position
-        timestamptz hidden_at "optional"
-    }
 ```
 
-A new install has one user: the first platform administrator, login `admin` and password `admin`, with `must_change_password` set so the first sign-in asks for a new password (`db/base`). `password_hash` holds `scrypt$N$r$p$salt$hash`, with the salt and hash in base64, never the password itself. It is empty for anyone without a password, such as every sample user.
+A new install has one user: the first platform administrator, email `admin@mata.com` and password `admin`, with `must_change_password` set so the first sign-in asks for a new password (`db/base`). `password_hash` holds `scrypt$N$r$p$salt$hash`, with the salt and hash in base64, never the password itself. It is empty for anyone without a password, and they can't sign in until an administrator resets it. Someone added in the Admin Panel gets a generated one, with `must_change_password` set (AD-10). Who is signed in isn't stored: it is in a signed cookie, which also holds a stamp of the password hash, so it ends when the password changes.
 
 Moving a division's data steward or data owner to someone else also moves the approval steps still waiting for them (AD-3), and leaving the metadata specialist council releases the tickets that person took (AD-4). Both are written in the ticket's history, `approval_events`.
 
@@ -120,7 +112,7 @@ Moving a division's data steward or data owner to someone else also moves the ap
 
 What each role may do (PRD 4.1, rules AC-1 to AC-7). Owned by the Admin module.
 
-`roles`, `permissions` and `role_permissions` are fixed. They are filled by the database updates that ship with each release of Mata, and the app never changes them (AC-1): the Admin module has no function that writes them, and triggers refuse any insert, update or delete outside a release update. The code checks permission keys such as `metadata.edit`, never role names, so this is the one place that says which role may do what.
+`roles`, `permissions` and `role_permissions` are fixed. They are filled by the seed script from files that ship with each release of Mata, and the app never changes them (AC-1): the Admin module has no function that writes them, and triggers refuse any insert, update or delete outside that script. The code checks permission keys such as `metadata.edit`, never role names, so this is the one place that says which role may do what.
 
 `role_members` is what platform administrators change in the Admin Panel: who is a metadata specialist or a platform administrator, the two roles whose `role_category` is `platform_role`. The other three roles take their members from elsewhere and have no rows in it, as `role_category` says:
 
@@ -325,16 +317,14 @@ erDiagram
 
 #### Drafts
 
-The drafts of Add Metadata. Drafts are saved in the database. Until login exists, a draft's owner is the user chosen in the temporary user switcher, so drafts aren't private yet.
+The drafts of Add Metadata. Drafts are saved in the database. A draft's owner is the person who was signed in.
 
 ```mermaid
 erDiagram
     users ||--o{ metadata_drafts : "saved by"
-    dataset_submissions |o--o{ metadata_drafts : "submission"
     metadata_drafts {
         integer id PK
         integer saved_by_id FK "users"
-        integer dataset_submission_id FK "only when editing a rejected submission"
         integer step "step it opens on"
         integer furthest_step "last step reached"
         jsonb form "everything entered so far, without approvers"
@@ -416,6 +406,7 @@ erDiagram
 ```mermaid
 erDiagram
     users ||--o{ approval_tickets : "submitted by"
+    divisions |o--o{ approval_tickets : "submitted from"
     approval_tickets |o--o| approval_tickets : "linked ticket"
     approval_tickets ||--|{ approval_items : "ticket"
     approval_tickets ||--|{ approval_steps : "ticket"
@@ -432,6 +423,7 @@ erDiagram
         integer number "counts up per kind: DG-DS-1, DG-DE-1"
         text type "Submission, Edit, Deletion, Archival, Unarchival"
         integer submitted_by_id FK
+        integer submitted_by_division_id FK "the division they were in when they sent it (PRD AP-50)"
         integer linked_ticket_id FK "the other ticket of the same submission"
         integer revision "1, then +1 each time it is resubmitted"
         text status "waiting, approved, rejected, retracted, archived, cancelled"
@@ -732,8 +724,9 @@ An access request isn't a submission. When this is built, `approval_items.subjec
 | Last Updated, in the repository and on record pages | `datasets.updated_at` or `data_elements.updated_at`: when the latest submission was approved |
 | Ticket ID, such as DG-DS-12 or DG-DE-31 | `DG-`, then `DS` or `DE` from `approval_tickets.kind`, then `approval_tickets.number` |
 | A ticket's history | `approval_tickets.submitted_at`, `approval_decisions` and `approval_events`, newest first (see Ticket history) |
-| Governance panel: submitted by and their division, submitted date | The record's oldest published submission and its approval ticket |
+| Governance panel: submitted by and their division, submitted date | The record's oldest published submission and its approval ticket, which keeps the division the submitter was in then |
 | Governance panel: data steward, data owner, metadata specialist, approved date | The record's newest published submission: who approved each step of its ticket, and when |
+| Whether a ticket is a manual entry (PRD AP-51) | Its submitter is also the metadata specialist who approved it, which AP-16 rules out for every other ticket. Its `type` is `Submission`, and every step and decision names the person who entered it |
 | Approvers and data stewards in Add Metadata | `divisions`, through the owner division of the dataset and of each new data element |
 | "New" tag in Add Metadata | Data elements created in that form |
 | Number on the Load Draft button | Count of that user's `metadata_drafts` |
@@ -747,7 +740,7 @@ An access request isn't a submission. When this is built, `approval_items.subjec
 
 ## Questions to settle
 
-1. **Who is using Mata?** Without login, Approval Management can't tell outgoing tickets from incoming ones. What `users.login` holds depends on how people sign in: the organization's single sign-on or a password kept by Mata (PRD open question 8).
+1. ~~**Who is using Mata?**~~ Settled: the person signed in, with an email (`users.email`) and a password kept by Mata (PRD 6.10).
 2. **Are Marketplace listings always datasets?** This design (Marketplace, later) says yes, but none of the 14 sample listings matches a dataset.
 3. **Does changing a dataset's data elements restart its ticket?** Deleting a rejected data element, or swapping it for an existing one, changes the dataset. This design says no: the steward and owner keep their approval, and the metadata specialist sees the final list anyway. Editing any of the dataset's own fields does restart it.
 4. **Does the current owner approve an edit that moves a record to another division?** This design asks only the division that owns it after the change (PRD open question 9).
@@ -755,7 +748,7 @@ An access request isn't a submission. When this is built, `approval_items.subjec
 
 ## Build order
 
-All 28 tables are built (`db/migrations/`). The app moved onto them in this order (14 Dec 2026):
+All 27 tables are built (`db/tables/`). The app moved onto them in this order (14 Dec 2026):
 
 1. **Admin:** the shared lists (`divisions`, `users` and the five pick lists) and the roles and permissions, filled with the fixed roles, permissions and which role has which.
 2. **Business Metadata and Approvals, together:** the submission tables and the repository tables, and the tickets with their items, steps, decisions and events. Add Metadata saves both in one transaction, which Business Metadata opens and passes to Approvals; approving a ticket copies it into the repository in the same transaction. A module writes only its own tables; it may read another's, to show names and what a record is. Drafts are kept in `metadata_drafts` too.

@@ -18,7 +18,7 @@ export default async function EditDataElementPage({ params }) {
   const element = await getDataElementForEdit(id);
   if (!element) notFound();
 
-  const blocker = await getEditBlocker(id, await getCurrentUser());
+  const blocker = await getEditBlocker('data_element', element.id, await getCurrentUser());
   if (blocker) {
     return <EditUnavailable name={element.name} kind="data element" backHref={`/repository/element/${id}`} {...blocker} />;
   }

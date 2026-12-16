@@ -1,8 +1,9 @@
-import { getDivisions, getListValues, getPeople, isPlatformAdministrator } from '@/modules/admin';
+import { getDivisions, getFormOptions, getListValues, getPeople, isPlatformAdministrator } from '@/modules/admin';
 import { getOpenWork } from '@/modules/approvals';
-import { getUsage } from '@/modules/business-metadata';
+import { getDataElementsForForm, getDivisions as getFormDivisions, getUsage } from '@/modules/business-metadata';
 import AdminNoAccess from '@/modules/admin/views/AdminNoAccess';
 import AdminPanel from '@/modules/admin/views/AdminPanel';
+import ManualEntry from '@/modules/business-metadata/views/ManualEntry';
 import { getCurrentUser } from '@/app/currentUser';
 import * as actions from './actions';
 
@@ -30,5 +31,14 @@ export default async function AdminPanelPage({ searchParams }) {
     openWork: await getOpenWork(),
   };
 
-  return <AdminPanel sectionId={section} data={data} actions={{ ...actions }} />;
+  const manualEntry = section === 'manual-entry' && (
+    <ManualEntry
+      existingElements={await getDataElementsForForm()}
+      divisions={await getFormDivisions()}
+      options={await getFormOptions()}
+      onAdd={actions.addManualEntry}
+    />
+  );
+
+  return <AdminPanel sectionId={section} data={data} actions={{ ...actions }} manualEntry={manualEntry} />;
 }

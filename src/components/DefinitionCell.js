@@ -1,29 +1,46 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
-const DefinitionCell = ({ definition, maxLength = 60 }) => {
+/**
+ * A definition in a table row, cut off with "…" only where its second line is full. One that doesn't fit opens in full
+ * on click; one that fits is plain text, so clicking it opens the row.
+ */
+const DefinitionCell = ({ definition }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const isTruncated = definition.length > maxLength;
-  const displayText = isTruncated ? definition.substring(0, maxLength) + '...' : definition;
+  const [isTruncated, setIsTruncated] = useState(false);
+  const textRef = useRef(null);
+
+  // Whether it fits depends on the column's width, so it is measured again whenever that changes
+  useEffect(() => {
+    const text = textRef.current;
+    const observer = new ResizeObserver(() => setIsTruncated(text.scrollHeight > text.clientHeight));
+    observer.observe(text);
+    return () => observer.disconnect();
+  }, [definition, isTruncated]);
 
   if (!isTruncated) {
-    return <div className="text-sm text-gray-600">{definition}</div>;
+    return (
+      <div ref={textRef} className="text-sm text-gray-600 line-clamp-2">
+        {definition}
+      </div>
+    );
   }
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <div 
-          className="text-sm text-gray-600 cursor-pointer hover:text-[#1A1A1A] transition-colors"
+        <div
+          ref={textRef}
+          className="text-sm text-gray-600 line-clamp-2 cursor-pointer hover:text-[#1A1A1A] transition-colors"
           data-testid="definition-cell-trigger"
           onClick={(e) => {
             e.stopPropagation(); // Prevent row click
             setIsOpen(true);
           }}
         >
-          {displayText}
+          {definition}
         </div>
       </PopoverTrigger>
       <PopoverContent 

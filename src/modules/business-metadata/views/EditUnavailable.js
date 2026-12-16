@@ -2,15 +2,16 @@ import Link from 'next/link';
 import { ArrowLeft, Lock } from 'lucide-react';
 
 const TITLES = {
+  development: () => 'Edit Metadata is still under development',
   role: () => 'You can’t edit metadata',
   submit: () => 'You can’t add metadata',
   waiting: (name) => `${name} is already being changed`,
 };
 
 /**
- * Shown instead of an edit page when the edit can't start (PRD 6.2): `reason` is 'role' when the person can't edit
- * metadata, 'submit' when they can't add it through Add Metadata (PRD 4.1), or 'waiting' when `ticketId` already
- * holds changes to it.
+ * Shown instead of an edit page when the edit can't start (PRD 6.2): `reason` is 'development' while editing is
+ * switched off, 'role' when the person can't edit metadata, 'submit' when they can't add it through Add Metadata
+ * (PRD 4.1), or 'waiting' when `ticketId` already holds changes to it.
  */
 const EditUnavailable = ({ name, kind, reason, ticketId, backHref }) => (
   <div className="min-h-screen bg-[#FAFAFA]" data-testid="edit-unavailable-page">
@@ -21,15 +22,19 @@ const EditUnavailable = ({ name, kind, reason, ticketId, backHref }) => (
           {TITLES[reason](name)}
         </h1>
         <p className="mt-2 text-base leading-relaxed text-gray-600" data-testid="edit-unavailable-reason">
-          {reason === 'submit' ? (
+          {reason === 'development' ? (
+            <>You can’t edit a {kind} yet. {name} stays as it is in the Metadata Repository.</>
+          ) : reason === 'submit' ? (
             <>
-              Only data stewards, data owners and metadata specialists can add datasets and data elements. Ask the data
-              steward of your division to add it, or a platform administrator if you should have one of those roles.
+              Only data stewards, data owners, metadata specialists and platform administrators can add datasets and data
+              elements. Ask the data steward of your division to add it, or a platform administrator if you should have one
+              of those roles.
             </>
           ) : reason === 'role' ? (
             <>
-              Only data stewards, data owners and metadata specialists can edit a {kind}. Ask the data steward of the
-              division that owns {name}, or a platform administrator if you should have one of those roles.
+              Only data stewards, data owners, metadata specialists and platform administrators can edit a {kind}. Ask the
+              data steward of the division that owns {name}, or a platform administrator if you should have one of those
+              roles.
             </>
           ) : (
             <>

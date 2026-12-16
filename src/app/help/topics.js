@@ -55,7 +55,7 @@ export const TOPIC_GROUPS = [
         icon: ShieldCheck,
         summary:
           'A role says what someone does in Mata. Everyone can find and request data; a few roles review submissions or run the platform.',
-        keywords: ['platform user', 'submitter', 'metadata specialist', 'council', 'platform administrator', 'permissions', 'user switcher'],
+        keywords: ['platform user', 'submitter', 'metadata specialist', 'council', 'platform administrator', 'permissions', 'sign in', 'login'],
       },
     ],
   },
@@ -82,7 +82,7 @@ export const TOPIC_GROUPS = [
         title: 'How approval works',
         icon: GitPullRequestArrow,
         summary:
-          'Nothing enters the repository without approval. Each submission is reviewed by the divisions that own it, then by a metadata specialist.',
+          'Nothing people submit enters the repository without approval. Each submission is reviewed by the divisions that own it, then by a metadata specialist.',
         keywords: ['approval management', 'ticket', 'approve', 'reject', 'retract', 'edit', 'resubmit', 'archive', 'cancelled', 'status', 'incoming', 'outgoing', 'revision', 'automatic'],
       },
     ],
@@ -96,7 +96,7 @@ export const TOPIC_GROUPS = [
         icon: Settings,
         summary:
           'Where platform administrators set up divisions, people, roles and the lists that forms offer. Every change applies at once.',
-        keywords: ['divisions', 'users', 'deactivate', 'lists', 'data domains', 'data types', 'dataset types', 'confidentiality levels', 'categories', 'hide', 'settings'],
+        keywords: ['divisions', 'users', 'deactivate', 'lists', 'data domains', 'data types', 'dataset types', 'confidentiality levels', 'hide', 'settings'],
       },
     ],
   },

@@ -12,7 +12,7 @@ export const marketplaceData = [
   },
   {
     id: 'mp-002',
-    title: 'Nasabah High Net Worth',
+    title: 'High Net Worth Customers',
     type: 'Report',
     description: 'Profiling data for high-net-worth individual customers including asset allocation, investment preferences, relationship tenure, and wallet share analysis.',
     owner: 'Wealth Mgmt',

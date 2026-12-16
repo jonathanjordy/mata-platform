@@ -335,7 +335,7 @@ const MetadataRepository = ({ datasets, dataElements, editChoices }) => {
                   {activeTab === 'datasets' ? (
                     <>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Dataset Name</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Definition</th>
+                      <th className="w-[32%] min-w-64 px-6 py-4 text-left text-xs font-semibold text-gray-500">Definition</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Type</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Owner</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Confidentiality</th>
@@ -344,7 +344,7 @@ const MetadataRepository = ({ datasets, dataElements, editChoices }) => {
                   ) : (
                     <>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Element Name</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Definition</th>
+                      <th className="w-[32%] min-w-64 px-6 py-4 text-left text-xs font-semibold text-gray-500">Definition</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Type</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Domain</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500">Data Owner</th>
@@ -393,7 +393,7 @@ const MetadataRepository = ({ datasets, dataElements, editChoices }) => {
                       <div className="font-medium text-[#1A1A1A]">{nameOf(item)}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <DefinitionCell definition={item.definition} maxLength={60} />
+                      <DefinitionCell definition={item.definition} />
                     </td>
                     {activeTab === 'datasets' ? (
                       <td className="px-6 py-4">

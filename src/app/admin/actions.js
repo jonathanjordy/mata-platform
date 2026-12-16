@@ -2,7 +2,7 @@
 
 import * as admin from '@/modules/admin';
 import { handOverSteps, releaseTickets } from '@/modules/approvals';
-import { getUsage } from '@/modules/business-metadata';
+import { addManualEntry as addToRepository, getUsage } from '@/modules/business-metadata';
 import { getCurrentUser } from '@/app/currentUser';
 
 // Each action returns { error } with a message for the page, or what it did. The Admin module refuses anyone who
@@ -19,16 +19,17 @@ const attempt = async (work) => {
 const divisionUsage = async (id) => (id ? ((await getUsage()).divisions[String(id)] ?? 0) : 0);
 const valueUsage = async (list, id) => (id ? ((await getUsage())[list]?.[String(id)] ?? 0) : 0);
 
-/** AD-4: a metadata specialist left the council (`leftCouncil` is their user id), so the tickets they took are released. */
-const release = async (leftCouncil, person) => ({ released: leftCouncil ? (await releaseTickets(leftCouncil, person)).length : 0 });
+// A change of roles also changes tickets. The Admin module opens the transaction and passes its `db` to the Approvals
+// function given here, so both are saved together or not at all.
+
+/** AD-4: releases the tickets a metadata specialist took, when they leave the council. */
+const releaseAs = (person) => (specialistId, db) => releaseTickets(specialistId, person, db);
 
 /** Adds or changes a division. AD-3: steps waiting for a replaced steward or owner move to the new one. */
 export async function saveDivision(input) {
   return attempt(async (person) => {
-    const { handovers } = await admin.saveDivision(input, person);
-    const moved = new Set();
-    for (const handover of handovers) (await handOverSteps(handover, person)).forEach((id) => moved.add(id));
-    return { moved: moved.size };
+    const { moved } = await admin.saveDivision(input, person, (change, db) => handOverSteps(change, person, db));
+    return { moved };
   });
 }
 
@@ -44,12 +45,16 @@ export async function savePerson(input) {
   return attempt((person) => admin.savePerson(input, person));
 }
 
+export async function resetPassword(input) {
+  return attempt((person) => admin.resetPassword(input, person));
+}
+
 export async function setPersonActive(input) {
-  return attempt(async (person) => release((await admin.setPersonActive(input, person)).leftCouncil, person));
+  return attempt((person) => admin.setPersonActive(input, person, releaseAs(person)));
 }
 
 export async function setRole(input) {
-  return attempt(async (person) => release((await admin.setRole(input, person)).leftCouncil, person));
+  return attempt((person) => admin.setRole(input, person, releaseAs(person)));
 }
 
 export async function saveListValue(input) {
@@ -66,4 +71,9 @@ export async function setListValueHidden(input) {
 
 export async function deleteListValue(input) {
   return attempt(async (person) => admin.deleteListValue(input, person, await valueUsage(input.list, input.id)));
+}
+
+/** Manual Entry: adds { kind, form } to the repository without approval (PRD AP-51). Returns { id, ticketIds }. */
+export async function addManualEntry(input) {
+  return attempt((person) => addToRepository(input, person));
 }

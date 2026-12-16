@@ -1,121 +1,121 @@
 [
   {
-    "dataset_id": "@dataset:dashboard-keuangan-harian",
+    "dataset_id": "@dataset:daily-finance-dashboard",
     "data_element_id": "@element:account-balance",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:dashboard-keuangan-harian",
+    "dataset_id": "@dataset:daily-finance-dashboard",
     "data_element_id": "@element:transaction-timestamp",
     "position": 2
   },
   {
-    "dataset_id": "@dataset:dashboard-keuangan-harian",
+    "dataset_id": "@dataset:daily-finance-dashboard",
     "data_element_id": "@element:branch-code",
     "position": 3
   },
   {
-    "dataset_id": "@dataset:data-nasabah-prioritas",
+    "dataset_id": "@dataset:priority-customer-data",
     "data_element_id": "@element:customer-id",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:data-nasabah-prioritas",
+    "dataset_id": "@dataset:priority-customer-data",
     "data_element_id": "@element:email-address",
     "position": 2
   },
   {
-    "dataset_id": "@dataset:data-nasabah-prioritas",
+    "dataset_id": "@dataset:priority-customer-data",
     "data_element_id": "@element:monthly-income",
     "position": 3
   },
   {
-    "dataset_id": "@dataset:laporan-arus-kas-bulanan",
+    "dataset_id": "@dataset:monthly-cash-flow-report",
     "data_element_id": "@element:account-balance",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:laporan-arus-kas-bulanan",
+    "dataset_id": "@dataset:monthly-cash-flow-report",
     "data_element_id": "@element:transaction-timestamp",
     "position": 2
   },
   {
-    "dataset_id": "@dataset:transaksi-kartu-kredit-real-time",
+    "dataset_id": "@dataset:real-time-credit-card-transactions",
     "data_element_id": "@element:transaction-timestamp",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:transaksi-kartu-kredit-real-time",
+    "dataset_id": "@dataset:real-time-credit-card-transactions",
     "data_element_id": "@element:loan-amount",
     "position": 2
   },
   {
-    "dataset_id": "@dataset:skor-kredit-nasabah",
+    "dataset_id": "@dataset:customer-credit-score",
     "data_element_id": "@element:credit-score",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:skor-kredit-nasabah",
+    "dataset_id": "@dataset:customer-credit-score",
     "data_element_id": "@element:loan-amount",
     "position": 2
   },
   {
-    "dataset_id": "@dataset:performa-cabang-regional",
+    "dataset_id": "@dataset:regional-branch-performance",
     "data_element_id": "@element:branch-code",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:performa-cabang-regional",
+    "dataset_id": "@dataset:regional-branch-performance",
     "data_element_id": "@element:account-balance",
     "position": 2
   },
   {
-    "dataset_id": "@dataset:log-transaksi-digital-banking",
+    "dataset_id": "@dataset:digital-banking-transaction-log",
     "data_element_id": "@element:transaction-timestamp",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:log-transaksi-digital-banking",
+    "dataset_id": "@dataset:digital-banking-transaction-log",
     "data_element_id": "@element:customer-id",
     "position": 2
   },
   {
-    "dataset_id": "@dataset:log-transaksi-digital-banking",
+    "dataset_id": "@dataset:digital-banking-transaction-log",
     "data_element_id": "@element:email-address",
     "position": 3
   },
   {
-    "dataset_id": "@dataset:analisis-churn-nasabah",
+    "dataset_id": "@dataset:customer-churn-analysis",
     "data_element_id": "@element:customer-id",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:analisis-churn-nasabah",
+    "dataset_id": "@dataset:customer-churn-analysis",
     "data_element_id": "@element:risk-rating",
     "position": 2
   },
   {
-    "dataset_id": "@dataset:rekening-giro-korporat",
+    "dataset_id": "@dataset:corporate-current-accounts",
     "data_element_id": "@element:customer-id",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:rekening-giro-korporat",
+    "dataset_id": "@dataset:corporate-current-accounts",
     "data_element_id": "@element:account-balance",
     "position": 2
   },
   {
-    "dataset_id": "@dataset:rekening-giro-korporat",
+    "dataset_id": "@dataset:corporate-current-accounts",
     "data_element_id": "@element:monthly-income",
     "position": 3
   },
   {
-    "dataset_id": "@dataset:deposit-investasi-portfolio",
+    "dataset_id": "@dataset:deposit-investment-portfolio",
     "data_element_id": "@element:monthly-income",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:deposit-investasi-portfolio",
+    "dataset_id": "@dataset:deposit-investment-portfolio",
     "data_element_id": "@element:loan-amount",
     "position": 2
   },
@@ -135,12 +135,12 @@
     "position": 3
   },
   {
-    "dataset_id": "@dataset:laporan-likuiditas-harian",
+    "dataset_id": "@dataset:daily-liquidity-report",
     "data_element_id": "@element:account-balance",
     "position": 1
   },
   {
-    "dataset_id": "@dataset:laporan-likuiditas-harian",
+    "dataset_id": "@dataset:daily-liquidity-report",
     "data_element_id": "@element:branch-code",
     "position": 2
   },

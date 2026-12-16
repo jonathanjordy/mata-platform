@@ -6,7 +6,7 @@ import { ChevronDown, ExternalLink, Search, X } from 'lucide-react';
 import Button from '@/components/Button';
 import { SelectField, TagField, TextAreaField, TextField, YesNoField } from '@/components/FormFields';
 import { Sheet, SheetClose, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { nameKey } from '../submissionFields';
+import { validateElement } from '../submissionFields';
 
 export const emptyElement = {
   name: '',
@@ -27,25 +27,6 @@ export const emptyElement = {
   slaRules: '',
   dataOwner: '',
   dataProducer: '',
-};
-
-// In the order the fields appear, so the first error is the one nearest the top.
-export const validateElement = (element, takenNames = []) => {
-  const errors = {};
-  const taken = takenNames.find((name) => nameKey(name) === nameKey(element.name));
-  if (!element.name.trim()) errors.name = 'Enter a name.';
-  // PRD AP-49: data element names are unique.
-  else if (taken) errors.name = `A data element called ${taken} already exists. Pick it instead, or choose another name.`;
-  if (!element.definition.trim()) errors.definition = 'Enter a definition.';
-  if (!element.dataDomain) errors.dataDomain = 'Select a data domain.';
-  if (!element.dataOwner) errors.dataOwner = 'Select a data owner.';
-  if (!element.dataProducer) errors.dataProducer = 'Select a data producer.';
-  if (!element.dataType) errors.dataType = 'Select a data type.';
-  if (!element.length.trim()) errors.length = 'Enter a length.';
-  if (!element.example.trim()) errors.example = 'Enter an example.';
-  if (element.isPII === null) errors.isPII = 'Answer Yes or No.';
-  if (!element.confidentialityLevel) errors.confidentialityLevel = 'Select a confidentiality level.';
-  return errors;
 };
 
 const fieldId = (key) => `new-element-${key}`;

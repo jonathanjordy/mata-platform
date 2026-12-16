@@ -66,8 +66,8 @@ const AddMetadata = () => (
     <Section id="before" title={title.before}>
       <List>
         <li>
-          Only data stewards, data owners and metadata specialists can add metadata. Anyone else sees Add Metadata locked;
-          ask your division’s data steward.
+          Only data stewards, data owners, metadata specialists and platform administrators can add metadata. Anyone else
+          sees Add Metadata locked; ask your division’s data steward.
         </li>
         <li>
           Search Mata for the dataset and its data elements first. Reuse data elements that already exist instead of
@@ -165,9 +165,8 @@ const AddMetadata = () => (
       </P>
       <Callout title="Your drafts">
         <p>
-          Drafts are saved in Mata, so you find them on any computer, and sending a draft for approval removes it. Until
-          sign-in exists, drafts belong to whoever is picked in the yellow switcher at the top right, so they aren’t
-          private yet.
+          Drafts are saved in Mata, so you find them on any computer, and sending a draft for approval removes it. Only
+          you see your drafts.
         </p>
       </Callout>
     </Section>

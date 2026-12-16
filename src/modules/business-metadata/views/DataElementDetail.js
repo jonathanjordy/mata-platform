@@ -239,7 +239,6 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
           {/* Right Column - Governance Sidebar */}
           <GovernanceSidebar
             governance={governance}
-            ownerDivision={dataElement.dataOwner}
             confidentialityLevel={dataElement.confidentialityLevel}
           />
         </div>

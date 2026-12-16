@@ -78,7 +78,7 @@ export const catalogData = [
 ];
 
 // A table can be linked to a dataset in the Metadata Repository, and then takes its definition, owner and
-// confidentiality from it. One sample link for now, by the dataset's id in the database: Log Transaksi Digital Banking
+// confidentiality from it. One sample link for now, by the dataset's id in the database: Digital Banking Transaction Log
 // in the demo data. The other tables are not linked yet.
 export const tableDatasetLinks = {
   'cat-002': '7',
@@ -98,15 +98,15 @@ export const tableDetailData = {
 };
 
 export const attributeData = [
-  { name: 'employee_id', type: 'Numeric', description: 'Identifier unik karyawan.', tags: ['PII'], glossary: 'Employee ID' },
-  { name: 'employee_name', type: 'Varchar', description: 'Nama lengkap karyawan sesuai dokumen resmi.', tags: ['PII'], glossary: 'Employee Name' },
-  { name: 'employee_address', type: 'Varchar', description: 'Alamat tempat tinggal karyawan yang terdaftar.', tags: ['PII'], glossary: '' },
-  { name: 'title_id', type: 'Numeric', description: 'Kode referensi jabatan karyawan.', tags: [], glossary: 'Job Title' },
-  { name: 'gender', type: 'Varchar', description: 'Jenis kelamin karyawan (M/F).', tags: ['PII'], glossary: '' },
-  { name: 'date_of_birth', type: 'Date', description: 'Tanggal lahir karyawan.', tags: ['PII'], glossary: 'Date of Birth' },
-  { name: 'branch_code', type: 'Varchar', description: 'Kode cabang tempat karyawan ditugaskan.', tags: [], glossary: 'Branch Code' },
-  { name: 'hire_date', type: 'Date', description: 'Tanggal karyawan mulai bekerja.', tags: [], glossary: '' },
-  { name: 'status', type: 'Varchar', description: 'Status aktif atau non-aktif karyawan.', tags: [], glossary: 'Employee Status' },
+  { name: 'employee_id', type: 'Numeric', description: 'Unique identifier of the employee.', tags: ['PII'], glossary: 'Employee ID' },
+  { name: 'employee_name', type: 'Varchar', description: 'Employee’s full name as on official documents.', tags: ['PII'], glossary: 'Employee Name' },
+  { name: 'employee_address', type: 'Varchar', description: 'Employee’s registered home address.', tags: ['PII'], glossary: '' },
+  { name: 'title_id', type: 'Numeric', description: 'Reference code of the employee’s job title.', tags: [], glossary: 'Job Title' },
+  { name: 'gender', type: 'Varchar', description: 'Employee’s gender (M/F).', tags: ['PII'], glossary: '' },
+  { name: 'date_of_birth', type: 'Date', description: 'Employee’s date of birth.', tags: ['PII'], glossary: 'Date of Birth' },
+  { name: 'branch_code', type: 'Varchar', description: 'Code of the branch the employee is assigned to.', tags: [], glossary: 'Branch Code' },
+  { name: 'hire_date', type: 'Date', description: 'Date the employee started working.', tags: [], glossary: '' },
+  { name: 'status', type: 'Varchar', description: 'Whether the employee is active or inactive.', tags: [], glossary: 'Employee Status' },
 ];
 
 export const profilingData = [

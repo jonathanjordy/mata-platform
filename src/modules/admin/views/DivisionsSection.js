@@ -141,7 +141,7 @@ const DivisionDialog = ({ editing, people, waiting, isBusy, onSave, onClose }) =
         {...bind('name')}
         label="Name"
         required
-        placeholder="Divisi …"
+        placeholder="Finance Division"
         hint={division?.usedBy > 0 ? `Used by ${plural(division.usedBy, 'record')}. A new name shows on all of them.` : undefined}
       />
       {/* AD-2: once set, a role can be handed over but not emptied, so "Not set" is offered only while it is empty. */}

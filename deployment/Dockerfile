@@ -2,7 +2,7 @@
 #
 #   docker compose -f deployment/compose.yaml build app
 #
-# On start it brings the database up to date, loads the base data if it isn't there, then serves Mata on port 3000
+# On start it creates the tables and loads the base data if they aren't there, then serves Mata on port 3000
 # (see start.sh). What goes into the build is limited by Dockerfile.dockerignore next to this file.
 
 ARG NODE_VERSION=24
@@ -42,7 +42,7 @@ ENV NODE_ENV=production \
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
-# The database updates, the seed files and their scripts, so `npm run db:seed -- --demo` works inside the container.
+# The tables, the seed files and their script, so `npm run db:seed -- --demo` works inside the container.
 COPY --from=build --chown=node:node /app/db ./db
 COPY --from=db-deps --chown=node:node /deps/node_modules ./db/node_modules
 COPY --chown=node:node deployment/start.sh ./start.sh

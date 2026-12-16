@@ -42,9 +42,10 @@ const ChoiceCard = ({ icon: Icon, title, description, note, disabled, onClick, t
   </button>
 );
 
+// `openEdits` is the kind's key in the open edits, as the Approvals module names kinds.
 const KINDS = [
-  { value: 'dataset', label: 'Dataset', list: 'datasets', path: 'dataset' },
-  { value: 'element', label: 'Data Element', list: 'elements', path: 'element' },
+  { value: 'dataset', label: 'Dataset', list: 'datasets', path: 'dataset', openEdits: 'dataset' },
+  { value: 'element', label: 'Data Element', list: 'elements', path: 'element', openEdits: 'data_element' },
 ];
 
 /** Step 2 of an edit: which dataset or data element to change. */
@@ -122,7 +123,7 @@ const EditPicker = ({ choices, onBack, onCancel, onContinue }) => {
         {matches.length > 0 ? (
           <ul className="border border-gray-200 rounded-lg divide-y divide-gray-100" data-testid="edit-choice-list">
             {matches.map(({ id, name, detail }) => {
-              const waitingIn = choices.openEdits[id];
+              const waitingIn = choices.openEdits[kind.openEdits][id];
               const selected = selectedId === id;
               return (
                 <li key={id}>
@@ -173,7 +174,7 @@ const EditPicker = ({ choices, onBack, onCancel, onContinue }) => {
 
 /**
  * What Configure Metadata opens (PRD 6.2): add something new, or edit what is already in the repository. `choices`
- * is { canSubmit, canEdit, datasets, elements, openEdits } from the Business Metadata module.
+ * is { canSubmit, canEdit, editingEnabled, datasets, elements, openEdits } from the Business Metadata module.
  */
 const ConfigureMetadataDialog = ({ open, onOpenChange, choices }) => {
   const router = useRouter();
@@ -209,7 +210,9 @@ const ConfigureMetadataDialog = ({ open, onOpenChange, choices }) => {
                 title="Add Metadata"
                 description="Register a new dataset and its data elements. They appear in the repository once approved."
                 note={
-                  choices.canSubmit ? null : 'Only data stewards, data owners and metadata specialists can add metadata.'
+                  choices.canSubmit
+                    ? null
+                    : 'Only data stewards, data owners, metadata specialists and platform administrators can add metadata.'
                 }
                 disabled={!choices.canSubmit}
                 onClick={() => router.push('/metadata-submission')}
@@ -220,9 +223,13 @@ const ConfigureMetadataDialog = ({ open, onOpenChange, choices }) => {
                 title="Edit Metadata"
                 description="Change a dataset or data element already in the repository. The change is approved the same way."
                 note={
-                  choices.canEdit ? null : 'Only data stewards, data owners and metadata specialists can edit metadata.'
+                  !choices.editingEnabled
+                    ? 'Still under development.'
+                    : choices.canEdit
+                      ? null
+                      : 'Only data stewards, data owners, metadata specialists and platform administrators can edit metadata.'
                 }
-                disabled={!choices.canEdit}
+                disabled={!choices.editingEnabled || !choices.canEdit}
                 onClick={() => setStage('pick')}
                 testId="configure-edit-card"
               />

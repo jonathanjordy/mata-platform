@@ -20,7 +20,7 @@ const PlatformMap = () => (
     height={344}
     testId="diagram-platform-map"
     label="Add Metadata sends a submission to Approval Management. Once approved, it joins the Metadata Repository. Approved datasets are listed in the Data Marketplace. The Data Catalog, filled by scanning the organization's databases, links its columns to data elements in the repository. The Admin Panel sets up the divisions, people, roles and lists the rest uses."
-    caption="New metadata reaches the repository only through approval. Catalog columns link to the data elements they hold, and approved datasets can be requested in the marketplace. Underneath it all, the Admin Panel sets up who does what."
+    caption="Metadata people submit reaches the repository only through approval. Catalog columns link to the data elements they hold, and approved datasets can be requested in the marketplace. Underneath it all, the Admin Panel sets up who does what."
   >
     <Box x={0} y={16} w={180} h={72} title="Add Metadata" sub="Describe new data" />
     <Box x={230} y={16} w={180} h={72} title="Approval Management" sub="Divisions, then a specialist" />
@@ -127,8 +127,7 @@ const WhatIsMata = () => (
           anything real yet.
         </p>
         <p>
-          Until sign-in exists, the yellow switcher at the top right of Mata chooses who you are, so you can try every
-          role.
+          What you can do depends on your role. Your name is at the top right of Mata: click it to sign out.
         </p>
       </Callout>
     </Section>
