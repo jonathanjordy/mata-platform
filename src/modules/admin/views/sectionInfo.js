@@ -8,7 +8,7 @@ export const ROLE_INFO = {
     flag: 'isMetadataSpecialist',
     description: 'The council that gives the final approval on every submission, checking quality, consistency and duplicates across divisions.',
     notice:
-      'Any one member can take a ticket, and one approval is enough. Nobody can take a ticket they submitted. When someone leaves, the tickets they took are released for the others. The council always keeps at least one member.',
+      'Any one member can take a ticket, and one approval is enough. Nobody can take a ticket they submitted, unless they are the only member. When someone leaves, the tickets they took are released for the others. The council always keeps at least one member.',
   },
   platformAdministrator: {
     title: 'Platform Administrators',

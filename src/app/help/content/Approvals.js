@@ -169,7 +169,10 @@ const Approvals = () => (
           doesn’t skip the Risk Management steward.
         </li>
         <li>The data owner step is never automatic, even when the data owner submits.</li>
-        <li>A metadata specialist can’t take a ticket they submitted. Another member of the council has to.</li>
+        <li>
+          A metadata specialist can’t take a ticket they submitted: another member of the council has to. Only when they are
+          the council’s single member can they approve their own, after the data steward and data owner.
+        </li>
         <li>
           A division with no data steward or no data owner skips that step. The ticket shows N/A in its place and marks
           the step Skipped. With neither, the item goes straight to a metadata specialist. Who approves is settled when

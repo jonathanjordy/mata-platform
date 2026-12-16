@@ -113,7 +113,10 @@ const Roles = () => (
           If you submit as the data steward of a division, that division’s steward step is approved automatically, and marked
           as automatic. The data owner step is never automatic, even when the data owner submits.
         </li>
-        <li>A metadata specialist can’t take a ticket they submitted. Another member of the council has to.</li>
+        <li>
+          A metadata specialist can’t take a ticket they submitted: another member of the council has to. Only when they are
+          the council’s single member can they approve their own, after the data steward and data owner.
+        </li>
         <li>If one person is both steward and owner of a division, they approve twice: once in each role.</li>
         <li>
           What a platform administrator adds or edits through Configure Metadata goes through the same approval as anyone

@@ -29,7 +29,7 @@ Mata starts from the other end. It is built on the **[DAMA-DMBOK](https://www.da
 
 | DAMA-DMBOK knowledge area | Where it shows up in Mata |
 |---|---|
-| **Data Governance** | Every dataset and data element is owned by a division with a named data steward and data owner. Nothing is published without their approval |
+| **Data Governance** | Every dataset and data element is owned by a division. Its data steward and data owner, once named, approve what it publishes, then a metadata specialist gives the final approval |
 | **Metadata Management** | Business metadata in the Metadata Repository and technical metadata in the Data Catalog, linked so a data element can be traced to the columns that hold it |
 | **Data Security** | Confidentiality levels and PII flags on every dataset and data element; access requested and recorded through the Data Marketplace |
 | **Data Quality** | Quality scores, profiling and quality job history on catalog tables |
@@ -111,6 +111,22 @@ Then sign in as different people to follow a dataset from start to finish:
 `admin@mata.com` is there on every install; the others come with the sample company. Everyone else in it signs in the same way: first and last name joined, then `@mata.com`, with their first name and `123` as the password. The Admin Panel lists everyone's email, under Users.
 
 For a real server, set your own database password first: see [deployment/](deployment/README.md).
+
+### The smallest setup that works
+
+No data stewards or data owners in your organization yet? You can start without them: one division for the whole enterprise, and one metadata specialist to approve. A division without a data steward and a data owner skips their steps, so what it owns goes straight to the metadata specialist.
+
+On an empty Mata (without the sample company), sign in as the administrator and open **Configure → Admin Panel**:
+
+1. **Divisions:** add one general division, such as *Enterprise Data*. Leave its data steward and data owner empty.
+2. **Metadata Specialists:** add whoever will approve. It can be the administrator, so you don't need a second person. To choose someone else, add them in **Users** first.
+3. **Data Domains:** add at least one, such as *Customer* or *Finance*. Every new data element needs one, and the list starts empty.
+
+Then submit a dataset from **Configure Metadata** in the Metadata Repository, with your division as the data owner. In **Approval Management**, the metadata specialist approves each new data element once, then the dataset once.
+
+With only one metadata specialist, they can also approve what they submitted themselves. As soon as there are two, each one's submissions need the other's approval.
+
+When people take on these roles, set the division's data steward and data owner, or add real divisions with their own. Their steps then apply to everything submitted from that point on.
 
 ### Developing
 

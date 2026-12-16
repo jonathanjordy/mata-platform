@@ -86,6 +86,13 @@ const elementsApproved = (ticket) => {
 
 const isSpecialist = (person) => metadataSpecialists.includes(text(person));
 
+/**
+ * AP-16: a metadata specialist can't take a ticket they submitted, unless they are the only one on the council. One
+ * they took while alone stays theirs when someone joins, since nobody else could finish it (AP-11).
+ */
+const mayReview = (ticket, person) =>
+  !sameId(person, ticket.submitterId) || metadataSpecialists.length === 1 || sameId(ticket.specialistId, person);
+
 /** Whether `person` may decide on `item` now. */
 const canDecide = (ticket, item, person) => {
   const { status, stage } = progressOf(item);
@@ -95,7 +102,7 @@ const canDecide = (ticket, item, person) => {
   if (stage === 'owner') return sameId(person, item.ownerId);
   return (
     isSpecialist(person) &&
-    !sameId(person, ticket.submitterId) && // AP-16
+    mayReview(ticket, person) &&
     specialistOpen(ticket) &&
     (!ticket.specialistId || sameId(ticket.specialistId, person)) // AP-11
   );
@@ -202,9 +209,14 @@ const specialistStage = (ticket) => {
 
 /**
  * PRD AP-51: whether a platform administrator added what the ticket covers by hand. Nothing stores it: the submitter
- * is also the metadata specialist who approved it, which AP-16 rules out for every other ticket.
+ * is also the metadata specialist who approved it, at the very moment it was submitted. A council's only member can
+ * approve their own submission too (AP-16), but always after sending it.
  */
-const isManualEntry = (ticket) => activeItems(ticket).some((item) => sameId(decisionOf(item, 'specialist')?.byId, ticket.submitterId));
+const isManualEntry = (ticket) =>
+  activeItems(ticket).some((item) => {
+    const final = decisionOf(item, 'specialist');
+    return sameId(final?.byId, ticket.submitterId) && final.at === ticket.submittedAt;
+  });
 
 const listOfNames = (names) =>
   names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;

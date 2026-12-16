@@ -518,7 +518,7 @@ A step opens only when the one before it in its branch is approved; this is work
 - A metadata specialist can't approve a new data element whose name a repository data element already has (PRD AP-49): another submission with that name was approved first.
 - If the submitter is the data steward of a division, that division's steward step is approved automatically, with `is_automatic` set. This works for each branch on its own: a Finance steward submitting a Risk Management data element doesn't skip the Risk Management steward. On the dataset ticket it counts only if they are the steward of the dataset's owner division.
 - The data owner step is never automatic, even if the submitter is that data owner.
-- A metadata specialist can't take a ticket they submitted. Another specialist must.
+- A metadata specialist can't take a ticket they submitted. Another specialist must, unless they are the council's only active member (PRD AP-16). This is worked out from `role_members` when someone decides, not stored. A ticket they took while alone stays theirs when someone joins.
 - If the same person is both the steward and the owner of a division, they approve twice.
 
 ### What happens when Add Metadata is submitted
@@ -726,7 +726,7 @@ An access request isn't a submission. When this is built, `approval_items.subjec
 | A ticket's history | `approval_tickets.submitted_at`, `approval_decisions` and `approval_events`, newest first (see Ticket history) |
 | Governance panel: submitted by and their division, submitted date | The record's oldest published submission and its approval ticket, which keeps the division the submitter was in then |
 | Governance panel: data steward, data owner, metadata specialist, approved date | The record's newest published submission: who approved each step of its ticket, and when |
-| Whether a ticket is a manual entry (PRD AP-51) | Its submitter is also the metadata specialist who approved it, which AP-16 rules out for every other ticket. Its `type` is `Submission`, and every step and decision names the person who entered it |
+| Whether a ticket is a manual entry (PRD AP-51) | Its submitter is also the metadata specialist who approved it, at the same moment: `decided_at` equals `submitted_at`. A council's only member can approve their own submission too (AP-16), but always later. Its `type` is `Submission`, and every step and decision names the person who entered it |
 | Approvers and data stewards in Add Metadata | `divisions`, through the owner division of the dataset and of each new data element |
 | "New" tag in Add Metadata | Data elements created in that form |
 | Number on the Load Draft button | Count of that user's `metadata_drafts` |

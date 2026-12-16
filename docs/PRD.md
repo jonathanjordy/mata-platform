@@ -67,7 +67,7 @@ In any large organization, data is spread over many systems and owned by many di
 
 Data stewards, data owners and metadata specialists are called **data stewards and above** in this document. Whoever sends a submission or an edit is called its submitter in section 7; that is always one of them or a platform administrator, not a role of its own.
 
-A division can be chosen as the owner of a dataset or data element only if it has both a data steward and a data owner.
+Any division that isn't hidden can be chosen as the owner of a dataset or data element, even without a data steward or data owner: its approvals skip the missing step (AP-48).
 
 ### 4.1 Who can do what (Planned, not enforced yet)
 
@@ -90,7 +90,7 @@ The Data Catalog, Catalog Management and the Data Marketplace are mock-ups and a
 | Follow, retract, edit, resubmit and archive the tickets they sent (AP-30 to AP-40) | `metadata.submit` | — | ✓ | ✓ | ✓ | ✓ |
 | Approve or reject the data steward step (AP-5) | None: by assignment (AC-4) | — | Own division only | — | — | — |
 | Approve or reject the data owner step (AP-5) | None: by assignment (AC-4) | — | — | Own division only | — | — |
-| Approve or reject the metadata specialist step (AP-8 to AP-11) | None: by assignment (AC-4) | — | — | — | ✓, never on their own submission (AP-16) | — |
+| Approve or reject the metadata specialist step (AP-8 to AP-11) | None: by assignment (AC-4) | — | — | — | ✓, on their own submission only as the council's single member (AP-16) | — |
 | **Admin Panel** | | | | | | |
 | Open it, and manage divisions, people, roles and the pick lists (6.8) | `admin.open` | — | — | — | — | ✓ |
 | Manual Entry: add a dataset or a data element without approval (6.8, AP-51) | `admin.open` | — | — | — | — | ✓ |
@@ -98,7 +98,7 @@ The Data Catalog, Catalog Management and the Data Marketplace are mock-ups and a
 - **AC-1** The roles and the permissions are fixed lists. Which role has which permission is stored in the database and changes only through a reviewed release of Mata, so every change has a reviewer and a date. Mata has no screen for it, and the app can't write it.
 - **AC-2** Every active person is a platform user without being added to anything, and a platform user can only see metadata. A deactivated person has no permissions (AD-6).
 - **AC-3** Roles add up: someone who holds two roles can do what either allows. A platform administrator can add and edit metadata, but one who should also approve needs one of the data steward and above roles as well.
-- **AC-4** Approving isn't a permission. Who decides on a step follows section 7: the division's data steward and data owner, any metadata specialist, and never on one's own submission. Manual Entry is the one exception (AP-51).
+- **AC-4** Approving isn't a permission. Who decides on a step follows section 7: the division's data steward and data owner, any metadata specialist. A metadata specialist decides on their own submission only when they are the council's single member (AP-16). Manual Entry needs no decision at all (AP-51).
 - **AC-5** Every page and every action checks the permission on the server. People don't see what they can't use: platform users see no Configure Metadata button, and the Approval Management and Admin Panel menu items are hidden from those without them. Opening such a page by its link says so and names who to ask, as the Admin Panel does (AD-1).
 - **AC-6** The platform administrator role always has `admin.open`, so administrators can't lock themselves out (AD-1).
 - **AC-7** Every change to who holds a role is recorded: who made it, when, and what it was before and after. This includes changing a division's data steward or data owner.
@@ -238,7 +238,7 @@ The Admin Panel's settings are kept in the database, and every change of who hol
 
 **Not configurable,** on purpose:
 
-- **The approval rules** in section 7: step order, automatic steward approval, who can't approve their own submission. They are governance rules; letting an administrator switch them off would weaken the audit trail.
+- **The approval rules** in section 7: step order, automatic steward approval, when a metadata specialist can approve their own submission. They are governance rules; letting an administrator switch them off would weaken the audit trail.
 - **Ticket ID prefixes** (DG-DS, DG-DE). Changing them would break references to existing tickets.
 
 **Configured elsewhere:** data source connections and scan schedules in Catalog Management (6.6), with passwords in server settings, never in Mata. Access request approvers wait for open question 4. Delegation and reminders are on the [to-do list](TODO.md).
@@ -361,7 +361,7 @@ flowchart LR
 - **AP-13** If the submitter is the data steward of a division, that division's steward step is approved automatically and marked as automatic.
 - **AP-14** This applies to each branch on its own. A Finance steward who submits a data element owned by Risk Management doesn't skip the Risk Management steward. On the dataset ticket it applies only if the submitter is the steward of the dataset's owner division.
 - **AP-15** The data owner step is never automatic, even when the submitter is that data owner.
-- **AP-16** A metadata specialist can't take a ticket they submitted. Another specialist has to.
+- **AP-16** A metadata specialist can't take a ticket they submitted. Another specialist has to. The exception is a council with a single member: they can decide on their own submission, after its data steward and data owner like any other, so a small organization can start with one specialist (decided 16 Dec 2026). Once a second specialist joins, the exception ends, except for tickets the first one had already taken: those stay theirs (AP-11), or nobody could finish them.
 - **AP-17** If one person is both the steward and the owner of a division, they approve twice.
 - **AP-52** What a platform administrator sends through Add Metadata or Edit Metadata is approved like anyone else's: by the owner division's data steward and data owner, then a metadata specialist. Being an administrator skips no step and approves none. If they also hold one of those roles, AP-13 to AP-17 apply to them as to anyone. Only Manual Entry goes without approval (AP-51).
 
@@ -435,7 +435,7 @@ Changes to a dataset or data element already in the repository (6.2) go through 
 
 ### 7.11 Manual entries (Built)
 
-- **AP-51** What a platform administrator adds in Manual Entry (6.8) goes into the repository at once, without approval. The person who entered it is its submitter and the approver of every step: the governance panel names them as data steward, data owner and metadata specialist, whoever holds those roles in the owner division, and even when it has none. It is the one exception to AP-16. The record still belongs to the division chosen as its data owner. It gets the usual tickets, approved from the start, with **Manual Entry** as their submission type and one line of history saying it was added without approval. They are listed under the administrator's Outgoing Submission, not under their decisions. Only platform administrators can do this, and the server checks it. A later edit goes for approval like any other (7.9), and its approvers then replace the administrator's name as approver (AP-43).
+- **AP-51** What a platform administrator adds in Manual Entry (6.8) goes into the repository at once, without approval. The person who entered it is its submitter and the approver of every step: the governance panel names them as data steward, data owner and metadata specialist, whoever holds those roles in the owner division, and even when it has none. AP-16 doesn't apply. The record still belongs to the division chosen as its data owner. It gets the usual tickets, approved from the start, with **Manual Entry** as their submission type and one line of history saying it was added without approval. They are listed under the administrator's Outgoing Submission, not under their decisions. Only platform administrators can do this, and the server checks it. A later edit goes for approval like any other (7.9), and its approvers then replace the administrator's name as approver (AP-43).
 
 ## 8. Non-functional requirements
 

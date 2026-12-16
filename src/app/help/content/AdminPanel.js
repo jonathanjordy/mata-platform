@@ -208,7 +208,7 @@ const AdminPanel = ({ lists }) => (
       <List>
         <li>
           <strong className="font-semibold text-[#1A1A1A]">The approval rules</strong>: the order of steps, automatic steward
-          approval, and that nobody approves their own submission. They are governance rules, and switching them off would
+          approval, and when a metadata specialist can approve their own submission. They are governance rules, and switching them off would
           weaken the audit trail.
         </li>
         <li>
