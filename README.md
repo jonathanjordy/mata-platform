@@ -1,6 +1,6 @@
 # Mata: Enterprise Metadata Management Platform
 
-> **A note before you start.** This is my first open-source project, so please be kind. I've spent about seven years working in AI and data management, but only a little in software development, so you will probably find places where I don't follow software engineering best practices. If you spot one, an issue or a pull request that shows me a better way would mean a lot.
+> **A note before you start.** This is my first open-source project, so please be kind. I've spent about seven years working in AI and data consulting, handling various big data technical project and data management, but only a little in software development, so you will probably find places where I don't follow software engineering best practices. If you spot one, an issue or a pull request that shows me a better way would mean a lot.
 
 Mata is an enterprise metadata management platform: one place where everyone in an organization can find out **what data exists, what it means, where it lives, who is responsible for it, and how to get access to it**.
 
