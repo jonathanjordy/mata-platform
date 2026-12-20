@@ -50,7 +50,7 @@ const TicketCard = ({ ticket, showSubmitter, tab }) => (
         </Field>
       )}
       <Field label="Status" className="lg:col-start-4 lg:row-start-1">
-        <StatusBadge status={ticket.status} />
+        <StatusBadge status={ticket.status} waitingForDataset={ticket.waitingForDataset} />
       </Field>
     </dl>
 

@@ -96,7 +96,7 @@ export const TOPIC_GROUPS = [
         icon: Settings,
         summary:
           'Where platform administrators set up divisions, people, roles and the lists that forms offer. Every change applies at once.',
-        keywords: ['divisions', 'users', 'deactivate', 'lists', 'data domains', 'data types', 'dataset types', 'confidentiality levels', 'hide', 'settings'],
+        keywords: ['divisions', 'users', 'deactivate', 'lists', 'data domains', 'data types', 'dataset types', 'confidentiality levels', 'hide', 'settings', 'archive', 'unarchive', 'delete', 'manual entry', 'edit metadata'],
       },
     ],
   },

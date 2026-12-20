@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import ArchivedBadge from '@/components/ArchivedBadge';
+import ArchivedNotice from '@/components/ArchivedNotice';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Field from '@/components/Field';
 import FieldGroup from '@/components/FieldGroup';
@@ -70,13 +72,19 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
           </button>
         </div>
 
+        {/* PRD AP-54: an archived data element's page still opens, marked as such. */}
+        {dataElement.archive && <ArchivedNotice archive={dataElement.archive} noun="data element" />}
+
         {/* Two Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_18rem] gap-6">
           {/* Left Column - Main Content */}
           <div className="min-w-0 space-y-6">
             {/* Section 1: Data Element Information */}
             <div className="bg-white rounded-lg border border-gray-200 p-8" data-testid="element-info">
-              <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A]">{dataElement.name}</h1>
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A]">{dataElement.name}</h1>
+                {dataElement.archive && <ArchivedBadge testId="element-archived-badge" />}
+              </div>
               <p className="mt-3 text-base leading-relaxed text-gray-600">{dataElement.definition}</p>
 
               {dataElement.aliases && dataElement.aliases.length > 0 && (
@@ -189,6 +197,11 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
                               >
                                 {dataset.title}
                               </Link>
+                              {dataset.archived && (
+                                <span className="ml-2 align-middle">
+                                  <ArchivedBadge testId={`used-in-dataset-archived-${dataset.id}`} />
+                                </span>
+                              )}
                             </td>
                             <td className="px-6 py-4">
                               <span className="badge badge-dataset">{dataset.type}</span>

@@ -1,18 +1,22 @@
 import { GuardedLink } from '@/components/NavigationGuard';
-import { Building2, FilePlus2, FileSpreadsheet, KeyRound, Lock, Shapes, ShieldCheck, Table2, Type, Users } from 'lucide-react';
+import { Archive, Building2, FilePenLine, FilePlus2, FileSpreadsheet, KeyRound, Lock, Shapes, ShieldCheck, Table2, Type, Users } from 'lucide-react';
 import { buttonClass } from '@/components/Button';
 import { SectionHeader } from './AdminParts';
 import DivisionsSection from './DivisionsSection';
 import ListSection from './ListSection';
 import RoleSection from './RoleSection';
-import { LIST_INFO, MANUAL_ENTRY_INFO, ROLE_INFO } from './sectionInfo';
+import { ARCHIVE_METADATA_INFO, EDIT_METADATA_INFO, LIST_INFO, MANUAL_ENTRY_INFO, ROLE_INFO } from './sectionInfo';
 import UsersSection from './UsersSection';
 
 // The sidebar, in the groups of PRD 6.8. Each section has the id used in the URL: /admin?section=<id>.
 const GROUPS = [
   {
     name: 'Metadata Records',
-    sections: [{ id: 'manual-entry', name: MANUAL_ENTRY_INFO.title, icon: FilePlus2 }],
+    sections: [
+      { id: 'manual-entry', name: MANUAL_ENTRY_INFO.title, icon: FilePlus2 },
+      { id: 'edit-metadata', name: EDIT_METADATA_INFO.title, icon: FilePenLine },
+      { id: 'archive-metadata', name: ARCHIVE_METADATA_INFO.title, icon: Archive },
+    ],
   },
   {
     name: 'People and Access',
@@ -91,9 +95,10 @@ const SectionNav = ({ activeId, data }) => (
 /**
  * PRD 6.8: the Admin Panel. `data` holds { divisions, people, lists, openWork, currentUser }, with `usedBy` on each
  * division and list value; `actions` holds the server actions each section calls. `manualEntry` is
- * the form of the Manual Entry section: it belongs to the Business Metadata module, so the page passes it in.
+ * the form of the Manual Entry section, `editMetadata` the content of the Edit Metadata section, and `archiveMetadata`
+ * that of Archive Metadata: they belong to the Business Metadata module, so the page passes them in.
  */
-const AdminPanel = ({ sectionId, data, actions, manualEntry }) => {
+const AdminPanel = ({ sectionId, data, actions, manualEntry, editMetadata, archiveMetadata }) => {
   const section = SECTIONS.find(({ id }) => id === (sectionId ?? FIRST_OPEN)) ?? SECTIONS.find(({ id }) => id === FIRST_OPEN);
   const { divisions, people, lists, openWork, currentUser } = data;
 
@@ -136,6 +141,20 @@ const AdminPanel = ({ sectionId, data, actions, manualEntry }) => {
           }
         />
         {manualEntry}
+      </>
+    );
+  } else if (section.id === 'edit-metadata') {
+    content = (
+      <>
+        <SectionHeader title={EDIT_METADATA_INFO.title} description={EDIT_METADATA_INFO.description} />
+        {editMetadata}
+      </>
+    );
+  } else if (section.id === 'archive-metadata') {
+    content = (
+      <>
+        <SectionHeader title={ARCHIVE_METADATA_INFO.title} description={ARCHIVE_METADATA_INFO.description} />
+        {archiveMetadata}
       </>
     );
   } else if (section.role) {

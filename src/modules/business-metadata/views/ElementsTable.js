@@ -1,6 +1,7 @@
 import { Check, CircleAlert, Clock, Pencil, Trash2, Undo2, X } from 'lucide-react';
 import { validateElement } from '../submissionFields';
 import DataElementDialog from './DataElementDialog';
+import ArchivedBadge from '@/components/ArchivedBadge';
 import NewElementTag from '@/components/NewElementTag';
 import ChangeTag from './ChangeTag';
 
@@ -39,16 +40,21 @@ const ProblemTag = ({ children, testId }) => (
   </span>
 );
 
-/** A data element picked from the repository that isn't there any more (PRD 6.3): it can only be removed. */
+/**
+ * A data element picked from the repository that isn't there any more (PRD 6.3), or that was archived since (AP-54): it
+ * can only be removed.
+ */
 const UnavailableRow = ({ element, onRemove }) => (
   <tr className="bg-gray-50" aria-disabled="true" data-testid={`added-element-${element.id}`}>
     <td className="px-4 sm:px-6 py-4" colSpan={4}>
       <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-500">
         <span className="min-w-0 line-through [overflow-wrap:anywhere]">{element.name}</span>
-        <ProblemTag testId={`unavailable-tag-${element.id}`}>No longer available</ProblemTag>
+        <ProblemTag testId={`unavailable-tag-${element.id}`}>{element.archived ? 'Archived' : 'No longer available'}</ProblemTag>
       </div>
       <div className="mt-1 text-sm text-gray-500">
-        It was removed from the repository after this draft was saved. Remove it to continue.
+        {element.archived
+          ? 'It was archived after it was picked, so no dataset can add it. Remove it to continue.'
+          : 'It was removed from the repository after this draft was saved. Remove it to continue.'}
       </div>
     </td>
     <td className="px-2 py-4 text-right whitespace-nowrap">
@@ -97,6 +103,8 @@ const ElementsTable = ({ elements, onRemove, onEdit, states = {}, changes = {}, 
               <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#1A1A1A]">
                 <span className="min-w-0 [overflow-wrap:anywhere]">{element.name}</span>
                 {element.isCustom && <NewElementTag testId={`new-tag-${element.id}`} />}
+                {/* AP-54: a dataset keeps a data element archived after it was added. */}
+                {element.archived && <ArchivedBadge testId={`archived-tag-${element.id}`} />}
                 {changes[element.id] && changes[element.id] !== 'unchanged' && <ChangeTag change={changes[element.id]} />}
                 {takenNamesFor &&
                   element.isCustom &&

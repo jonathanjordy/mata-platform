@@ -54,14 +54,31 @@ const progressOf = (item) => {
   return { status: 'approved', stage: null };
 };
 
-/** AP-19, AP-24, AP-30, AP-32: one short status for the list. */
+/** Whether every item of a ticket is approved at every step. */
+const itemsApproved = (ticket) => activeItems(ticket).every((item) => progressOf(item).status === 'approved');
+
+/**
+ * AP-12, AP-28: a data element ticket whose items are all approved waits for its dataset ticket, and is published with
+ * it, so a dataset that is rejected never leaves its new data elements in the repository. A data element edit has no
+ * dataset, so it never waits.
+ */
+const waitsForDataset = (ticket) => {
+  if (ticket.kind !== 'data_element' || ticket.archivedAt || ticket.cancelledAt || !itemsApproved(ticket)) return false;
+  const dataset = linkedOf(ticket);
+  return Boolean(dataset) && !itemsApproved(dataset);
+};
+
+/**
+ * AP-19, AP-24, AP-30, AP-32: one short status for the list. A data element ticket waiting for its dataset (AP-12) is
+ * 'waiting': it isn't concluded, and the list labels it Waiting for dataset approval.
+ */
 const statusOf = (ticket) => {
   if (ticket.archivedAt) return 'archived';
   if (ticket.cancelledAt) return 'cancelled';
   const progress = activeItems(ticket).map(progressOf);
   if (progress.some(({ status }) => status === 'rejected')) return 'rejected';
   if (progress.some(({ status }) => status === 'retracted')) return 'retracted';
-  if (progress.every(({ status }) => status === 'approved')) return 'approved';
+  if (progress.every(({ status }) => status === 'approved')) return waitsForDataset(ticket) ? 'waiting' : 'approved';
   return 'waiting';
 };
 
@@ -78,10 +95,13 @@ const specialistOpen = (ticket) => {
   return isOut(linked) || ownersApproved(linked);
 };
 
-/** AP-12: a dataset is approved only after its data elements are. */
+/**
+ * AP-12: a dataset is approved only after its data elements are. Their ticket stays waiting for the dataset until
+ * then, so what counts is its items.
+ */
 const elementsApproved = (ticket) => {
   const linked = ticket.kind === 'dataset' ? linkedOf(ticket) : null;
-  return isOut(linked) || statusOf(linked) === 'approved';
+  return isOut(linked) || itemsApproved(linked);
 };
 
 const isSpecialist = (person) => metadataSpecialists.includes(text(person));
@@ -113,14 +133,22 @@ const canApprove = (ticket, item, person) =>
 
 const isSubmitterOf = (ticket, person) => sameId(person, ticket.submitterId);
 
-/** AP-30: the submitter takes back a ticket that is waiting. */
-const canRetract = (ticket, person) => isSubmitterOf(ticket, person) && statusOf(ticket) === 'waiting';
+/**
+ * AP-30: the submitter takes back a ticket that is waiting. A data element ticket waiting for its dataset has nothing
+ * left to retract: the submitter retracts the dataset ticket instead (AP-12).
+ */
+const canRetract = (ticket, person) => isSubmitterOf(ticket, person) && statusOf(ticket) === 'waiting' && !waitsForDataset(ticket);
+
+/** A ticket that stopped and waits for its submitter: rejected or retracted. */
+const isStopped = (ticket) => ['rejected', 'retracted'].includes(statusOf(ticket));
 
 /**
  * AP-21, AP-22, AP-31: the submitter edits a rejected or retracted ticket; a waiting one is retracted first. Changes
- * such as deleting a data element happen while editing.
+ * such as deleting a data element happen while editing. A data element ticket waiting for its dataset can be edited
+ * when its dataset ticket can, because Edit opens the whole submission from either one (AP-12, AP-34).
  */
-const canEdit = (ticket, person) => isSubmitterOf(ticket, person) && ['rejected', 'retracted'].includes(statusOf(ticket));
+const canEdit = (ticket, person) =>
+  isSubmitterOf(ticket, person) && (isStopped(ticket) || (waitsForDataset(ticket) && isStopped(linkedOf(ticket))));
 
 /** AP-32: the submitter archives a rejected or retracted ticket they don't want to continue. */
 const canArchive = canEdit;
@@ -285,6 +313,7 @@ const summaryOf = (ticket) => ({
   submittedByDivision: ticket.submittedByDivision,
   submittedAt: ticket.submittedAt,
   status: statusOf(ticket),
+  waitingForDataset: waitsForDataset(ticket), // AP-12: shown as Waiting for dataset approval
   linkedId: ticket.linkedId,
 });
 
@@ -294,9 +323,13 @@ const newestFirst = (a, b) => b.submittedAt.localeCompare(a.submittedAt) || b.nu
 const openTickets = (tickets) =>
   tickets.filter((ticket) => !ticket.cancelledAt && !ticket.archivedAt && statusOf(ticket) !== 'approved');
 
-/** When an approved ticket was approved: its last metadata specialist decision. */
+/**
+ * When an approved ticket was approved: its last metadata specialist decision. A data element ticket that had a dataset
+ * was approved with it (AP-12), so its dataset's decisions count too.
+ */
 const approvedAtOf = (ticket) =>
-  activeItems(ticket)
+  [ticket, ...(ticket.kind === 'data_element' && linkedOf(ticket) ? [linkedOf(ticket)] : [])]
+    .flatMap(activeItems)
     .map((item) => decisionOf(item, 'specialist')?.at)
     .filter(Boolean)
     .sort()
@@ -341,15 +374,19 @@ async function loadTickets(db) {
        FROM approval_decisions a JOIN approval_steps s ON s.id = a.step_id LEFT JOIN users u ON u.id = a.decided_by_id
       ORDER BY a.decided_at, a.revision`,
   );
-  // An item is a submission Business Metadata keeps: its name, and the repository record it changes or became.
+  // An item is a submission Business Metadata keeps: its name, and the repository record it changes or became, with
+  // that record's name and whether it was deleted since (PRD AP-54: a deleted record keeps its row).
   const itemRows = await db.query(
     `SELECT i.*, d.name AS division, u.name AS deleted_by,
-            coalesce(ds.title, des.name) AS name, coalesce(ds.dataset_id, des.data_element_id) AS record_id
+            coalesce(ds.title, des.name) AS name, coalesce(ds.dataset_id, des.data_element_id) AS record_id,
+            coalesce(rd.title, re.name) AS record_name, coalesce(rd.status, re.status) = 'deleted' AS record_deleted
        FROM approval_items i
        JOIN divisions d ON d.id = i.division_id
        LEFT JOIN users u ON u.id = i.deleted_by_id
        LEFT JOIN dataset_submissions ds ON i.subject_type = 'dataset_submission' AND ds.id = i.subject_submission_id
        LEFT JOIN data_element_submissions des ON i.subject_type = 'data_element_submission' AND des.id = i.subject_submission_id
+       LEFT JOIN datasets rd ON rd.id = ds.dataset_id
+       LEFT JOIN data_elements re ON re.id = des.data_element_id
       ORDER BY i.id`,
   );
   const eventRows = await db.query(
@@ -360,12 +397,15 @@ async function loadTickets(db) {
        LEFT JOIN users t ON t.id = e.to_user_id
       ORDER BY e.happened_at, e.id`,
   );
-  // AP-3: the data elements of each submitted dataset, in order: picked from the repository, or new.
+  // AP-3: the data elements of each submitted dataset, in order: picked from the repository, or new. A deleted data
+  // element keeps its row, with status deleted (AP-54), so it is still named.
   const linkRows = await db.query(
-    `SELECT l.*, de.name AS element_name, des.name AS submission_name, des.data_element_id AS became_id
+    `SELECT l.*, de.name AS element_name, de.status = 'deleted' AS element_deleted,
+            des.name AS submission_name, des.data_element_id AS became_id, became.status = 'deleted' AS became_deleted
        FROM dataset_submission_data_elements l
        LEFT JOIN data_elements de ON de.id = l.data_element_id
        LEFT JOIN data_element_submissions des ON des.id = l.data_element_submission_id
+       LEFT JOIN data_elements became ON became.id = des.data_element_id
       ORDER BY l.dataset_submission_id, l.position`,
   );
 
@@ -447,6 +487,7 @@ async function loadTickets(db) {
       addedInRevision: row.is_added ? row.changed_in_revision : null,
       deletedAt: iso(row.deleted_at),
       deletedBy: row.deleted_by,
+      ...(row.record_deleted && { recordDeleted: row.record_name }), // The repository record it became or changes
       ...splitDecisions(decisionsByItem.get(row.id) ?? [], ticket.revision, row.changed_in_revision),
     };
     // A data element Edit ticket's one item names the repository data element it changes (PRD 6.2).
@@ -477,9 +518,13 @@ async function loadTickets(db) {
   }
   for (const ticket of tickets.filter(({ kind, dataset }) => kind === 'dataset' && dataset)) {
     ticket.datasetElements = (linksBySubmission.get(ticket.items[0].subjectId) ?? []).map((row) => {
-      if (row.data_element_id) return { name: row.element_name, elementId: text(row.data_element_id) };
+      // `deleted`: the repository data element was deleted for good since (AP-54), so there is no page to open.
+      if (row.data_element_id) {
+        return { name: row.element_name, elementId: text(row.data_element_id), ...(row.element_deleted && { deleted: true }) };
+      }
       const item = ticket.linked?.items.find((candidate) => candidate.subjectId === row.data_element_submission_id);
-      return item ? { name: item.name, itemId: item.id } : { name: row.submission_name, elementId: text(row.became_id) };
+      if (item) return { name: item.name, itemId: item.id };
+      return { name: row.submission_name, elementId: text(row.became_id), ...(row.became_deleted && { deleted: true }) };
     });
   }
 
@@ -487,7 +532,12 @@ async function loadTickets(db) {
   const elementIds = eventRows.flatMap(({ changes }) => [...(changes?.added_from_repository ?? []), ...(changes?.taken_out ?? [])]);
   const elementNames = new Map(
     elementIds.length
-      ? (await db.query('SELECT id, name FROM data_elements WHERE id = ANY($1::int[])', [elementIds])).map(({ id, name }) => [id, name])
+      ? (
+          await db.query(
+            'SELECT id, name FROM data_elements WHERE id = ANY($1::int[])',
+            [elementIds],
+          )
+        ).map(({ id, name }) => [id, name])
       : [],
   );
   for (const row of eventRows) {
@@ -755,11 +805,11 @@ export async function getTicket(id, person) {
   }));
 
   // AP-3: a dataset ticket lists every data element in the dataset, the new ones with their approval status.
-  const datasetElements = ticket.datasetElements?.map(({ name, elementId, itemId }) => {
+  const datasetElements = ticket.datasetElements?.map(({ name, elementId, itemId, deleted }) => {
     const item = itemId && linked?.items.find((candidate) => candidate.id === itemId);
     return item
       ? { name, isNew: true, elementId: item.elementId, progress: describeProgress(linked, item) }
-      : { name, isNew: false, elementId };
+      : { name, isNew: false, elementId, ...(deleted && { deleted }) };
   });
 
   const ownersDone = ownersApproved(ticket);
@@ -784,6 +834,8 @@ export async function getTicket(id, person) {
     needsElementsApproved:
       ticket.kind === 'dataset' && specialistOpen(ticket) && !elementsApproved(ticket) && statusOf(ticket) === 'waiting',
     items,
+    // PRD AP-54: names of the repository records this ticket added or changed that were deleted since.
+    deletedRecords: activeItems(ticket).map(({ recordDeleted }) => recordDeleted).filter(Boolean),
     datasetElements: datasetElements ?? null,
     branches: branchesOf(ticket),
     specialistStage: specialistStage(ticket),
@@ -853,6 +905,21 @@ export async function getOpenEdits(db) {
     if (edit) open[edit.kind][edit.of] = ticket.id;
   }
   return open;
+}
+
+/**
+ * Repository data elements that a dataset ticket waiting for approval lists, by id: { [data element id]: ticket id }.
+ * Approving the ticket links them to its dataset, so they can't be deleted for good until it is concluded (PRD AP-54).
+ * `db` reads inside a Business Metadata transaction.
+ */
+export async function getWaitingPicks(db) {
+  const tickets = db ? await loadTickets(db) : await readTickets();
+  const picks = {};
+  for (const ticket of tickets) {
+    if (ticket.kind !== 'dataset' || statusOf(ticket) !== 'waiting') continue;
+    for (const { elementId, itemId } of ticket.datasetElements ?? []) if (elementId && !itemId) picks[elementId] ??= ticket.id;
+  }
+  return picks;
 }
 
 /** The two tickets of a submission: { dataset, elements }, either of which may be null. */
@@ -969,20 +1036,32 @@ const approvedRecords = (ticket) => ({
       : activeItems(ticket).map((item) => ({ recordId: item.elementId, editOf: item.editOf ?? null })),
 });
 
+/** The error `decide` gives when the ticket was resubmitted after the approver opened it (AP-31). */
+const ticketChanged = () =>
+  Object.assign(
+    new Error('It was resubmitted after you opened it, so your decision wasn’t saved. Reload to see the latest version.'),
+    { code: 'ticket_changed' }
+  );
+
 /**
  * `person` approves or rejects some items of a ticket (AP-7). A rejection needs a reason (AP-20). The first
  * specialist decision takes the ticket and its linked one for that specialist (AP-11). `blocked` is { [item id]: why }
  * for items a metadata specialist may not approve, such as a data element whose name is already taken (PRD AP-49).
+ * `revision` is the one the approver saw: if the ticket has a newer one, nothing is saved and the error has the code
+ * `ticket_changed` (AP-31).
  *
  * The decision that approves a ticket's last item also puts what it approved in the repository, in the same
  * transaction (AP-28, AP-43): `publish(records, db)` is the Business Metadata module's publishApproved, given what
  * approvedRecords describes. If it refuses, the decision isn't saved either.
  */
-export async function decide({ ticketId, itemIds, decision, reason, blocked = {} }, person, publish) {
+export async function decide({ ticketId, revision, itemIds, decision, reason, blocked = {} }, person, publish) {
   if (typeof publish !== 'function') throw new Error('decide needs the function that publishes approved tickets.');
   return change(async (db, tickets, at) => {
     const ticket = findTicket(tickets, ticketId);
     if (!ticket) throw new Error('This ticket no longer exists.');
+    // AP-31: a decision applies only to the revision the approver saw. A resubmission while they had the ticket open
+    // raised it, so they reload first. Checked under the lock, so a resubmission can't slip in before the save.
+    if (Number(revision) !== ticket.revision) throw ticketChanged();
     if (!['approved', 'rejected'].includes(decision)) throw new Error('Choose to approve or reject.');
     if (decision === 'rejected' && !reason?.trim()) throw new Error('Write why you are rejecting it.');
 
@@ -1020,7 +1099,8 @@ export async function decide({ ticketId, itemIds, decision, reason, blocked = {}
       });
     }
 
-    // Data element tickets first: a dataset is approved only after its data elements (AP-12).
+    // Approving a dataset concludes its data element ticket too, which waited for it (AP-12). Data elements are
+    // published first, since the dataset lists them as the repository records they become.
     const after = await loadTickets(db);
     const approvedNow = after
       .filter((each) => statusOf(each) === 'approved' && !wasApproved.has(each.id))
@@ -1041,7 +1121,8 @@ export async function retractTicket({ ticketId }, person) {
 
     const personId = userIdOf(person);
     const linked = linkedOf(ticket);
-    const retracted = [ticket, ...(linked && statusOf(linked) === 'waiting' ? [linked] : [])];
+    // A data element ticket waiting for its dataset has nothing left to retract, so it stays as it is (AP-12).
+    const retracted = [ticket, ...(linked && statusOf(linked) === 'waiting' && !waitsForDataset(linked) ? [linked] : [])];
     for (const each of retracted) {
       // Every item still waiting gets the submitter's retraction at the step it reached, like a rejection.
       for (const item of activeItems(each)) {

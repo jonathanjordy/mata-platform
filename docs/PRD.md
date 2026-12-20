@@ -17,7 +17,7 @@ It brings three things together that usually live apart:
 - **A data catalog** with the technical side: the databases, tables and columns where the data is stored, collected by scanning the organization's systems.
 - **A data marketplace**, where employees browse approved datasets and request access to them.
 
-Nothing enters the repository without approval. Every new dataset and data element is reviewed by the division that owns it and then by a council of metadata specialists, so what people find in Mata can be trusted. The one exception is what a platform administrator adds by hand, which always names them as the one who submitted and approved it. (AP-51)
+Nothing enters the repository without approval. Every new dataset and data element is reviewed by the division that owns it and then by a council of metadata specialists, so what people find in Mata can be trusted. The exceptions are what a platform administrator adds, edits, archives or deletes by hand in the Admin Panel, which always names them. (AP-51, AP-53, AP-54)
 
 ## 2. The problem
 
@@ -63,7 +63,7 @@ In any large organization, data is spread over many systems and owned by many di
 | **Data steward** | One person per division, looking after its data day to day | Adds and edits metadata. First approver for their division's datasets and data elements |
 | **Data owner** | The head of the division, accountable for its data | Adds and edits metadata. Second approver for their division |
 | **Metadata specialist** | A council of several people who look after the whole repository | Adds and edits metadata. Final approver: checks quality, consistency and duplicates across divisions. Any one of them can decide |
-| **Platform administrator** | Mata administrator | Adds and edits metadata, approved like anyone else's (AP-52). Manages divisions, users, roles and the lists people pick from, and can add metadata by hand without approval, in the Admin Panel (6.8) |
+| **Platform administrator** | Mata administrator | Adds and edits metadata, approved like anyone else's (AP-52). Manages divisions, users, roles and the lists people pick from, and can add, edit, archive and delete metadata by hand without approval, in the Admin Panel (6.8) |
 
 Data stewards, data owners and metadata specialists are called **data stewards and above** in this document. Whoever sends a submission or an edit is called its submitter in section 7; that is always one of them or a platform administrator, not a role of its own.
 
@@ -94,6 +94,8 @@ The Data Catalog, Catalog Management and the Data Marketplace are mock-ups and a
 | **Admin Panel** | | | | | | |
 | Open it, and manage divisions, people, roles and the pick lists (6.8) | `admin.open` | — | — | — | — | ✓ |
 | Manual Entry and Bulk Upload: add datasets and data elements without approval (6.8, AP-51) | `admin.open` | — | — | — | — | ✓ |
+| Edit Metadata in the Admin Panel: change datasets and data elements without approval (6.8, AP-53) | `admin.open` | — | — | — | — | ✓ |
+| Archive Metadata: archive, unarchive and delete datasets and data elements without approval (6.8, AP-54) | `admin.open` | — | — | — | — | ✓ |
 
 - **AC-1** The roles and the permissions are fixed lists. Which role has which permission is stored in the database and changes only through a reviewed release of Mata, so every change has a reviewer and a date. Mata has no screen for it, and the app can't write it.
 - **AC-2** Every active person is a platform user without being added to anything, and a platform user can only see metadata. A deactivated person has no permissions (AD-6).
@@ -152,7 +154,7 @@ The business metadata, at `/repository`.
 - **Configure Metadata,** the button at the top of the page, asks whether to add or edit. **Add Metadata** opens the form in 6.3. **Edit Metadata** asks whether to change a dataset or a data element, then which one, searchable by name. One whose changes are already waiting for approval names that ticket and can't be picked (AP-44). For anyone who can't add or edit (4.1), Add Metadata or Edit Metadata is shown but locked, and says who can.
 - Records are edited only through Configure Metadata: a record's own page has no edit button.
 - Everything a record shows comes from its submission and its approval ticket (AP-28): the fields as the form filled them in, **Last Updated** from the day the ticket was approved, and the governance panel from who submitted and approved it. The repository uses the form's own field names, such as `title` and `ownerDivision` for a dataset.
-- Planned: Archive on records.
+- **Archived records** (AP-54) aren't in the lists, Search or Configure Metadata, but their own page still opens, with a banner saying who archived it and when. A dataset keeps listing a data element archived after it was added, marked **Archived**, and a data element's page marks the archived datasets that use it. Only platform administrators archive, in the Admin Panel (6.8).
 
 #### Editing approved metadata (Built, switched off)
 
@@ -250,6 +252,8 @@ The admin panel keeps the design system's admin layout: a gray sidebar of sectio
 | Sidebar group | Section | What it shows |
 |---|---|---|
 | **Metadata Records** | Manual Entry | A form to add a dataset or a data element straight to the repository, and a Bulk Upload button to add many from an Excel file (below) |
+| | Edit Metadata | Every dataset and data element in the repository, each with an Edit button, to change it straight away, without approval (below) |
+| | Archive Metadata | Every dataset and data element, archived ones marked, each with a menu to view, archive, unarchive or delete it for good (below) |
 | **People and Access** | Divisions | A table of divisions: name, data steward, data owner, and status: **Complete**, **Incomplete** (it lacks a data steward or data owner, so its approvals skip that step, AP-48) or **Hidden**. A Filter dropdown of checkboxes narrows it by status, or to divisions missing a steward or owner. Add, edit and hide. Editing a division is where its steward and owner are set |
 | | Users | A table of people: name, division, every role they hold as tags, such as "Data steward of Finance", email and status. Add, edit (email, name and division), reset a password (AD-10) and deactivate. Search by name, email, division or role, and filter with a dropdown of checkboxes by status (Active, Deactivated) and by role |
 | | Metadata Specialists | The council's members. Add from the users list, remove |
@@ -286,13 +290,35 @@ Manual Entry for many records at once, from an Excel file. Its button is at the 
 - **The tickets** are those of Manual Entry: each dataset gets its own, with a linked one for its new data elements. A new data element that several datasets list goes with the first of them. Those that no dataset lists share one ticket.
 - **The limits** for one file are 200 datasets, 1,000 data elements and 4 MB.
 
+#### Edit Metadata (Built)
+
+Where a platform administrator changes a dataset or data element already in the repository, without approval (AP-53). It sits under Manual Entry, at `/admin?section=edit-metadata`.
+
+- A toggle switches between **Dataset** and **Data Element**. Each list shows the records by name, with their type, data owner, confidentiality and Last Updated, and can be searched by name or data owner. Each row has an **Edit** button.
+- **Edit** opens the record in the Manual Entry form, prefilled, with its own address (`&kind=dataset&id=7`), so it can be linked to. A dataset can change its fields and its data elements: pick more from the repository, create new ones or take some out. A data element is changed on its own.
+- The checks are those of Add Metadata, unique data element names included (AP-49).
+- **Review**, at the bottom of the form, opens a pop-up listing every change: each changed field as it is now and after saving, and for a dataset the data elements it gains and loses, with new ones tagged. For a data element it names the datasets that use it, since the change shows in all of them. A form with nothing changed says so instead.
+- **Confirm and Save Metadata** saves it at once. The page then says it is saved, and offers to view the record or edit another.
+- A record whose changes are already waiting for approval in an Edit ticket can't be edited here: its Edit button is greyed out and names the ticket (AP-44).
+- Leaving with something changed asks whether to discard it. There are no drafts.
+
+#### Archive Metadata (Built)
+
+Where a platform administrator takes a dataset or data element out of use, brings it back, or deletes it for good, without approval (AP-54). It sits under Edit Metadata, at `/admin?section=archive-metadata`.
+
+- A toggle switches between **Dataset** and **Data Element**. Each list shows every record, archived ones included, by name, with their type, data owner, confidentiality and Last Updated. It can be searched by name or data owner, and a **Status** dropdown shows all, only active or only archived ones. An archived record has an **Archived** tag, and says when and by whom it was archived.
+- Each row has an actions menu, behind three dots. An active record offers **View** and **Archive**; an archived one **View**, **Unarchive** and **Delete Permanently**. View opens the record's page in a new tab; an archived record's page says it is archived.
+- **Archive** and **Unarchive** ask to confirm first. Archiving says what happens: that the record leaves the repository, Search and forms; for a dataset, that its data elements stay; for a data element, which datasets keep listing it, and that its name stays taken. A record whose changes are waiting for approval in an Edit ticket can't be archived: Archive is greyed out and names the ticket (AP-44).
+- **Delete Permanently** says what goes with the record and asks for its full name, typed with the same capitals. A data element is taken out of every dataset that lists it, and a dataset that is left with none is pointed out. A data element that a dataset ticket waiting for approval lists can't be deleted: Delete Permanently is greyed out and names the ticket.
+- The page then says what was done, above the list.
+
 #### Rules
 
 - **AD-1** Only platform administrators can open the admin panel; anyone else is told who the administrators are. There is always at least one: the last one can't be removed or deactivated, and nobody can remove or deactivate themselves.
 - **AD-2** Each division has at most one data steward and one data owner. One person can hold roles in several divisions, and can be both steward and owner of the same division (AP-17). A division with both is **Complete**; one without both is **Incomplete**, and can still own data: its approvals skip the missing step (AP-48). Once set, a data steward or data owner can be replaced but not removed, so waiting steps always have someone; to stop a division owning data, hide it. The steward and owner pickers are searchable dropdowns, by name or division, and list the division's own people first. Every person and division picker in the Admin Panel can be searched the same way.
 - **AD-3** When a division's data steward or data owner changes, every step waiting for the old one moves to the new one, so no ticket gets stuck with someone who left the role. Decisions already made stay with whoever made them. The ticket history records the move. The change of role and the moved steps are saved together, or not at all. If the new person submitted the ticket, their step isn't approved automatically (AP-13 applies only when a ticket is submitted or resubmitted): it waits for them to approve it like any other (decided 14 Dec 2026).
 - **AD-4** When someone leaves the metadata specialist council, the tickets they took (AP-11) are released, so any other specialist can take them. Their decisions stay. Leaving and the release are saved together, or not at all. The council always keeps at least one member.
-- **AD-5** A list value or division that records already use can't be deleted, only hidden: hidden values disappear from new picks but still show on the records that have them, including when such a record is edited. The server checks this too: it refuses a hidden list value unless the record already had it, and refuses a hidden division as a data owner. A value nobody uses can be deleted. A list always keeps at least one value people can pick.
+- **AD-5** A list value or division that records already use, archived and deleted ones included (AP-54), can't be deleted, only hidden: hidden values disappear from new picks but still show on the records that have them, including when such a record is edited. The server checks this too: it refuses a hidden list value unless the record already had it, and refuses a hidden division as a data owner. A value nobody uses can be deleted. A list always keeps at least one value people can pick.
 - **AD-6** People are deactivated, never deleted, so tickets and history keep their names. Someone who is a division's data steward or data owner can't be deactivated until the division has someone else in that role. Deactivating takes them off the metadata specialist council (AD-4 applies) and the administrator groups; reactivating doesn't give those back.
 - **AD-7** Renaming a division, a list value or a person renames them everywhere they appear, ticket histories included, because records point at them rather than copy their name. Names stay unique within their list, ignoring case and spaces around them.
 - **AD-8** There are exactly four confidentiality levels, one per badge color in the design system. Their names and descriptions can change, and forms show both, such as "C4 · Restricted". Adding a fifth needs a new badge color first; none can be deleted.
@@ -367,7 +393,7 @@ flowchart LR
 
 - **AP-10** The dataset ticket's specialist step opens only once its data element ticket has reached the specialist, or if there is no data element ticket. Until then, the dataset ticket can still go through its steward and owner, and shows "Waiting for data elements".
 - **AP-11** Several people are metadata specialists. Any one of them can take a ticket, and one approval is enough. Taking one of the two linked tickets takes the other too, so one specialist decides on both.
-- **AP-12** The data element ticket must be approved before the dataset ticket can be. A dataset is never published while any of its data elements is still waiting.
+- **AP-12** The data element ticket must be approved before the dataset ticket can be. A dataset is never published while any of its data elements is still waiting. Its new data elements are never published without it either: once every one is approved, the data element ticket shows **Waiting for dataset approval** until the dataset ticket is approved, and then both are approved and published together, data elements first. If the dataset is rejected or retracted, they keep their approvals and wait for the resubmission (AP-21); if it is archived, they are archived with it and never reach the repository (AP-32). A data element edit has no dataset, so it doesn't wait (decided 19 Dec 2026).
 
 ### 7.4 Automatic approvals and separation of duties
 
@@ -376,7 +402,7 @@ flowchart LR
 - **AP-15** The data owner step is never automatic, even when the submitter is that data owner.
 - **AP-16** A metadata specialist can't take a ticket they submitted. Another specialist has to. The exception is a council with a single member: they can decide on their own submission, after its data steward and data owner like any other, so a small organization can start with one specialist (decided 16 Dec 2026). Once a second specialist joins, the exception ends, except for tickets the first one had already taken: those stay theirs (AP-11), or nobody could finish them.
 - **AP-17** If one person is both the steward and the owner of a division, they approve twice.
-- **AP-52** What a platform administrator sends through Add Metadata or Edit Metadata is approved like anyone else's: by the owner division's data steward and data owner, then a metadata specialist. Being an administrator skips no step and approves none. If they also hold one of those roles, AP-13 to AP-17 apply to them as to anyone. Only Manual Entry goes without approval (AP-51).
+- **AP-52** What a platform administrator sends through Add Metadata or Edit Metadata is approved like anyone else's: by the owner division's data steward and data owner, then a metadata specialist. Being an administrator skips no step and approves none. If they also hold one of those roles, AP-13 to AP-17 apply to them as to anyone. Only what they do by hand in the Admin Panel goes without approval: none of its manual mechanisms, such as Manual Entry, Bulk Upload, Edit Metadata and Archive Metadata, goes through any approval (AP-51, AP-53, AP-54).
 
 ### 7.5 Rejection and resubmission
 
@@ -388,8 +414,8 @@ flowchart LR
 - **AP-23** A dataset can't lose its last data element. It has to be replaced first.
 - **AP-24** If every new data element is deleted, the data element ticket becomes **Cancelled** and the dataset ticket no longer waits for it.
 - **AP-25** Every revision's decisions are kept, so a ticket shows its full history.
-- **AP-30** The submitter can **retract** a ticket that is **Waiting for approval**, to take it back. A retraction is treated like a rejection made by the submitter: every item still waiting is retracted at the step it had reached, and from then on the ticket works exactly like a rejected one (AP-19 to AP-22), except that it shows **Retracted**. Approvals stay for whatever the submitter leaves unchanged; what changes starts again from the steward when resubmitted. Treating both the same means a submitter loses nothing by retracting their own mistake instead of waiting for someone to reject it. The confirmation pop-up says this before the submitter retracts. Its linked ticket is retracted with it when that one is waiting too, because they are one submission.
-- **AP-31** A ticket that is waiting has to be retracted before it can be edited, so approvers never decide on something that is changing. A **Rejected** or **Retracted** ticket can be edited right away, then resubmitted under AP-21.
+- **AP-30** The submitter can **retract** a ticket that is **Waiting for approval**, to take it back. A retraction is treated like a rejection made by the submitter: every item still waiting is retracted at the step it had reached, and from then on the ticket works exactly like a rejected one (AP-19 to AP-22), except that it shows **Retracted**. Approvals stay for whatever the submitter leaves unchanged; what changes starts again from the steward when resubmitted. Treating both the same means a submitter loses nothing by retracting their own mistake instead of waiting for someone to reject it. The confirmation pop-up says this before the submitter retracts. Its linked ticket is retracted with it when that one is waiting too, because they are one submission. A data element ticket that is **Waiting for dataset approval** has nothing left to retract: it can't be retracted itself, and stays as it is when its dataset ticket is retracted (AP-12).
+- **AP-31** A ticket that is waiting has to be retracted before it can be edited, so approvers never decide on something that is changing. A **Rejected** or **Retracted** ticket can be edited right away, then resubmitted under AP-21. A decision counts only for the revision the approver had open: if the ticket was resubmitted after they opened it, their Approve or Reject isn't saved, and a pop-up says the ticket has changed and offers to reload it. It doesn't say what changed; the revision tags do that once reloaded (AP-39). Other approvers' decisions don't count as a change (decided 19 Dec 2026).
 - **AP-32** The submitter can **archive** a Rejected or Retracted ticket when they don't want to continue it. Archiving is final: an archived ticket can't be edited or resubmitted. Its linked ticket is archived with it, unless that one is already concluded, because a dataset and its new data elements go together (AP-4). An archived ticket shows **Archived**.
 - **AP-33** The ticket page gathers what the submitter can do in one **Actions** menu: Retract while waiting; Edit and Archive once rejected or retracted. Retract and Archive ask for confirmation first.
 
@@ -405,9 +431,9 @@ flowchart LR
 
 ### 7.6 What people see
 
-- **AP-26** The ticket list shows the ticket ID, a DS or DE label, the submission date and one short status: **Waiting for approval**, **Approved**, **Rejected**, **Retracted**, **Archived** or **Cancelled**. In Outgoing Submission, Rejected and Retracted tickets need your action; Approved, Archived and Cancelled ones are concluded.
+- **AP-26** The ticket list shows the ticket ID, a DS or DE label, the submission date and one short status: **Waiting for approval**, **Waiting for dataset approval** (a data element ticket whose data elements are all approved, AP-12), **Approved**, **Rejected**, **Retracted**, **Archived** or **Cancelled**. In Outgoing Submission, Rejected and Retracted tickets need your action; Waiting for dataset approval counts as in progress; Approved, Archived and Cancelled ones are concluded.
 - **AP-27** Inside a ticket: where each branch is (for example "Finance: with owner · Risk Management: with steward"), each item's decision and reason, automatic approvals, the linked ticket, and the revision history.
-- **AP-28** When a ticket is approved, its items become active in the repository, with everything the submitter filled in. Last Updated is the day the ticket was approved, and the governance panel names who submitted it and who approved each step. Until then they are pending and can't be picked in Add Metadata.
+- **AP-28** When a ticket is approved, its items become active in the repository, with everything the submitter filled in. A data element ticket is approved together with its dataset ticket (AP-12). Last Updated is the day the ticket was approved, and the governance panel names who submitted it and who approved each step. Until then they are pending and can't be picked in Add Metadata.
 - **AP-29** A dataset or data element is approved or rejected from its Review pop-up, which shows everything the submitter filled in, so the approver reads it before deciding. A dataset's shows its definition, aliases, type, owner division, confidentiality level and data elements. There is no approve-all. The items waiting for the person viewing are marked **Waiting for action**.
 
 ### 7.7 Worked example
@@ -420,11 +446,11 @@ The Finance data steward submits the dataset Monthly Receivables Report, owned b
 4. The Sales owner rejects the Sales data element, Sales Region, because it duplicates Sales Territory, already in the repository. The other branches carry on. DG-DE-31 shows Rejected.
 5. The submitter edits the ticket, deletes the duplicate and adds the existing Sales Territory to the dataset instead (AP-22).
 6. Once the remaining three owners have approved, DG-DE-31 reaches the metadata specialists, and DG-DS-12's specialist step opens (AP-10).
-7. One specialist takes both tickets, approves DG-DE-31 and then DG-DS-12. The data elements and the dataset become active.
+7. One specialist takes both tickets and approves DG-DE-31, which shows Waiting for dataset approval (AP-12). They then approve DG-DS-12: both tickets are approved, and the data elements and the dataset become active together.
 
 ### 7.8 Other request types (to be designed)
 
-Archival, unarchival and deletion of datasets and data elements, and access requests from the marketplace, will also go through Approval Management. Who approves them is not decided yet (section 10). If such a request is rejected, the record stays as it was.
+Platform administrators already archive, unarchive and delete datasets and data elements directly, in the Admin Panel (AP-54). Requests from anyone else to do so, and access requests from the marketplace, will go through Approval Management. Who approves them is not decided yet (section 10). If such a request is rejected, the record stays as it was.
 
 ### 7.9 Edits of approved records (Built, switched off)
 
@@ -434,8 +460,8 @@ Changes to a dataset or data element already in the repository (6.2) go through 
 
 - **AP-41** Only data stewards, data owners, metadata specialists and platform administrators can edit (`metadata.edit`, 4.1). Anyone else can still see what is in the repository.
 - **AP-42** A dataset edit opens a dataset ticket, plus a linked data element ticket if it adds new data elements, as in 7.1. A data element edit opens one data element ticket with no dataset. The approval order is 7.2's: the division that owns the record after the change, then any metadata specialist. AP-13 and AP-16 apply.
-- **AP-43** The repository keeps the record as it is until the Edit ticket is approved. Then the change replaces it (AP-28), keeping its ID; the governance panel shows the edit's approvers and still names whoever first submitted the record. A rejected, retracted or archived edit leaves it unchanged.
-- **AP-44** A record has at most one edit waiting. Another can start once that ticket is approved, archived or cancelled; until then the edit page names the ticket instead.
+- **AP-43** The repository keeps the record as it is until the Edit ticket is approved. Then the change replaces it (AP-28), keeping its ID; the governance panel shows the edit's approvers and still names whoever first submitted the record, or the platform administrator who last edited it directly in the Admin Panel (AP-53). A rejected, retracted or archived edit leaves it unchanged.
+- **AP-44** A record has at most one edit waiting. Another can start once that ticket is approved, archived or cancelled; until then the edit page names the ticket instead. Until then a platform administrator can't edit or archive the record in the Admin Panel either (AP-53, AP-54).
 - **AP-45** An edit that changes nothing can't be sent.
 - **AP-46** The ticket page shows what the edit changes: each changed field, as it is now and after approval, and for a dataset the data elements it gains and loses. Once approved, it reads **What Changed** and compares the field **Before** and **After**, since the repository now has the change; archived or cancelled, it says the repository keeps the record as it is. The Review pop-up of an edit shows the whole proposed version.
 - **AP-47** A rejected or retracted Edit ticket is edited and resubmitted like any other (7.5): a dataset edit in the three steps, a data element edit in the data element form.
@@ -443,12 +469,17 @@ Changes to a dataset or data element already in the repository (6.2) go through 
 ### 7.10 Missing approvers and duplicate names (Built)
 
 - **AP-48** A division can own data without a data steward or data owner (AD-2). Its items skip the missing step: with no steward they start at the owner, with no owner they go from the steward to the metadata specialist, and with neither they go straight to the metadata specialist. The review step of Add Metadata says **No data steward** or **No data owner** in their place and where approval goes instead. The approval chain and governance panels show **N/A**, the chain marks the step **Skipped**, and the history says Mata skipped it. A skipped step is not an approval by anyone. Who approves is decided when the ticket is submitted or resubmitted, never kept from a draft: a steward or owner set later doesn't reopen a step already skipped, but approves what is submitted after.
-- **AP-49** Data element names are unique, ignoring case and extra spaces. Add Metadata, dataset edits and data element edits refuse a name the repository already has (6.3). Two submissions waiting at once can still use the same name: once one is approved, a metadata specialist can't approve the other, and its Review pop-up says which data element has the name. The specialist rejects it, so the submitter renames it or picks the existing one.
+- **AP-49** Data element names are unique, ignoring case and extra spaces. Add Metadata, dataset edits and data element edits refuse a name the repository already has (6.3), an archived data element's included: since nobody can find that one, the message says it is archived and that a platform administrator can unarchive it (AP-54). Two submissions waiting at once can still use the same name: once one is approved, a metadata specialist can't approve the other, and its Review pop-up says which data element has the name. The specialist rejects it, so the submitter renames it or picks the existing one.
 - **AP-50** A ticket keeps the division its submitter was in when they sent it, and so do the governance panels of the records it puts in the repository. Moving someone to another division changes only what they send after that. Resubmitting keeps the original division. If the division is renamed, the new name shows (AD-7).
 
-### 7.11 Manual entries (Built)
+### 7.11 Manual entries and direct edits (Built)
 
-- **AP-51** What a platform administrator adds in Manual Entry (6.8), Bulk Upload included, goes into the repository at once, without approval. The person who entered it is its submitter and the approver of every step: the governance panel names them as data steward, data owner and metadata specialist, whoever holds those roles in the owner division, and even when it has none. AP-16 doesn't apply. The record still belongs to the division chosen as its data owner. It gets the usual tickets, approved from the start, with **Manual Entry** as their submission type and one line of history saying it was added without approval. They are listed under the administrator's Outgoing Submission, not under their decisions. Only platform administrators can do this, and the server checks it. A later edit goes for approval like any other (7.9), and its approvers then replace the administrator's name as approver (AP-43).
+- **AP-51** What a platform administrator adds in Manual Entry (6.8), Bulk Upload included, goes into the repository at once, without approval. The person who entered it is its submitter and the approver of every step: the governance panel names them as data steward, data owner and metadata specialist, whoever holds those roles in the owner division, and even when it has none. AP-16 doesn't apply. The record still belongs to the division chosen as its data owner. It gets the usual tickets, approved from the start, with **Manual Entry** as their submission type and one line of history saying it was added without approval. They are listed under the administrator's Outgoing Submission, not under their decisions. Only platform administrators can do this, and the server checks it. A later edit goes for approval like any other (7.9), and its approvers then replace the administrator's name as approver (AP-43), unless an administrator makes it in the Admin Panel (AP-53).
+- **AP-53** What a platform administrator changes in the Admin Panel's Edit Metadata (6.8) replaces the repository record at once, without approval and without a ticket. The record keeps its ID, and Last Updated becomes the day of the change. Its approval doesn't change: the governance panel keeps the data steward, data owner, metadata specialist and approved date of its last approval. Only its submission info changes: **Submitted By** names the administrator, with the division they were in then (as AP-50), and **Submitted Date** is the day of the change; after several such edits, the latest counts. The change is kept as a version of the record, so a later Edit ticket compares against it (AP-46). New data elements created in a dataset edit are added as Manual Entry adds them (AP-51), with their own ticket approved from the start. A record whose edit is waiting for approval can't be edited this way until that ticket is approved, archived or cancelled (AP-44), since approving it would undo the change. Only platform administrators can do this, and the server checks it.
+
+### 7.12 Archived and deleted records (Built)
+
+- **AP-54** A platform administrator can archive a dataset or a data element in the Admin Panel's Archive Metadata (6.8), at once and without a ticket. An archived record keeps its ID, fields, links and history, but leaves the repository's lists, Search, the home page's counts, Configure Metadata, Edit Metadata and the pickers of Add Metadata, Manual Entry and Bulk Upload. A catalog table linked to an archived dataset doesn't show it. Its own page still opens, with a banner saying who archived it and when, and it can't be edited. Archiving a dataset leaves its data elements as they are. A dataset that lists a data element archived later keeps it, marked Archived, and an edit of that dataset may keep it, but nothing can add an archived data element to a dataset: a submission that picked it before it was archived has to remove it when it is edited and resubmitted. An archived data element keeps its name, so no new or renamed data element can take it (AP-49). Unarchiving brings the record back as it was. A record with an Edit ticket that isn't concluded can't be archived (AP-44), since approving it would change an archived record. Only an archived record can be deleted for good, and only once its full name is typed. Deleting is a soft delete: the record stays in the database, marked deleted, so its tickets still name it, but nothing in Mata shows it again or brings it back, and a value from a list or a division it names stays in use (AD-5). Deleting a dataset leaves its data elements in the repository. Deleting a data element takes it out of every dataset that lists it, even one left with none, and frees its name; one that a waiting dataset ticket lists can't be deleted until that ticket is concluded, since approving it would list the data element. A deleted record's tickets stay in Approval Management and still name it, saying it was deleted; tables and columns linked to it in the Data Catalog lose the link. Only platform administrators can do this, and the server checks it (decided 19 Dec 2026).
 
 ## 8. Non-functional requirements
 
@@ -469,9 +500,9 @@ Technical details for developers are in [CLAUDE.md](../CLAUDE.md).
 
 Mata is built in four phases. The detailed list of what is still to build in each one is in [TODO.md](TODO.md).
 
-1. **Now: business flow.** Every page and rule working, first on sample data, then on the database. Built so far: the repository with Configure Metadata, Add Metadata, editing approved records through Edit tickets, Approval Management with retract, edit and archive, approved submissions and edits joining the repository, the catalog, the marketplace and the Admin Panel.
+1. **Now: business flow.** Every page and rule working, first on sample data, then on the database. Built so far: the repository with Configure Metadata, Add Metadata, editing approved records through Edit tickets, Approval Management with retract, edit and archive, approved submissions and edits joining the repository, the catalog, the marketplace and the Admin Panel, with archiving and deleting records.
 2. **The database:** built module by module (14 Dec 2026): Admin, then Business Metadata and Approvals together. The Data Catalog and the Data Marketplace stay on sample data for now.
-3. **Later: agreed topics,** not started until picked up, such as unique data element names, change history, delegation, reminders and the Marketplace's database tables.
+3. **Later: agreed topics,** not started until picked up, such as change history, delegation, reminders and the Marketplace's database tables.
 4. **Future:** enforcing roles in full, Catalog Management with the Python scanner, and marketplace access approval. The Docker install is built: PostgreSQL and Mata start together (`deployment/README.md`).
 
 ## 10. Open questions
@@ -479,9 +510,9 @@ Mata is built in four phases. The detailed list of what is still to build in eac
 1. ~~**Who can submit metadata?**~~ Decided: data stewards and above, and platform administrators (4.1). The automatic steward approval (AP-13) still applies when a steward submits for their own division.
 2. **Does changing a dataset's data elements restart its ticket?** Proposed: no. Deleting or swapping a data element keeps the steward's and owner's approval of the dataset, because the specialist sees the final list anyway.
 3. ~~**Do edits to approved records need approval?**~~ Decided: yes, through the same flow, in Edit tickets (7.9).
-4. **Who approves archival, deletion and access requests?**
+4. **Who approves archival, deletion and access requests?** Platform administrators archive and delete directly (AP-54); still open for requests from anyone else.
 5. **Does an approved dataset appear in the marketplace automatically,** or does someone publish it?
-6. **Archiving a dataset ticket whose data elements are already approved.** The data element ticket can be approved before the dataset is rejected. Archiving the dataset then leaves approved data elements without a dataset. Proposed: they stay pending, as if never approved, and are not added to the repository.
+6. ~~**Archiving a dataset ticket whose data elements are already approved.**~~ Decided: new data elements are published only together with their dataset, so they stay pending until it is approved, and are archived with it (AP-12).
 7. ~~**Who is using Mata?**~~ Decided: the person signed in (6.10).
 8. **How do people sign in?** Partly decided: with an email and a password kept by Mata (6.10). A new install has one user, the first platform administrator, who signs in as `admin@mata.com` with the password `admin` and must change it at the first sign-in (AD-10). Still open: whether an organization can use its single sign-on instead.
 9. **Does the current owner approve an edit that moves a record to another division?** For now only the division that owns it after the change approves (AP-42).

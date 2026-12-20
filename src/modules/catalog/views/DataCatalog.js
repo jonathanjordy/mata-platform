@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, Filter, Table2, Database, Server, Workflow, Box, ChevronRight, ChevronLeft, Link2 } from 'lucide-react';
+import UnderDevelopmentBadge from '@/components/UnderDevelopmentBadge';
 import { getTypeBadgeClass } from './assetTypes';
 
 const assetTypes = [
@@ -63,7 +64,10 @@ const DataCatalog = ({ assets, initialType = 'All' }) => {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A] mb-2">Data Catalog</h1>
+          <div className="flex flex-wrap items-center gap-3 mb-2">
+            <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A]">Data Catalog</h1>
+            <UnderDevelopmentBadge testId="catalog-under-development" />
+          </div>
           <p className="text-gray-500">Discover and explore technical metadata across your data landscape</p>
         </div>
 

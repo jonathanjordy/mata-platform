@@ -1,5 +1,6 @@
 import 'server-only';
 import { getDataset } from '@/modules/business-metadata';
+import { query } from '@/lib/db';
 import {
   attributeData,
   catalogData,
@@ -28,13 +29,24 @@ export async function getCatalogAssets() {
 }
 
 /**
+ * Drops the catalog's links to a repository record deleted for good (PRD AP-54): the tables linked to a dataset, or the
+ * columns linked to a data element, stay in the catalog, unlinked. `kind` is dataset or data_element. Runs in the
+ * transaction `db` of the Business Metadata change that deletes it.
+ */
+export async function unlinkMetadata({ kind, id }, db = { query }) {
+  if (kind === 'dataset') await db.query('UPDATE catalog_assets SET dataset_id = NULL WHERE dataset_id = $1', [id]);
+  else await db.query('UPDATE catalog_columns SET data_element_id = NULL WHERE data_element_id = $1', [id]);
+}
+
+/**
  * What a table takes from the dataset it is linked to in the Metadata Repository: its definition, owner division and
- * confidentiality, read from the repository each time so they stay current. Null when the table isn't linked.
+ * confidentiality, read from the repository each time so they stay current. Null when the table isn't linked, or its
+ * dataset is archived (AP-54).
  */
 async function linkedDataset(id) {
   const datasetId = tableDatasetLinks[id];
   const dataset = datasetId ? await getDataset(datasetId) : null;
-  if (!dataset) return null;
+  if (!dataset || dataset.archived) return null;
   const { title, definition, ownerDivision, confidentialityLevel } = dataset;
   return { id: dataset.id, title, definition, ownerDivision, confidentialityLevel };
 }

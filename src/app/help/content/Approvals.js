@@ -23,8 +23,8 @@ const ApprovalFlow = () => (
   <Diagram
     height={316}
     testId="diagram-approval-flow"
-    label="After submitting, the dataset ticket DG-DS-12 goes to the Finance steward, then its owner, then a metadata specialist, and the dataset becomes active. At the same time the data element ticket DG-DE-31 has one branch per owner division: Finance and Risk Management, each steward then owner. Once every owner has approved, a metadata specialist approves the data elements, which become active. The data element ticket is approved before the dataset ticket."
-    caption="Branches run side by side and don’t wait for each other. The metadata specialist approves the data elements first, then the dataset, so a dataset is never published before its data elements."
+    label="After submitting, the dataset ticket DG-DS-12 goes to the Finance steward, then its owner, then a metadata specialist. At the same time the data element ticket DG-DE-31 has one branch per owner division: Finance and Risk Management, each steward then owner. Once every owner has approved, a metadata specialist approves the data elements first, and the data element ticket waits for dataset approval. When the specialist approves the dataset, the dataset and its data elements become active together."
+    caption="Branches run side by side and don’t wait for each other. The metadata specialist approves the data elements first, then the dataset, and both become active together, so neither is ever published without the other."
   >
     <Area x={108} y={0} w={408} h={96} title="Dataset ticket DG-DS-12 · Finance" tone="dataset" />
     <Area x={108} y={116} w={408} h={196} title="Data element ticket DG-DE-31" tone="element" />
@@ -39,7 +39,7 @@ const ApprovalFlow = () => (
     <Box x={120} y={34} w={104} h={52} title="Steward" />
     <Box x={248} y={34} w={104} h={52} title="Owner" />
     <Box x={396} y={34} w={108} h={52} title={['Metadata', 'specialist']} />
-    <Box x={536} y={34} w={104} h={52} title="Active" sub="Dataset" tone="done" />
+    <Box x={536} y={34} w={104} h={52} title="Active" sub="Both, together" tone="done" />
     <Arrow points={[[224, 60], [248, 60]]} />
     <Arrow points={[[352, 60], [396, 60]]} />
     <Arrow points={[[504, 60], [536, 60]]} />
@@ -57,8 +57,9 @@ const ApprovalFlow = () => (
     <Line points={[[352, 190], [374, 190], [374, 268], [352, 268]]} />
     <Arrow points={[[374, 229], [396, 229]]} />
     <Box x={396} y={203} w={108} h={52} title={['Metadata', 'specialist']} />
-    <Box x={536} y={203} w={104} h={52} title="Active" sub="Data elements" tone="done" />
+    <Box x={536} y={203} w={104} h={52} title={['Waiting for', 'dataset']} tone="waiting" />
     <Arrow points={[[504, 229], [536, 229]]} />
+    <Arrow points={[[588, 203], [588, 86]]} />
 
     <Arrow points={[[450, 203], [450, 86]]} label="approved first" labelAt={[450, 106]} labelWidth={96} />
   </Diagram>
@@ -152,8 +153,15 @@ const Approvals = () => (
           the other too, so one person decides on both.
         </li>
         <li>
-          The data element ticket is approved first. A dataset is never published while any of its data elements is still
+          The data elements are approved first. A dataset is never published while any of its data elements is still
           waiting.
+        </li>
+        <li>
+          New data elements are never published without their dataset either. Once all of them are approved, the data
+          element ticket shows <StatusBadge status="waiting" waitingForDataset /> until the specialist approves the dataset.
+          Then both tickets are approved, and the dataset and its data elements become active together. If the dataset is
+          rejected, the data elements keep their approvals and wait for it to be resubmitted; if it is archived, they are
+          archived with it. A data element edit has no dataset, so it is published as soon as it is approved.
         </li>
       </List>
     </Section>
@@ -235,6 +243,10 @@ const Approvals = () => (
           Approvers then see items tagged <Ui>New in revision 2</Ui> or <Ui>Changed in revision 2</Ui>, so they know what to
           look at again. The ticket’s history keeps the decisions of every revision.
         </li>
+        <li>
+          If the ticket is resubmitted while you have it open, your <Ui>Approve</Ui> or <Ui>Reject</Ui> isn’t saved. A pop-up
+          says the ticket has changed: choose <Ui>Reload</Ui> to see the latest version, then decide again.
+        </li>
       </List>
     </Section>
 
@@ -250,7 +262,7 @@ const Approvals = () => (
           [
             'Retract',
             'While waiting for approval',
-            'Takes the ticket back so you can change it. It counts as a rejection you make yourself: approvals stay for whatever you leave unchanged. A linked ticket that is waiting is retracted with it.',
+            'Takes the ticket back so you can change it. It counts as a rejection you make yourself: approvals stay for whatever you leave unchanged. A linked ticket that is waiting is retracted with it. A data element ticket waiting for dataset approval has nothing left to retract: retract its dataset ticket instead.',
           ],
           ['Edit', 'Once rejected or retracted', 'Opens the submission to fix it and resubmit. Cancelling the edit changes nothing.'],
           [
@@ -270,6 +282,11 @@ const Approvals = () => (
         columns={['Status', 'What it means', 'Who acts next']}
         rows={[
           [<StatusBadge key="w" status="waiting" />, 'Moving through its approval steps', 'The steward, owner or specialist whose turn it is'],
+          [
+            <StatusBadge key="d" status="waiting" waitingForDataset />,
+            'A data element ticket whose data elements are all approved. They become active with their dataset',
+            'The specialist, on the dataset ticket. If that one was rejected or retracted, the submitter',
+          ],
           [<StatusBadge key="a" status="approved" />, 'Every item is approved. Its items become active in the repository', 'Nobody: it is concluded'],
           [<StatusBadge key="r" status="rejected" />, 'An approver rejected at least one item', 'The submitter: edit and resubmit, or archive'],
           [<StatusBadge key="t" status="retracted" />, 'The submitter took it back', 'The submitter: edit and resubmit, or archive'],
@@ -278,8 +295,8 @@ const Approvals = () => (
         ]}
       />
       <P>
-        In <Ui>Outgoing Submission</Ui>, Rejected and Retracted tickets are the ones that need your action; Approved,
-        Archived and Cancelled ones are concluded.
+        In <Ui>Outgoing Submission</Ui>, Rejected and Retracted tickets are the ones that need your action; Waiting for
+        dataset approval counts as in progress; Approved, Archived and Cancelled ones are concluded.
       </P>
     </Section>
 
@@ -315,8 +332,8 @@ const Approvals = () => (
           step opens.
         </Step>
         <Step number={7}>
-          One specialist takes both tickets and approves DG-DE-31, then DG-DS-12. The data elements and the dataset become
-          active.
+          One specialist takes both tickets and approves DG-DE-31, which shows Waiting for dataset approval. They then
+          approve DG-DS-12: both tickets are approved, and the data elements and the dataset become active together.
         </Step>
       </Steps>
       <SubHeading>Still to come</SubHeading>

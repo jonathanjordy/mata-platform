@@ -45,7 +45,7 @@ Mata starts from the other end. It is built on the **[DAMA-DMBOK](https://www.da
 | **Data steward** | One person per division, looking after its data day to day | Adds and edits metadata; first approver for their division |
 | **Data owner** | The head of the division, accountable for its data | Adds and edits metadata; second approver for their division |
 | **Metadata specialist** | A small council that looks after the whole repository | Final approver: checks quality, consistency and duplicates across divisions |
-| **Platform administrator** | Whoever runs Mata | Manages divisions, people, roles and the lists people pick from |
+| **Platform administrator** | Whoever runs Mata | Manages divisions, people, roles and the lists people pick from. Adds, edits, archives and deletes metadata directly in the Admin Panel, without approval |
 
 ### How a dataset gets approved
 
@@ -66,9 +66,10 @@ Mata is at an early stage. The business flow (the repository, Add Metadata, appr
 |---|---|
 | Home and search across datasets and data elements | Built |
 | Metadata Repository, with dataset and data element pages | Built |
-| Add Metadata and Edit Metadata | Built |
+| Add Metadata | Built |
+| Edit Metadata, through approval | Built, switched off for now: editing and archiving can currently only be done by a platform administrator, by hand in the Admin Panel |
 | Approval Management: tickets, approve, reject, retract, edit and resubmit | Built |
-| Admin Panel: divisions, people, roles and lists | Built |
+| Admin Panel: divisions, people, roles and lists; adding (one by one or from an Excel file), editing, archiving and deleting metadata by hand | Built |
 | Data Catalog: table details, profiling, data quality, table and column lineage | Mock-up only |
 | Data Marketplace: browse datasets and request access | Mock-up only |
 | Login with an email and password | Built |
@@ -103,7 +104,7 @@ Then sign in as different people to follow a dataset from start to finish:
 
 | Email | Password | Role | Try |
 |---|---|---|---|
-| `admin@mata.com` | the one you chose | Platform administrator | Open the Admin Panel: divisions, people, roles and lists, and adding metadata by hand. Or submit a dataset for approval, like a data steward |
+| `admin@mata.com` | the one you chose | Platform administrator | Open the Admin Panel: divisions, people, roles and lists, and adding, editing, archiving and deleting metadata by hand. Or submit a dataset for approval, like a data steward |
 | `hendragunawan@mata.com` | `hendra123` | Data steward | Submit a dataset for the Credit Division |
 | `hanawijayanti@mata.com` | `hana123` | Data owner | Approve it for the division |
 | `sitirahayu@mata.com` | `siti123` | Metadata specialist | Give the final approval |

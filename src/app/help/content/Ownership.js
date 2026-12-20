@@ -112,8 +112,8 @@ const Ownership = () => (
           ['Data Steward', 'The owner division’s data steward'],
           ['Metadata Specialist', 'Who gave the final approval'],
           ['Approved Date', 'When it became active'],
-          ['Submitted By', 'Who submitted it, with the division they were in at the time'],
-          ['Submitted Date', 'When it was submitted'],
+          ['Submitted By', 'Who submitted it, with the division they were in at the time. If a platform administrator has since changed it in the Admin Panel, it names them instead'],
+          ['Submitted Date', 'When it was submitted, or when the administrator changed it'],
         ]}
       />
     </Section>

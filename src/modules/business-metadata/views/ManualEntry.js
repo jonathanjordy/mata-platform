@@ -6,16 +6,11 @@ import { CircleCheck } from 'lucide-react';
 import Button from '@/components/Button';
 import { useNavigationGuard } from '@/components/NavigationGuard';
 import { validateDataset, validateElement } from '../submissionFields';
-import AddDataElementSheet, { ElementFields, emptyElement } from './AddDataElementSheet';
+import { emptyElement } from './AddDataElementSheet';
 import ConfirmAddDialog from './ConfirmAddDialog';
-import {
-  AddDataElementButton,
-  DatasetElements,
-  DatasetFields,
-  takenNamesFor,
-  validateDatasetElements,
-} from './DatasetFormParts';
+import { validateDatasetElements } from './DatasetFormParts';
 import { DiscardChangesDialog } from './FormParts';
+import { DatasetForm, ElementForm, elementFieldId, focusFirst } from './RecordForms';
 
 const emptyDataset = {
   title: '',
@@ -35,139 +30,9 @@ const KINDS = [
 
 const isSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Focuses the first field with a problem, if there is one. Returns whether there was. */
-const focusFirst = (errors, idOf = (key) => key) => {
-  const [first] = Object.keys(errors);
-  if (first) document.getElementById(idOf(first))?.focus();
-  return Boolean(first);
-};
-
 const elementCount = (elements) => {
   const created = elements.filter((element) => element.isCustom).length;
   return created > 0 ? `${elements.length}, ${created} of them new` : String(elements.length);
-};
-
-/** The card both forms sit in, with their actions in one row at the bottom. */
-const FormCard = ({ label, testId, canClear, onClear, onSubmit, children }) => (
-  <form
-    noValidate
-    aria-label={label}
-    onSubmit={(event) => {
-      event.preventDefault();
-      onSubmit();
-    }}
-    className="mt-6 bg-white border border-gray-200 rounded-lg"
-    data-testid={testId}
-  >
-    <div className="p-6 sm:p-8">{children}</div>
-    <div className="flex items-center justify-between gap-3 px-6 sm:px-8 py-4 border-t border-gray-200">
-      <Button variant="secondary" onClick={onClear} disabled={!canClear} data-testid="clear-form-button">
-        Clear Form
-      </Button>
-      <Button type="submit" data-testid="add-to-repository-button">
-        Add to Repository
-      </Button>
-    </div>
-  </form>
-);
-
-const DatasetForm = ({ form, onChange, errors, onErrors, existingElements, divisions, options, ...card }) => {
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [editingElement, setEditingElement] = useState(null); // A copy of the new data element being changed
-  const addButtonRef = useRef(null);
-
-  const update = (key, value) => {
-    onChange((current) => ({ ...current, [key]: value }));
-    onErrors((current) => ({ ...current, [key]: undefined }));
-  };
-  const bind = (key) => ({ id: key, value: form[key], error: errors[key], onChange: (value) => update(key, value) });
-
-  return (
-    <>
-      <FormCard label="New dataset" testId="manual-dataset-form" {...card}>
-        <p className="mb-4 text-xs text-gray-500">Fields marked * are required.</p>
-        <section>
-          <h2 className="mb-4 text-base font-semibold text-[#1A1A1A]">Dataset Information</h2>
-          <DatasetFields bind={bind} divisions={divisions} options={options} />
-        </section>
-        <section className="mt-6 pt-6 border-t border-gray-200">
-          <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
-            <div className="min-w-0">
-              <h2 className="text-base font-semibold text-[#1A1A1A]">
-                Data Elements
-                <span className="text-red-600" aria-hidden="true">
-                  {' '}
-                  *
-                </span>
-              </h2>
-              <p className="mt-1 text-sm text-gray-600">Pick existing ones or create new ones. New ones are added to the repository too.</p>
-            </div>
-            {form.elements.length > 0 && <AddDataElementButton ref={addButtonRef} onClick={() => setSheetOpen(true)} />}
-          </div>
-          <DatasetElements
-            elements={form.elements}
-            error={errors.elements}
-            onAdd={() => setSheetOpen(true)}
-            addButtonRef={addButtonRef}
-            onRemove={(id) => update('elements', form.elements.filter((element) => element.id !== id))}
-            onEdit={(element) => {
-              setEditingElement(element);
-              setSheetOpen(true);
-            }}
-            takenNamesFor={(id) => takenNamesFor(id, form, existingElements)}
-          />
-        </section>
-      </FormCard>
-
-      {/* Outside the form: the panel has a form of its own. */}
-      <AddDataElementSheet
-        key={editingElement ? `edit-${editingElement.id}` : 'add'}
-        editing={editingElement !== null}
-        open={sheetOpen}
-        onOpenChange={(isOpen) => {
-          setSheetOpen(isOpen);
-          if (!isOpen) setEditingElement(null);
-        }}
-        returnFocusRef={addButtonRef}
-        existingElements={existingElements}
-        divisions={divisions}
-        options={options}
-        addedIds={form.elements.map((element) => element.id)}
-        takenNames={takenNamesFor(editingElement?.id, form, existingElements)}
-        newElement={editingElement ?? form.newElement}
-        onNewElementChange={(newElement) =>
-          editingElement ? setEditingElement({ ...newElement, id: editingElement.id }) : update('newElement', newElement)
-        }
-        onAdd={(added) =>
-          update(
-            'elements',
-            editingElement
-              ? form.elements.map((element) => (element.id === added[0].id ? { ...element, ...added[0] } : element))
-              : [...form.elements, ...added]
-          )
-        }
-      />
-    </>
-  );
-};
-
-const elementFieldId = (key) => `manual-element-${key}`;
-
-const ElementForm = ({ form, onChange, errors, onErrors, divisions, options, ...card }) => {
-  const bind = (key) => ({
-    id: elementFieldId(key),
-    value: form[key],
-    error: errors[key],
-    onChange: (value) => {
-      onChange((current) => ({ ...current, [key]: value }));
-      onErrors((current) => ({ ...current, [key]: undefined }));
-    },
-  });
-  return (
-    <FormCard label="New data element" testId="manual-element-form" {...card}>
-      <ElementFields bind={bind} divisions={divisions} options={options} />
-    </FormCard>
-  );
 };
 
 /** What was added, in place of the form. */
@@ -196,7 +61,7 @@ const AddedMessage = ({ record, onView, onAddAnother, addAnotherRef }) => (
  * checks who may open it (AD-1), and `onAdd`, the server action, checks it again. `onAdd({ kind, form })` returns
  * { id, ticketIds } or { error }.
  */
-const ManualEntry = ({ existingElements, divisions, options, onAdd }) => {
+const ManualEntry = ({ existingElements, archivedNames = [], divisions, options, onAdd }) => {
   const router = useRouter();
   const [kind, setKind] = useState('dataset');
   // Each form keeps what was typed while the other one shows.
@@ -232,7 +97,7 @@ const ManualEntry = ({ existingElements, divisions, options, onAdd }) => {
   };
 
   const submitDataset = () => {
-    const errors = { ...validateDataset(dataset), ...validateDatasetElements(dataset, existingElements) };
+    const errors = { ...validateDataset(dataset), ...validateDatasetElements(dataset, existingElements, archivedNames) };
     setDatasetErrors(errors);
     if (focusFirst(errors)) return;
     confirm({
@@ -247,7 +112,7 @@ const ManualEntry = ({ existingElements, divisions, options, onAdd }) => {
   };
 
   const submitElement = () => {
-    const errors = validateElement(element, existingElements.map(({ name }) => name), { canPick: false });
+    const errors = validateElement(element, [...existingElements.map(({ name }) => name), ...archivedNames], { canPick: false });
     setElementErrors(errors);
     if (focusFirst(errors, elementFieldId)) return;
     confirm({
@@ -285,8 +150,8 @@ const ManualEntry = ({ existingElements, divisions, options, onAdd }) => {
   const card = {
     divisions,
     options,
-    canClear: changed[kind],
-    onClear: () => setDiscarding({ proceed: clear }),
+    secondary: { label: 'Clear Form', onClick: () => setDiscarding({ proceed: clear }), disabled: !changed[kind], testId: 'clear-form-button' },
+    submit: { label: 'Add to Repository', testId: 'add-to-repository-button' },
   };
 
   return (
@@ -323,6 +188,7 @@ const ManualEntry = ({ existingElements, divisions, options, onAdd }) => {
           errors={datasetErrors}
           onErrors={setDatasetErrors}
           existingElements={existingElements}
+          archivedNames={archivedNames}
           onSubmit={submitDataset}
           {...card}
         />

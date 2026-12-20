@@ -13,7 +13,7 @@ export const sections = [
   { id: 'element-fields', title: 'What a data element records' },
   { id: 'confidentiality', title: 'Confidentiality and personal data' },
   { id: 'naming', title: 'Naming' },
-  { id: 'lifecycle', title: 'From submitted to active' },
+  { id: 'lifecycle', title: 'From submitted to archived' },
 ];
 const title = Object.fromEntries(sections.map(({ id, title }) => [id, title]));
 
@@ -237,6 +237,11 @@ const DatasetsAndElements = ({ lists }) => {
             shown in code style.
           </li>
           <li>Put other names people use, including abbreviations, in Aliases, so search finds them.</li>
+          <li>
+            No two data elements share a name, whatever the capitals or spaces. That includes archived ones, which you can’t
+            find: if a form says a name belongs to an archived data element, ask a platform administrator to unarchive it,
+            or choose another name.
+          </li>
         </List>
       </Section>
 
@@ -246,6 +251,12 @@ const DatasetsAndElements = ({ lists }) => {
           stay pending while they are reviewed. A pending item doesn’t show in search or the repository, and can’t be picked
           for another dataset. Once its approval ticket is approved, it becomes active and everyone can find and reuse it.
           See <DocLink href={topicHref('approvals')}>How approval works</DocLink>.
+        </P>
+        <P>
+          A platform administrator can archive an active item when it is no longer used. It then leaves search, the
+          repository and every form, but its own page still opens, marked as archived, and a dataset that lists an archived
+          data element keeps it, marked too. An archived item can be brought back, or deleted for good. See{' '}
+          <DocLink href={`${topicHref('admin-panel')}#archive-metadata`}>Archive metadata</DocLink>.
         </P>
       </Section>
     </>

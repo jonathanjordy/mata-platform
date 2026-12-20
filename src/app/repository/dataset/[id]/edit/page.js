@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getFormOptions } from '@/modules/admin';
-import { getDataElementsForForm, getDatasetForEdit, getDivisions, getEditBlocker } from '@/modules/business-metadata';
+import { getArchivedElementNames, getDataElementsForForm, getDatasetForEdit, getDivisions, getEditBlocker } from '@/modules/business-metadata';
 import EditUnavailable from '@/modules/business-metadata/views/EditUnavailable';
 import MetadataSubmission from '@/modules/business-metadata/views/MetadataSubmission';
 import { getCurrentUser } from '@/app/currentUser';
@@ -26,6 +26,7 @@ export default async function EditDatasetPage({ params }) {
   return (
     <MetadataSubmission
       existingElements={await getDataElementsForForm()}
+      archivedNames={await getArchivedElementNames()}
       divisions={await getDivisions()}
       options={await getFormOptions()}
       recordEdit={{ id, name: dataset.name }}

@@ -29,17 +29,27 @@ export const validateDataset = (form) => {
 };
 
 /**
+ * Why a data element can't take a name another one has (PRD AP-49). An archived one keeps its name (AP-54) but can't be
+ * found or picked, so the message says it is archived.
+ */
+export const nameTakenMessage = ({ name, archived }, { canPick = true } = {}) =>
+  archived
+    ? `A data element called ${name} already exists, but it is archived. Ask a platform administrator to unarchive it, or choose another name.`
+    : `A data element called ${name} already exists. ${canPick ? 'Pick it instead, or choose' : 'Choose'} another name.`;
+
+/**
  * The problems with a data element, as { field: message }, in the order the fields appear, so the first is the one
  * nearest the top. `canPick` says whether the form can use the existing data element instead when the name is taken.
+ * `takenNames` lists the names it can't take: text, or { name, archived } for an archived data element.
  */
 export const validateElement = (element, takenNames = [], { canPick = true } = {}) => {
   const errors = {};
-  const taken = takenNames.find((name) => nameKey(name) === nameKey(element.name));
+  const taken = takenNames
+    .map((taken) => (typeof taken === 'string' ? { name: taken } : taken))
+    .find(({ name }) => nameKey(name) === nameKey(element.name));
   if (!element.name.trim()) errors.name = 'Enter a name.';
   // PRD AP-49: data element names are unique.
-  else if (taken) {
-    errors.name = `A data element called ${taken} already exists. ${canPick ? 'Pick it instead, or choose' : 'Choose'} another name.`;
-  }
+  else if (taken) errors.name = nameTakenMessage(taken, { canPick });
   if (!element.definition.trim()) errors.definition = 'Enter a definition.';
   if (!element.dataDomain) errors.dataDomain = 'Select a data domain.';
   if (!element.dataOwner) errors.dataOwner = 'Select a data owner.';

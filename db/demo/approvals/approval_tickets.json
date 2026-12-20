@@ -361,7 +361,7 @@
     "status": "approved",
     "archived_at": null,
     "submitted_at": "2026-11-03T09:12:00+07:00",
-    "decided_at": "2026-11-10T11:15:00+07:00"
+    "decided_at": "2026-11-10T11:20:00+07:00"
   },
   {
     "$key": "ticket:DG-DS-14",
