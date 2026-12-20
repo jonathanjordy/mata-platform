@@ -7,10 +7,12 @@ export async function generateMetadata({ params }) {
   return { title: (await getDataset(id))?.title ?? 'Dataset Not Found' };
 }
 
-export default async function DatasetPage({ params }) {
+export default async function DatasetPage({ params, searchParams }) {
   const { id } = await params;
   const dataset = await getDataset(id);
   if (!dataset) notFound();
 
-  return <DatasetDetail dataset={dataset} />;
+  // Set when the user arrived from Search, so Back can return to the same results.
+  const { fromSearch } = await searchParams;
+  return <DatasetDetail dataset={dataset} fromSearch={typeof fromSearch === 'string' ? fromSearch : null} />;
 }

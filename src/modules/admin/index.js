@@ -227,6 +227,18 @@ export async function getFormOptions() {
   };
 }
 
+/**
+ * What a first dataset still needs before anyone can add it (AD-11): 'division' while no division can own data, and
+ * 'dataDomain' while no data domain can be picked, which every data element needs. Empty once both exist.
+ */
+export async function getMissingForMetadata() {
+  const [divisions, options] = await Promise.all([getDivisions(), getFormOptions()]);
+  return [
+    ...(divisions.some((division) => division.canOwnData) ? [] : ['division']),
+    ...(options.dataDomains.length > 0 ? [] : ['dataDomain']),
+  ];
+}
+
 // ---------- Changing ----------
 
 /**

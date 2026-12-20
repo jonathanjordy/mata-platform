@@ -8,6 +8,7 @@ import {
   getDivisions as getFormDivisions,
   getRecordsToArchive,
   getRecordsToEdit,
+  getSetupNeeds,
   getUsage,
 } from '@/modules/business-metadata';
 import AdminNoAccess from '@/modules/admin/views/AdminNoAccess';
@@ -15,6 +16,7 @@ import AdminPanel from '@/modules/admin/views/AdminPanel';
 import ArchiveMetadata from '@/modules/business-metadata/views/ArchiveMetadata';
 import EditMetadata from '@/modules/business-metadata/views/EditMetadata';
 import ManualEntry from '@/modules/business-metadata/views/ManualEntry';
+import SetupNeededDialog from '@/modules/business-metadata/views/SetupNeededDialog';
 import { getCurrentUser } from '@/app/currentUser';
 import * as actions from './actions';
 
@@ -42,14 +44,18 @@ export default async function AdminPanelPage({ searchParams }) {
     openWork: await getOpenWork(),
   };
 
+  // AD-11: with no division or data domain to pick, a pop-up says what to set up before the first record.
   const manualEntry = section === 'manual-entry' && (
-    <ManualEntry
-      existingElements={await getDataElementsForForm()}
-      archivedNames={await getArchivedElementNames()}
-      divisions={await getFormDivisions()}
-      options={await getFormOptions()}
-      onAdd={actions.addManualEntry}
-    />
+    <>
+      <SetupNeededDialog setup={await getSetupNeeds(currentUser)} />
+      <ManualEntry
+        existingElements={await getDataElementsForForm()}
+        archivedNames={await getArchivedElementNames()}
+        divisions={await getFormDivisions()}
+        options={await getFormOptions()}
+        onAdd={actions.addManualEntry}
+      />
+    </>
   );
 
   return (

@@ -45,7 +45,7 @@ Loading the demo data is its own step, on purpose: an organization chooses wheth
 | | Base | Demo |
 |---|---|---|
 | When | Every install, once, into an empty database | Only with `--demo`, into a database that holds nothing but the base data |
-| What | Roles, permissions and which role has which (PRD 4.1); data types, dataset types, the four confidentiality levels; one user, the platform administrator: email `admin@mata.com`, password `admin` | The sample company: 27 divisions, 43 people, data domains, roles held, a catalog of 6 data sources and 20 assets, 14 datasets and 14 data elements in the repository, and 36 approval tickets with their history |
+| What | Roles, permissions and which role has which (PRD 4.1); data types, dataset types, the four confidentiality levels; one user, the platform administrator, who is also the council's first metadata specialist: email `admin@mata.com`, password `admin` | The sample company: 27 divisions, 43 people, data domains, roles held, a catalog of 6 data sources and 20 assets, 14 datasets and 14 data elements in the repository, and 36 approval tickets with their history |
 | Rule | Nothing about any one organization. No bank terms, no currency | Anything, as long as it's realistic |
 
 The admin's password is stored only as a scrypt hash (`password_hash`, format in docs/ERD.md), and so are the sample users' passwords. Each sample user signs in with their first and last name joined, in lowercase, then `@mata.com`. The password is their first name with `123` after it: Ani Wijaya is `aniwijaya@mata.com`, `ani123`. `must_change_password` is set for the admin, so Mata asks for a new password at the first sign-in (AD-10). The sample users keep theirs.

@@ -20,10 +20,10 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata = {
   title: {
-    default: 'Mata | Enterprise Metadata Management Platform',
+    default: 'Mata | Metadata Management Platform',
     template: '%s | Mata',
   },
-  description: 'Mata - Enterprise Metadata Management Platform',
+  description: 'Mata - Metadata Management Platform',
 };
 
 export const viewport = {

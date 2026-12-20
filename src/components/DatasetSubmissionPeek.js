@@ -25,12 +25,19 @@ const DatasetSubmissionPeek = ({ dataset, elements = [], badge = null, footer = 
           {dataset.isNew && <NewElementTag />}
           {badge}
         </div>
-        <DialogDescription className="mt-1 text-base text-gray-600 break-words">{dataset.definition}</DialogDescription>
       </div>
 
       <div className="overflow-y-auto px-6 sm:px-8 py-6">
+        <dl>
+          <Field label="Definition">
+            {/* The definition sits in its own section, under the name: it is what the pop-up describes. */}
+            <DialogDescription className="text-sm text-gray-900 leading-relaxed break-words">
+              <Value>{dataset.definition}</Value>
+            </DialogDescription>
+          </Field>
+        </dl>
         {dataset.aliases.length > 0 && (
-          <dl>
+          <dl className="mt-6 pt-6 border-t border-gray-200">
             <Field label="Aliases">
               <span className="flex flex-wrap gap-2 mt-1">
                 {dataset.aliases.map((alias) => (
@@ -43,13 +50,7 @@ const DatasetSubmissionPeek = ({ dataset, elements = [], badge = null, footer = 
           </dl>
         )}
 
-        <div
-          className={
-            dataset.aliases.length > 0
-              ? ''
-              : '[&>section:first-child]:mt-0 [&>section:first-child]:pt-0 [&>section:first-child]:border-t-0'
-          }
-        >
+        <div>
           <FieldGroup title="Overview">
             <Field label="Data Owner"><Value>{dataset.ownerDivision}</Value></Field>
             <Field label="Dataset Type"><Value>{dataset.type}</Value></Field>

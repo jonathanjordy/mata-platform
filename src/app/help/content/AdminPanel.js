@@ -82,6 +82,10 @@ const AdminPanel = ({ lists }) => (
       <List>
         <li>The fields and checks are the same as in <DocLink href={topicHref('add-metadata')}>Adding metadata</DocLink>.</li>
         <li>
+          Add a division and a data domain first: every record needs a division to own it, and every data element a data
+          domain. Until both exist, Manual Entry and Bulk Upload say what is missing, with a link to each section.
+        </li>
+        <li>
           The record names you as its submitter, and as the data steward, data owner and metadata specialist who approved it.
           It still belongs to the division you choose as its data owner.
         </li>
@@ -270,7 +274,8 @@ const AdminPanel = ({ lists }) => (
       <List>
         <li>
           When someone leaves the metadata specialist council, the tickets they took are released so another member can take
-          them. Their decisions stay. The council always keeps at least one member.
+          them. Their decisions stay. The council always keeps at least one member. A new Mata starts with its first
+          administrator as the only member, so there is always someone to give the final approval.
         </li>
         <li>
           Data stewards and data owners have no section of their own, because they belong to a division: set them under

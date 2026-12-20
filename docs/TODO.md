@@ -31,6 +31,7 @@ Once these are fixed, set `EDITING_ENABLED` to true in `src/modules/business-met
 | Topic | What it is |
 |---|---|
 | **Data elements in review** | A list anyone can see of the data elements currently in an approval ticket, so people see a name is already on its way. Unique names against the repository are built (PRD AP-49); this would also catch names in open tickets before they reach the metadata specialist |
+| **Semantic search** | Search (the search bar on the home page and its results page, `searchMetadata` in Business Metadata) finds datasets and data elements by what their definitions mean, not only by the words typed. Today it matches the typed text in names, aliases, definitions, owner divisions and data domains, so "people who left the company" doesn't find Employee Termination Date. Still open: how definitions are turned into embeddings and where they are kept (such as `pgvector` in Mata's PostgreSQL), whether a new or edited definition is indexed when it is approved, how meaning-based results rank against exact name and alias matches, and how a result says why it came up (added 20 Dec 2026) |
 | **Change history** | A timeline for each dataset and data element of what changed, when and by whom, like a list of git commits |
 | **Delegation** | A data owner hands their approvals to someone else while away |
 | **Reminders and deadlines** | Approvers are reminded of waiting tickets, with a target time to decide |
@@ -61,6 +62,7 @@ These block or shape items above. The full wording is in the PRD and ERD.
   - The Retracted, Archived and Cancelled statuses have no badge colors in the design system. Cancelled and Archived use gray for now, and Retracted uses the red of Rejected.
   - The Dataset badge and the Waiting for approval badge are the same blue.
   - The lime-filled "Waiting for action" tag on tickets isn't in the design system.
+  - The hover hint on a greyed-out button (`UnavailableButton`, soft black with white text) and the gray bar that marks an archived row in Archive Metadata aren't in the design system.
   - The design system still describes the old approval chain (Steward → Owner → Specialist → Head) and uses names with underscores in its examples.
 - **"Submitted By" once a record can be edited:** the governance panel on a dataset or data element page shows who submitted it. A platform administrator's direct edit in the Admin Panel makes them the submitter, with the edit's date, and keeps the approval (decided 19 Dec 2026, PRD AP-53). An approved Edit ticket still keeps the original submitter and date, and shows the edit's approvers. Whether it should become the last editor too, or show both, is to discuss before building the edit history.
 - **Data element aliases:** sample aliases such as `CUST_ID` still use underscores. Decide whether aliases count as business names (no underscores) or may hold technical names.

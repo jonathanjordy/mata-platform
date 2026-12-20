@@ -17,7 +17,7 @@ const Home = ({ stats }) => {
             Make your data discoverable, start searching.
           </h1>
           <p className="text-lg text-gray-600">
-            Enterprise metadata management platform
+            Metadata management platform
           </p>
         </div>
 

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Field from '@/components/Field';
 import FieldGroup from '@/components/FieldGroup';
+import { withSearch } from '../searchLink';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 const Value = ({ children }) => children || <span className="text-gray-500">Not set</span>;
@@ -18,9 +19,10 @@ const Person = ({ name, division }) =>
 /**
  * A pop-up with the essentials of one dataset, for a quick look without leaving the page: its aliases, overview,
  * governance and data elements. The same layout as the data element's quick look (DataElementPeek). `trigger` is the
- * button that opens it; `footer` stays in place under the details while they scroll.
+ * button that opens it; `footer` stays in place under the details while they scroll. `fromSearch`, when it is opened
+ * from Search, goes along to its data element links so their Back button returns to the results.
  */
-const DatasetPeek = ({ dataset, trigger, footer = null }) => {
+const DatasetPeek = ({ dataset, trigger, footer = null, fromSearch = null }) => {
   const { aliases, governance, linkedElements } = dataset;
 
   return (
@@ -35,12 +37,19 @@ const DatasetPeek = ({ dataset, trigger, footer = null }) => {
             <DialogTitle className="min-w-0 text-2xl leading-8 tracking-normal break-words">{dataset.title}</DialogTitle>
             <span className="badge badge-dataset">Dataset</span>
           </div>
-          <DialogDescription className="mt-1 text-base text-gray-600 break-words">{dataset.definition}</DialogDescription>
         </div>
 
         <div className="overflow-y-auto px-6 sm:px-8 py-6">
+          <dl>
+            <Field label="Definition">
+              {/* The definition sits in its own section, under the name: it is what the pop-up describes. */}
+              <DialogDescription className="text-sm text-gray-900 leading-relaxed break-words">
+                <Value>{dataset.definition}</Value>
+              </DialogDescription>
+            </Field>
+          </dl>
           {aliases.length > 0 && (
-            <dl>
+            <dl className="mt-6 pt-6 border-t border-gray-200">
               <Field label="Aliases">
                 <span className="flex flex-wrap gap-2 mt-1">
                   {aliases.map((alias) => (
@@ -53,13 +62,7 @@ const DatasetPeek = ({ dataset, trigger, footer = null }) => {
             </dl>
           )}
 
-          <div
-            className={
-              aliases.length > 0
-                ? ''
-                : '[&>section:first-child]:mt-0 [&>section:first-child]:pt-0 [&>section:first-child]:border-t-0'
-            }
-          >
+          <div>
             <FieldGroup title="Overview">
               <Field label="Data Owner"><Value>{dataset.ownerDivision}</Value></Field>
               <Field label="Type"><Value>{dataset.type}</Value></Field>
@@ -90,7 +93,7 @@ const DatasetPeek = ({ dataset, trigger, footer = null }) => {
                   {linkedElements.map((element) => (
                     <li key={element.id}>
                       <Link
-                        href={`/repository/element/${element.id}?fromDataset=${dataset.id}`}
+                        href={withSearch(`/repository/element/${element.id}?fromDataset=${dataset.id}`, fromSearch)}
                         data-testid={`dataset-dialog-element-${element.id}`}
                         className="flex flex-wrap items-center gap-x-4 gap-y-1 min-h-12 px-4 py-3 hover:bg-gray-50 transition-colors"
                       >

@@ -104,7 +104,7 @@ erDiagram
     }
 ```
 
-A new install has one user: the first platform administrator, email `admin@mata.com` and password `admin`, with `must_change_password` set so the first sign-in asks for a new password (`db/base`). `password_hash` holds `scrypt$N$r$p$salt$hash`, with the salt and hash in base64, never the password itself. It is empty for anyone without a password, and they can't sign in until an administrator resets it. Someone added in the Admin Panel gets a generated one, with `must_change_password` set (AD-10). Who is signed in isn't stored: it is in a signed cookie, which also holds a stamp of the password hash, so it ends when the password changes.
+A new install has one user: the first platform administrator, also the only member of the metadata specialist council (AD-4), email `admin@mata.com` and password `admin`, with `must_change_password` set so the first sign-in asks for a new password (`db/base`). `password_hash` holds `scrypt$N$r$p$salt$hash`, with the salt and hash in base64, never the password itself. It is empty for anyone without a password, and they can't sign in until an administrator resets it. Someone added in the Admin Panel gets a generated one, with `must_change_password` set (AD-10). Who is signed in isn't stored: it is in a signed cookie, which also holds a stamp of the password hash, so it ends when the password changes.
 
 Moving a division's data steward or data owner to someone else also moves the approval steps still waiting for them (AD-3), and leaving the metadata specialist council releases the tickets that person took (AD-4). Both are written in the ticket's history, `approval_events`.
 

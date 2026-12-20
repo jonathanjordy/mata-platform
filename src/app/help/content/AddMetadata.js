@@ -70,6 +70,10 @@ const AddMetadata = () => (
           sees Add Metadata locked; ask your division’s data steward.
         </li>
         <li>
+          Mata needs at least one division to own the data and one data domain. On a new Mata there are none yet, so Add
+          Metadata says what is missing instead of opening the form. A platform administrator adds them in the Admin Panel.
+        </li>
+        <li>
           Search Mata for the dataset and its data elements first. Reuse data elements that already exist instead of
           creating copies.
         </li>

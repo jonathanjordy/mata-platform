@@ -4,5 +4,11 @@
     "role_id": "@role:platform_administrator",
     "granted_by": null,
     "granted_at": null
+  },
+  {
+    "user_id": "@user:admin",
+    "role_id": "@role:metadata_specialist",
+    "granted_by": null,
+    "granted_at": null
   }
 ]

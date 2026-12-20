@@ -13,13 +13,15 @@ export default async function DataElementPage({ params, searchParams }) {
   if (!dataElement) notFound();
 
   // Set when the user arrived from a dataset page, so the breadcrumbs can lead back to it.
-  const { fromDataset } = await searchParams;
+  // And when they arrived from Search, so Back can return to the same results.
+  const { fromDataset, fromSearch } = await searchParams;
   const sourceDataset = await getDataset(fromDataset);
 
   return (
     <DataElementDetail
       dataElement={dataElement}
       sourceDataset={sourceDataset && { id: sourceDataset.id, title: sourceDataset.title }}
+      fromSearch={typeof fromSearch === 'string' ? fromSearch : null}
     />
   );
 }

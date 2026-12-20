@@ -56,7 +56,7 @@ const WhatIsMata = () => (
         who may approve its use.
       </P>
       <P>
-        Mata is an enterprise metadata management platform: it keeps one trusted, searchable record of the organization’s data. Every entry has an owner, and every entry has been
+        Mata is a metadata management platform: it keeps one trusted, searchable record of the organization’s data. Every entry has an owner, and every entry has been
         reviewed before anyone else sees it. So when you find something in Mata, you can rely on what it says.
       </P>
     </Section>

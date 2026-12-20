@@ -6,8 +6,9 @@ import { useRouter } from 'next/navigation';
 import ArchivedBadge from '@/components/ArchivedBadge';
 import ArchivedNotice from '@/components/ArchivedNotice';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import Field from '@/components/Field';
+import Field, { CodeValue } from '@/components/Field';
 import FieldGroup from '@/components/FieldGroup';
+import { backToSearch, withSearch } from '../searchLink';
 import GovernanceSidebar from './GovernanceSidebar';
 import { ArrowLeft, Search, CheckCircle, XCircle } from 'lucide-react';
 
@@ -19,14 +20,29 @@ const OPERATIONAL_FIELDS = [
   { key: 'slaRules', label: 'SLA Rules' },
 ];
 
-const DataElementDetail = ({ dataElement, sourceDataset }) => {
+/**
+ * A data element's page. `sourceDataset` is the dataset page it was opened from, and `fromSearch` the search, if any:
+ * Back then returns to those results.
+ */
+const DataElementDetail = ({ dataElement, sourceDataset, fromSearch = null }) => {
   const router = useRouter();
+  const search = backToSearch(fromSearch);
   const [searchQuery, setSearchQuery] = useState('');
 
   const { usedInDatasets, operationalMetadata, governance } = dataElement;
 
   // Build dynamic breadcrumbs based on where user came from
   const buildBreadcrumbs = () => {
+    if (search) {
+      // User came from Search, maybe through a dataset page
+      return [
+        { label: 'Search Results', href: search.href },
+        ...(sourceDataset
+          ? [{ label: sourceDataset.title, href: withSearch(`/repository/dataset/${sourceDataset.id}`, fromSearch) }]
+          : []),
+        { label: dataElement.name },
+      ];
+    }
     const baseCrumbs = [
       { label: 'Metadata Repository', href: '/repository?tab=elements' }
     ];
@@ -63,12 +79,12 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
         {/* Header Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8" data-testid="header-actions">
           <button
-            onClick={() => router.push('/repository?tab=elements')}
+            onClick={() => router.push(search?.href ?? '/repository?tab=elements')}
             className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors"
             data-testid="back-button"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Metadata Repository
+            {search ? 'Back to Search Results' : 'Back to Metadata Repository'}
           </button>
         </div>
 
@@ -115,9 +131,7 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
                 <Field label="Data Type">{dataElement.dataType}</Field>
                 <Field label="Length">{dataElement.length}</Field>
                 <Field label="Example" className="sm:col-span-2">
-                  <code className="inline-block max-w-full px-3 py-1 bg-gray-50 rounded-lg border border-gray-200">
-                    {dataElement.example}
-                  </code>
+                  <CodeValue>{dataElement.example}</CodeValue>
                 </Field>
               </FieldGroup>
 
@@ -126,9 +140,7 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
                   {dataElement.businessLogic}
                 </Field>
                 <Field label="Formulation" className="col-span-full">
-                  <code className="inline-block max-w-full px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">
-                    {dataElement.formulation}
-                  </code>
+                  <CodeValue>{dataElement.formulation}</CodeValue>
                 </Field>
               </FieldGroup>
 
@@ -185,12 +197,12 @@ const DataElementDetail = ({ dataElement, sourceDataset }) => {
                           <tr
                             key={dataset.id}
                             className="hover:bg-gray-50 transition-colors cursor-pointer"
-                            onClick={() => router.push(`/repository/dataset/${dataset.id}`)}
+                            onClick={() => router.push(withSearch(`/repository/dataset/${dataset.id}`, fromSearch))}
                             data-testid={`used-in-dataset-${dataset.id}`}
                           >
                             <td className="px-6 py-4">
                               <Link
-                                href={`/repository/dataset/${dataset.id}`}
+                                href={withSearch(`/repository/dataset/${dataset.id}`, fromSearch)}
                                 onClick={(event) => event.stopPropagation()}
                                 className="font-medium text-[#1A1A1A] underline-offset-4 decoration-2 decoration-[#A7D129] hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#A7D129]"
                                 data-testid={`used-in-dataset-link-${dataset.id}`}

@@ -154,7 +154,8 @@ const Approvals = () => (
         </li>
         <li>
           The data elements are approved first. A dataset is never published while any of its data elements is still
-          waiting.
+          waiting. Until then the dataset’s <Ui>Approve</Ui> button is grey; point at it to see why. You can still reject
+          the dataset.
         </li>
         <li>
           New data elements are never published without their dataset either. Once all of them are approved, the data
