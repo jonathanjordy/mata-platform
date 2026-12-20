@@ -85,9 +85,9 @@ const recheckDraft = (draftForm, { existingElements, divisions, options }) => {
 };
 
 /** The problems on one step, as { field: message }. The keys are also the ids of the fields. */
-const validate = (step, form, existingElements) => {
+const validate = (step, form, existingElements, archivedNames) => {
   if (step === 1) return validateDataset(form);
-  if (step === 2) return validateDatasetElements(form, existingElements);
+  if (step === 2) return validateDatasetElements(form, existingElements, archivedNames);
   return {};
 };
 
@@ -151,6 +151,7 @@ const DatasetState = ({ state, changed }) => {
  */
 const MetadataSubmission = ({
   existingElements,
+  archivedNames = [],
   divisions,
   options,
   onSubmit,
@@ -213,14 +214,14 @@ const MetadataSubmission = ({
     setReached((furthest) => Math.max(furthest, number));
   };
 
-  const isComplete = (number) => Object.keys(validate(number, form, existingElements)).length === 0;
+  const isComplete = (number) => Object.keys(validate(number, form, existingElements, archivedNames)).length === 0;
 
   /** Opens the first step before `number` that still has a problem. Returns whether there was one. */
   const openUnfinished = (number) => {
     const unfinished = steps.map((_, index) => index + 1).find((item) => item < number && !isComplete(item));
     if (!unfinished) return false;
 
-    const found = validate(unfinished, form, existingElements);
+    const found = validate(unfinished, form, existingElements, archivedNames);
     goTo(unfinished);
     setErrors(found);
     if (unfinished === step) document.getElementById(Object.keys(found)[0])?.focus();
@@ -405,7 +406,7 @@ const MetadataSubmission = ({
                   }}
                   states={editing?.states}
                   changes={changes?.elements}
-                  takenNamesFor={(id) => takenNamesFor(id, form, existingElements)}
+                  takenNamesFor={(id) => takenNamesFor(id, form, existingElements, archivedNames)}
                 />
               )}
 
@@ -474,7 +475,7 @@ const MetadataSubmission = ({
             divisions={divisions}
             options={options}
             addedIds={form.elements.map((element) => element.id)}
-            takenNames={takenNamesFor(editingElement?.id, form, existingElements)}
+            takenNames={takenNamesFor(editingElement?.id, form, existingElements, archivedNames)}
             newElement={editingElement ?? form.newElement}
             onNewElementChange={(newElement) =>
               editingElement ? setEditingElement({ ...newElement, id: editingElement.id }) : update('newElement', newElement)

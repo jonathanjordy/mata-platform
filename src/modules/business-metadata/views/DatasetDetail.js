@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import ArchivedBadge from '@/components/ArchivedBadge';
+import ArchivedNotice from '@/components/ArchivedNotice';
 import DefinitionCell from '@/components/DefinitionCell';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Field from '@/components/Field';
@@ -54,13 +56,19 @@ const DatasetDetail = ({ dataset }) => {
           </button>
         </div>
 
+        {/* PRD AP-54: an archived dataset's page still opens, marked as such. */}
+        {dataset.archive && <ArchivedNotice archive={dataset.archive} noun="dataset" />}
+
         {/* Two Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_18rem] gap-6">
           {/* Left Column - Main Content */}
           <div className="min-w-0 space-y-6">
             {/* Section 1: Dataset Information */}
             <div className="bg-white rounded-lg border border-gray-200 p-8" data-testid="dataset-info">
-              <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A]">{dataset.title}</h1>
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A]">{dataset.title}</h1>
+                {dataset.archive && <ArchivedBadge testId="dataset-archived-badge" />}
+              </div>
               <p className="mt-3 text-base leading-relaxed text-gray-600">{dataset.definition}</p>
 
               {aliases.length > 0 && (
@@ -142,7 +150,10 @@ const DatasetDetail = ({ dataset }) => {
                             data-testid={`linked-element-${element.id}`}
                           >
                             <td className="px-6 py-4">
-                              <div className="font-medium text-[#1A1A1A]">{element.name}</div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-medium text-[#1A1A1A]">{element.name}</span>
+                                {element.archived && <ArchivedBadge testId={`linked-element-archived-${element.id}`} />}
+                              </div>
                             </td>
                             <td className="px-6 py-4">
                               <DefinitionCell definition={element.definition} />

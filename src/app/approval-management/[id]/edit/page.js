@@ -1,7 +1,13 @@
 import { redirect } from 'next/navigation';
 import { getFormOptions } from '@/modules/admin';
 import { getSubmissionForEdit } from '@/modules/approvals';
-import { getDataElementsForForm, getDivisions, getElementEditForm, getSubmissionForm } from '@/modules/business-metadata';
+import {
+  getArchivedElementNames,
+  getDataElementsForForm,
+  getDivisions,
+  getElementEditForm,
+  getSubmissionForm,
+} from '@/modules/business-metadata';
 import DataElementEdit from '@/modules/business-metadata/views/DataElementEdit';
 import MetadataSubmission from '@/modules/business-metadata/views/MetadataSubmission';
 import { getCurrentUser } from '@/app/currentUser';
@@ -44,6 +50,7 @@ export default async function EditSubmissionPage({ params }) {
   return (
     <MetadataSubmission
       existingElements={await getDataElementsForForm()}
+      archivedNames={await getArchivedElementNames()}
       divisions={await getDivisions()}
       options={await getFormOptions()}
       editing={editing}

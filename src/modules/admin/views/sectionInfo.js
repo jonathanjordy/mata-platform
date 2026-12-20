@@ -24,6 +24,17 @@ export const MANUAL_ENTRY_INFO = {
   description: 'Add a dataset or a data element straight to the Metadata Repository. It skips approval: everyone sees it at once, with you named as its submitter and approver. To add many, use Bulk Upload.',
 };
 
+export const EDIT_METADATA_INFO = {
+  title: 'Edit Metadata',
+  description: 'Change a dataset or a data element already in the Metadata Repository. It skips approval: everyone sees the change at once. The approval it had stays as it is, and you become its submitter.',
+};
+
+export const ARCHIVE_METADATA_INFO = {
+  title: 'Archive Metadata',
+  description:
+    'Take a dataset or a data element out of use, bring it back, or delete it for good. An archived record leaves the Metadata Repository, Search and every form, but its page still opens, marked Archived. It skips approval.',
+};
+
 // Every list people pick from in forms, with what it is for.
 export const LIST_INFO = {
   dataDomains: {

@@ -89,19 +89,27 @@ const EditChanges = ({ changes, status }) => {
   ];
   return (
     <Card title={status === 'approved' ? 'What Changed' : 'What Changes'} testId="edit-changes">
-      <p className="-mt-3 mb-6 text-sm text-gray-600" data-testid="edit-changes-note">
-        {status === 'approved' ? 'Approved: ' : 'Compared with '}
-        <Link
-          href={changes.href}
-          target="_blank"
-          className="inline-flex items-center gap-1 font-medium text-[#1A1A1A] underline decoration-[#A7D129] decoration-2 underline-offset-4"
-          data-testid="edit-changes-record-link"
-        >
-          {changes.name} in the repository
-          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-        </Link>
-        {words.note}
-      </p>
+      {changes.href ? (
+        <p className="-mt-3 mb-6 text-sm text-gray-600" data-testid="edit-changes-note">
+          {status === 'approved' ? 'Approved: ' : 'Compared with '}
+          <Link
+            href={changes.href}
+            target="_blank"
+            className="inline-flex items-center gap-1 font-medium text-[#1A1A1A] underline decoration-[#A7D129] decoration-2 underline-offset-4"
+            data-testid="edit-changes-record-link"
+          >
+            {changes.name} in the repository
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
+          {words.note}
+        </p>
+      ) : (
+        // PRD AP-54: the record was deleted since, so there is no page to open.
+        <p className="-mt-3 mb-6 text-sm text-gray-600" data-testid="edit-changes-note">
+          <span className="font-medium text-[#1A1A1A]">{changes.name}</span> has been deleted from the repository since.
+          These are the changes this ticket {status === 'approved' ? 'made' : 'proposed'}.
+        </p>
+      )}
       {changes.fields.length > 0 && (
         <ul className="border border-gray-200 rounded-lg divide-y divide-gray-200 overflow-hidden" data-testid="edit-change-list">
           {changes.fields.map(({ field, label, before, after }) => (
@@ -509,8 +517,8 @@ const ActionsMenu = ({ ticket, onRetract, onEdit, onArchive }) => {
 };
 
 /**
- * Asks before retracting or archiving. `confirm` is null while closed, else { title, description, warning, label,
- * run }. The warning, if any, says what can't be undone.
+ * Asks before retracting or archiving, and says when the ticket changed under a decision. `confirm` is null while
+ * closed, else { title, description, warning, label, cancelLabel, run }. The warning, if any, says what can't be undone.
  */
 const ConfirmDialog = ({ confirm, isBusy, onCancel }) => (
   <Dialog open={confirm !== null} onOpenChange={(isOpen) => !isOpen && onCancel()}>
@@ -526,7 +534,7 @@ const ConfirmDialog = ({ confirm, isBusy, onCancel }) => (
       )}
       <div className="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 mt-8">
         <Button variant="secondary" onClick={onCancel} data-testid="confirm-cancel-button">
-          Cancel
+          {confirm?.cancelLabel ?? 'Cancel'}
         </Button>
         <Button onClick={() => confirm?.run()} disabled={isBusy} data-testid="confirm-button">
           {confirm?.label}
@@ -604,6 +612,16 @@ const Notices = ({ ticket }) => {
       </Notice>
     );
   }
+  // PRD AP-54: a deleted record's tickets stay and still name it.
+  if (ticket.deletedRecords?.length) {
+    const names = ticket.deletedRecords;
+    notices.push(
+      <Notice key="record-deleted" testId="notice-record-deleted">
+        {names.length < 2 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`}{' '}
+        {names.length === 1 ? 'has' : 'have'} been deleted from the repository since. This ticket keeps what was sent.
+      </Notice>
+    );
+  }
   const halted = ['retracted', 'archived'].includes(ticket.status);
   if (halted) {
     // Nothing below applies while nobody can decide.
@@ -622,6 +640,19 @@ const Notices = ({ ticket }) => {
       <Notice key="rejected" tone="problem" testId="notice-rejected">
         {plural(rejected.length, 'item')} {rejected.length === 1 ? 'was' : 'were'} rejected. This ticket waits for{' '}
         {ticket.submittedBy} to fix {rejected.length === 1 ? 'it' : 'them'}. The other items carry on.
+      </Notice>
+    );
+  }
+  // AP-12: every data element is approved; they reach the repository with their dataset.
+  if (ticket.waitingForDataset) {
+    const datasetStopped = ['rejected', 'retracted'].includes(ticket.linked.status);
+    notices.push(
+      <Notice key="dataset" testId="notice-waiting-for-dataset">
+        Waiting for dataset approval. Every data element here is approved. They are added to the repository together
+        with their dataset, once <TicketLink id={ticket.linked.id} /> is approved
+        {datasetStopped
+          ? `. That ticket was ${ticket.linked.status}, so it waits for ${ticket.isSubmitter ? 'you' : ticket.submittedBy} to resubmit it.`
+          : '.'}
       </Notice>
     );
   }
@@ -679,7 +710,8 @@ const TicketDetail = ({
 
   const run = (work, success, where = 'items') =>
     startWork(async () => {
-      const { error } = await work();
+      const { error, code } = await work();
+      if (code === 'ticket_changed') return ticketChanged(error);
       setMessage(error ? { tone: 'problem', text: error, where } : { tone: 'success', text: success, where });
       setConfirm(null);
       if (!error) {
@@ -688,16 +720,34 @@ const TicketDetail = ({
       }
     });
 
+  // AP-31: the ticket was resubmitted after this page loaded, so nothing was decided. Say so, and offer a reload.
+  const ticketChanged = (text) => {
+    setReviewingId(null);
+    setMessage(null);
+    setConfirm({
+      title: 'This ticket has changed',
+      description: text,
+      label: 'Reload',
+      cancelLabel: 'Close',
+      run: () => {
+        setConfirm(null);
+        router.refresh();
+      },
+    });
+  };
+
   // AP-30, AP-32: the linked ticket goes along when it is still open.
   const linkedOpen = (statuses) => ticket.linked && statuses.includes(ticket.linked.status);
   const both = (statuses) => (linkedOpen(statuses) ? `${ticket.id} and ${ticket.linked.id}` : ticket.id);
+  // A data element ticket waiting for its dataset has nothing left to retract, so it stays as it is (AP-12).
+  const retractsLinked = linkedOpen(['waiting']) && !ticket.linked.waitingForDataset;
 
   const askRetract = () => {
-    const names = both(['waiting']);
+    const names = retractsLinked ? `${ticket.id} and ${ticket.linked.id}` : ticket.id;
     setConfirm({
       title: `Retract ${names}?`,
-      description: `${names} come${linkedOpen(['waiting']) ? '' : 's'} back to you and nobody can decide on ${
-        linkedOpen(['waiting']) ? 'them' : 'it'
+      description: `${names} come${retractsLinked ? '' : 's'} back to you and nobody can decide on ${
+        retractsLinked ? 'them' : 'it'
       } until you edit and resubmit.`,
       // AP-30: like a rejection, approvals stay for whatever the submitter leaves unchanged.
       warning:
@@ -736,16 +786,17 @@ const TicketDetail = ({
       </p>
     );
 
+  // AP-31: every decision names the revision this page shows, so the server refuses it if the ticket has moved on.
+  const decideOn = (items, decision, reason) =>
+    onDecide({ ticketId: ticket.id, revision: ticket.revision, itemIds: items.map(({ id }) => id), decision, reason });
+
   const approve = (items) =>
-    run(
-      () => onDecide({ ticketId: ticket.id, itemIds: items.map(({ id }) => id), decision: 'approved' }),
-      `You approved ${listOfNames(items.map(({ name }) => name))}.`
-    );
+    run(() => decideOn(items, 'approved'), `You approved ${listOfNames(items.map(({ name }) => name))}.`);
 
   const reject = (items, reason) => {
     setRejecting(null);
     run(
-      () => onDecide({ ticketId: ticket.id, itemIds: items.map(({ id }) => id), decision: 'rejected', reason }),
+      () => decideOn(items, 'rejected', reason),
       `You rejected ${listOfNames(items.map(({ name }) => name))}. ${ticket.submittedBy} can see your reason.`
     );
   };
@@ -774,7 +825,7 @@ const TicketDetail = ({
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <KindBadge kind={ticket.kind} />
-                  <StatusBadge status={ticket.status} />
+                  <StatusBadge status={ticket.status} waitingForDataset={ticket.waitingForDataset} />
                   {ticket.type === 'Edit' && (
                     <span
                       className="inline-block px-2 py-0.5 bg-white border border-gray-200 rounded text-xs font-medium text-gray-600"
@@ -810,9 +861,15 @@ const TicketDetail = ({
                     : `Approval of the dataset ${ticket.datasetName}, owned by ${ticket.datasetDivision}.`
                   : ticket.datasetName
                     ? `Approval of ${plural(ticket.itemCount, 'new data element')} for the dataset ${ticket.datasetName}.`
-                    : `Approval of changes to the data element ${ticket.elementName}${
-                        ticket.items[0] ? `, owned by ${ticket.items[0].division}` : ''
-                      }.`}
+                    : ticket.edit
+                      ? `Approval of changes to the data element ${ticket.elementName}${
+                          ticket.items[0] ? `, owned by ${ticket.items[0].division}` : ''
+                        }.`
+                      : ticket.itemCount === 1
+                        ? `Approval of the data element ${ticket.elementName}${
+                            ticket.items[0] ? `, owned by ${ticket.items[0].division}` : ''
+                          }.`
+                        : `Approval of ${plural(ticket.itemCount, 'new data element')}.`}
               </p>
               <div aria-live="polite">{messageView('header')}</div>
               <Notices ticket={ticket} />
@@ -908,6 +965,8 @@ const TicketDetail = ({
                         <div className="col-span-full row-start-2 md:col-span-1 md:row-start-auto">
                           {element.isNew ? (
                             <Progress progress={element.progress} />
+                          ) : element.deleted ? (
+                            <p className="text-sm text-gray-500">Deleted from the repository since</p>
                           ) : (
                             <p className="text-sm text-gray-500">From the repository, already approved</p>
                           )}
@@ -917,7 +976,7 @@ const TicketDetail = ({
                             ? newElements[element.elementId] && (
                                 <PeekButton element={newElements[element.elementId]} progress={element.progress} />
                               )
-                            : element.elementId && <RepositoryLink id={element.elementId} name={element.name} />}
+                            : element.elementId && !element.deleted && <RepositoryLink id={element.elementId} name={element.name} />}
                         </div>
                       </li>
                     ))}
@@ -937,7 +996,7 @@ const TicketDetail = ({
                 <KindBadge kind={ticket.kind} />
               </Field>
               <Field label="Status">
-                <StatusBadge status={ticket.status} />
+                <StatusBadge status={ticket.status} waitingForDataset={ticket.waitingForDataset} />
               </Field>
               <Field label="Linked Ticket">
                 {ticket.linked ? <TicketLink id={ticket.linked.id} testId="info-linked-link" /> : 'None'}

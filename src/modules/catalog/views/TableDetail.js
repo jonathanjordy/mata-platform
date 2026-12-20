@@ -9,6 +9,7 @@ import {
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Field from '@/components/Field';
 import FieldGroup from '@/components/FieldGroup';
+import UnderDevelopmentBadge from '@/components/UnderDevelopmentBadge';
 import LineageExplorer from './LineageExplorer';
 import { getTypeBadgeClass, pluralType } from './assetTypes';
 
@@ -411,6 +412,7 @@ const TableDetail = ({ asset }) => {
             <span className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${getTypeBadgeClass(asset.type)}`}>
               {asset.type}
             </span>
+            <UnderDevelopmentBadge testId="table-detail-under-development" />
           </div>
 
           {dataset && (

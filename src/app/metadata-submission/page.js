@@ -1,5 +1,5 @@
 import { canSubmitMetadata, getFormOptions } from '@/modules/admin';
-import { getDataElementsForForm, getDivisions, getDrafts } from '@/modules/business-metadata';
+import { getArchivedElementNames, getDataElementsForForm, getDivisions, getDrafts } from '@/modules/business-metadata';
 import EditUnavailable from '@/modules/business-metadata/views/EditUnavailable';
 import MetadataSubmission from '@/modules/business-metadata/views/MetadataSubmission';
 import { getCurrentUser } from '@/app/currentUser';
@@ -17,6 +17,7 @@ export default async function MetadataSubmissionPage() {
   return (
     <MetadataSubmission
       existingElements={await getDataElementsForForm()}
+      archivedNames={await getArchivedElementNames()}
       divisions={await getDivisions()}
       options={await getFormOptions()}
       onSubmit={submitMetadataForm}

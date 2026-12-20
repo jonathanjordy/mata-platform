@@ -13,13 +13,24 @@ import {
   createSubmissionTickets,
   getApprovalHistory,
   getOpenEdits,
+  getWaitingPicks,
   getSubmissionForEdit,
   resubmitElementEditTicket,
   resubmitSubmission,
 } from '@/modules/approvals';
 import { checkRows, readWorkbook, writeTemplate } from './bulkUpload';
 import { SHEETS } from './bulkUploadFormat';
-import { DATASET_FIELDS, ELEMENT_FIELDS, fieldChanges, isChanged, nameKey, pick, validateDataset, validateElement } from './submissionFields';
+import {
+  DATASET_FIELDS,
+  ELEMENT_FIELDS,
+  fieldChanges,
+  isChanged,
+  nameKey,
+  nameTakenMessage,
+  pick,
+  validateDataset,
+  validateElement,
+} from './submissionFields';
 
 // The Business Metadata module's public functions: the only way the rest of the app gets its data.
 
@@ -70,11 +81,13 @@ const ELEMENT_SELECT = (table) => `
     LEFT JOIN users st ON st.id = r.steward_id`;
 
 // A submission is an edit when it points at a repository record that was there before it was published. A new
-// record's first submission points at it too, once approved, but the record was made when it was published.
+// record's first submission points at it too, once approved, but the record was made when it was published. A deleted
+// record keeps its row (AP-54), so this holds for its tickets too.
 const IS_EDIT = (records, column) => `
   CASE WHEN r.${column} IS NULL THEN false
        WHEN r.published_at IS NULL THEN true
-       ELSE EXISTS (SELECT 1 FROM ${records} x WHERE x.id = r.${column} AND x.created_at < r.published_at) END AS is_edit`;
+       ELSE EXISTS (SELECT 1 FROM ${records} x WHERE x.id = r.${column} AND x.created_at < r.published_at)
+  END AS is_edit`;
 
 const DATASET_SUBMISSION_SELECT = DATASET_SELECT('dataset_submissions').replace(
   'SELECT r.*,',
@@ -117,18 +130,28 @@ const elementFields = (row) => ({
   slaRules: row.sla_rules ?? '',
 });
 
+/** `archived: true` on a repository record that is archived (AP-54), and nothing on an active one. */
+const archivedFlag = (row) => (row.status === 'archived' ? { archived: true } : {});
+
 /** A repository dataset as the pages show it. */
-const datasetRecord = (row) => ({ id: text(row.id), ...datasetFields(row), lastUpdated: shortDate(row.updated_at) });
+const datasetRecord = (row) => ({ id: text(row.id), ...datasetFields(row), lastUpdated: shortDate(row.updated_at), ...archivedFlag(row) });
 
 /** A repository data element as lists show it; its operational metadata and producer are shown apart. */
 const elementRecord = (row) => ({
   id: text(row.id),
   ...omit(elementFields(row), ['dataProducer', 'backupCriteria', 'restoreCriteria', 'logsCriteria', 'slaRules']),
   lastUpdated: shortDate(row.updated_at),
+  ...archivedFlag(row),
 });
 
 /** A repository data element with every field of the Add Metadata form, for Pick Existing and the edit form. */
-const elementForForm = (row) => ({ id: text(row.id), ...elementFields(row), dataSteward: row.steward, lastUpdated: shortDate(row.updated_at) });
+const elementForForm = (row) => ({
+  id: text(row.id),
+  ...elementFields(row),
+  dataSteward: row.steward,
+  lastUpdated: shortDate(row.updated_at),
+  ...archivedFlag(row),
+});
 
 const operationalOf = (row) => ({
   backupCriteria: row.backup_criteria ?? '',
@@ -137,10 +160,22 @@ const operationalOf = (row) => ({
   slaRules: row.sla_rules ?? '',
 });
 
-const datasetRows = (db, where = '', params = []) =>
-  db.query(`${DATASET_SELECT('datasets')} WHERE r.status = 'active' ${where} ORDER BY r.id`, params);
-const elementRows = (db, where = '', params = []) =>
-  db.query(`${ELEMENT_SELECT('data_elements')} WHERE r.status = 'active' ${where} ORDER BY r.id`, params);
+// Repository rows. Archived records (AP-54) are left out, as everywhere people browse and pick, unless `archived` is set.
+// Deleted ones are left out unless `deleted` is set too: they keep their row only so that their tickets still name them.
+const statusFilter = ({ archived = false, deleted = false }) =>
+  archived && deleted ? 'true' : archived ? `r.status <> 'deleted'` : `r.status = 'active'`;
+const datasetRows = (db, where = '', params = [], options = {}) =>
+  db.query(`${DATASET_SELECT('datasets')} WHERE ${statusFilter(options)} ${where} ORDER BY r.id`, params);
+const elementRows = (db, where = '', params = [], options = {}) =>
+  db.query(`${ELEMENT_SELECT('data_elements')} WHERE ${statusFilter(options)} ${where} ORDER BY r.id`, params);
+
+/** Who archived each of `rows` and when, by id: { [id]: { date, by } }. Active rows are left out. */
+const archivesOf = async (db, rows) => {
+  const archived = rows.filter((row) => row.status === 'archived');
+  const ids = [...new Set(archived.map((row) => row.archived_by_id).filter((id) => id != null))];
+  const names = new Map(ids.length ? (await db.query('SELECT id, name FROM users WHERE id = ANY($1::int[])', [ids])).map(({ id, name }) => [id, name]) : []);
+  return Object.fromEntries(archived.map((row) => [text(row.id), { date: shortDate(row.archived_at), by: names.get(row.archived_by_id) ?? null }]));
+};
 
 /** Each repository dataset's data elements, in order: { [dataset id]: [data element ids] }. */
 const linksOf = async (db, datasetIds) => {
@@ -156,8 +191,10 @@ const linksOf = async (db, datasetIds) => {
 
 /**
  * The governance panel of repository records (docs/ERD.md, Calculated or not stored): who first submitted each one and
- * when, from its oldest published submission, and who approved it and when, from its newest. `kind` is dataset or
- * data_element. Returns { [id]: governance }; a record without an approved submission gets empty fields.
+ * when, from its oldest published submission, and who approved it and when, from its newest one that went through
+ * approval. A platform administrator's direct edit in the Admin Panel (AP-53) has no ticket, so it leaves the approval
+ * as it was, but its editor becomes the submitter, with the edit's date; the latest such edit counts. `kind` is dataset
+ * or data_element. Returns { [id]: governance }; a record without an approved submission gets empty fields.
  */
 const governanceOf = async (db, kind, ids) => {
   const [table, column, subject] =
@@ -165,25 +202,32 @@ const governanceOf = async (db, kind, ids) => {
       ? ['dataset_submissions', 'dataset_id', 'dataset_submission']
       : ['data_element_submissions', 'data_element_id', 'data_element_submission'];
   const rows = await db.query(
-    `SELECT id, ${column} AS record_id FROM ${table}
-      WHERE published_at IS NOT NULL AND ${column} = ANY($1::int[]) ORDER BY published_at, id`,
+    `SELECT s.id, s.${column} AS record_id, s.edited_by_id, s.published_at, ed.name AS editor, dv.name AS editor_division
+       FROM ${table} s
+       LEFT JOIN users ed ON ed.id = s.edited_by_id
+       LEFT JOIN divisions dv ON dv.id = s.edited_by_division_id
+      WHERE s.published_at IS NOT NULL AND s.${column} = ANY($1::int[]) ORDER BY s.published_at, s.id`,
     [ids.map(Number)],
   );
-  const history = rows.length ? await getApprovalHistory(subject, rows.map(({ id }) => id)) : {};
+  const approved = rows.filter((row) => row.edited_by_id == null);
+  const history = approved.length ? await getApprovalHistory(subject, approved.map(({ id }) => id)) : {};
   const published = {};
-  for (const row of rows) (published[row.record_id] ??= []).push(row.id);
+  const edited = {};
+  for (const row of approved) (published[row.record_id] ??= []).push(row.id);
+  for (const row of rows) if (row.edited_by_id != null) edited[row.record_id] = row; // Oldest first, so the latest stays
 
   return Object.fromEntries(
     ids.map((id) => {
       const submissions = published[id] ?? [];
       const first = history[submissions[0]] ?? {};
       const last = history[submissions.at(-1)] ?? {};
+      const edit = edited[id];
       return [
         String(id),
         {
-          submittedBy: first.submittedBy ?? null,
-          submittedByDivision: first.submittedByDivision ?? null,
-          submittedDate: shortDate(first.submittedAt),
+          submittedBy: edit ? edit.editor : (first.submittedBy ?? null),
+          submittedByDivision: edit ? edit.editor_division : (first.submittedByDivision ?? null),
+          submittedDate: shortDate(edit ? edit.published_at : first.submittedAt),
           dataSteward: last.steward ?? null,
           dataOwnerName: last.owner ?? null,
           metadataSpecialist: last.specialist ?? null,
@@ -229,30 +273,44 @@ const checkCanSubmit = async (person) => {
   }
 };
 
-/** Refuses data elements picked from the repository that aren't in it any more (PRD 6.3). */
-const checkPicked = async (db, elements) => {
+/**
+ * Refuses data elements picked from the repository that aren't in it any more (PRD 6.3), or that are archived (AP-54).
+ * `keep` lists the ids of archived ones the dataset already has: a dataset keeps listing a data element that was
+ * archived after it was picked, but nothing can pick one that is archived.
+ */
+const checkPicked = async (db, elements, keep = []) => {
   const ids = elements.map(({ id }) => toId(id));
-  const found = new Set(
-    (await db.query(`SELECT id FROM data_elements WHERE status = 'active' AND id = ANY($1::int[])`, [ids.filter(Boolean)])).map(({ id }) => id),
+  const status = new Map(
+    (
+      await db.query(`SELECT id, status FROM data_elements WHERE status <> 'deleted' AND id = ANY($1::int[])`, [ids.filter(Boolean)])
+    ).map(({ id, status }) => [id, status]),
   );
-  const gone = elements.find((_, index) => !found.has(ids[index]));
-  if (gone) throw new Error(`${gone.name} is no longer available in the repository. Remove it from the dataset.`);
+  elements.forEach((element, index) => {
+    const found = status.get(ids[index]);
+    if (!found) throw new Error(`${element.name} is no longer available in the repository. Remove it from the dataset.`);
+    if (found === 'archived' && !keep.some((id) => toId(id) === ids[index])) {
+      throw new Error(`${element.name} is archived, so it can't be added to a dataset. Remove it, or ask a platform administrator to unarchive it.`);
+    }
+  });
 };
 
 /**
  * PRD AP-49: data element names are unique. Refuses a new or changed data element whose name a repository data element
- * already has (other than the ones in its `exclude`: the record it edits, or the one it became), or that another one
+ * already has, archived ones included (other than the ones in its `exclude`: the record it edits, or the one it became), or that another one
  * in the same form has. Each of `elements` is { name, exclude }. Data elements waiting in other submissions aren't
  * checked: the metadata specialist catches those, and the database refuses a second one when it is approved.
  */
 const checkNames = async (db, elements) => {
   const seen = new Set();
   for (const { name, exclude = [] } of elements) {
-    const rows = await db.query(`SELECT id, name FROM data_elements WHERE ${nameKeySql('name')} = ${nameKeySql('$1')}`, [name ?? '']);
+    // A deleted data element frees its name (AP-54).
+    const rows = await db.query(
+      `SELECT id, name, status FROM data_elements WHERE status <> 'deleted' AND ${nameKeySql('name')} = ${nameKeySql('$1')}`,
+      [name ?? ''],
+    );
     const taken = rows.find(({ id }) => !exclude.some((other) => String(other) === String(id)));
-    if (taken) {
-      throw new Error(`A data element called ${taken.name} is already in the repository. Pick it instead, or choose another name.`);
-    }
+    // An archived data element keeps its name (AP-54), but nobody can find it, so the message says why.
+    if (taken) throw new Error(nameTakenMessage({ name: taken.name, archived: taken.status === 'archived' }));
     const key = nameKey(name);
     if (seen.has(key)) throw new Error(`Two new data elements are called ${name.trim()}. Give each its own name.`);
     seen.add(key);
@@ -382,7 +440,7 @@ const saveDatasetForm = async (
 ) => {
   const picked = form.elements.filter((element) => !element.isCustom);
   const newElements = form.elements.filter((element) => element.isCustom);
-  await checkPicked(db, picked);
+  await checkPicked(db, picked, before?.elements?.map(({ id }) => id));
   await checkNames(db, newElements.map(({ name }) => ({ name })));
   // Check every owner before keeping anything, so a bad one keeps nothing.
   const datasetApprovers = approversOf(divisions, form.ownerDivision);
@@ -418,9 +476,17 @@ export async function getDataElements() {
   return (await elementRows(read)).map(elementRecord);
 }
 
-/** Every data element, with the same fields as a new one in the Add Metadata form. */
+/** Every data element, with the same fields as a new one in the Add Metadata form. Archived ones are left out. */
 export async function getDataElementsForForm() {
   return (await elementRows(read)).map(elementForForm);
+}
+
+/**
+ * The names of archived data elements, as [{ name, archived: true }]. A new data element can't take them (AP-49,
+ * AP-54), and forms say why, since nobody can find an archived one.
+ */
+export async function getArchivedElementNames() {
+  return (await query(`SELECT name FROM data_elements WHERE status = 'archived' ORDER BY name`)).map(({ name }) => ({ name, archived: true }));
 }
 
 /**
@@ -434,7 +500,8 @@ export async function getDivisions() {
 /**
  * How many records use each division and each list value, by id, for the Admin Panel: a value in use can only be
  * hidden (PRD AD-5). Counts datasets and data elements, in the repository and waiting for approval; a submission that
- * was approved is counted once, as the repository record it became.
+ * was approved is counted once, as the repository record it became. Archived and deleted records count too: they keep
+ * their row, and with it the value (AP-54).
  */
 export async function getUsage() {
   const sets = await query(
@@ -464,16 +531,21 @@ export async function getUsage() {
   };
 }
 
-/** A dataset with its aliases, governance and linked data elements, or null if there is none. */
+/**
+ * A dataset with its aliases, governance and linked data elements, or null if there is none. An archived dataset is
+ * found too (AP-54): its page still opens, and `archive` says when and by whom it was archived; it is null otherwise.
+ * Archived data elements stay in `linkedElements`, marked `archived`.
+ */
 export async function getDataset(id) {
   const datasetId = toId(id);
-  const [row] = datasetId ? await datasetRows(read, 'AND r.id = $1', [datasetId]) : [];
+  const [row] = datasetId ? await datasetRows(read, 'AND r.id = $1', [datasetId], { archived: true }) : [];
   if (!row) return null;
   const elementIds = (await linksOf(read, [datasetId]))[datasetId] ?? [];
-  const elements = (await elementRows(read, 'AND r.id = ANY($1::int[])', [elementIds.map(Number)])).map(elementRecord);
+  const elements = (await elementRows(read, 'AND r.id = ANY($1::int[])', [elementIds.map(Number)], { archived: true })).map(elementRecord);
 
   return {
     ...datasetRecord(row),
+    archive: (await archivesOf(read, [row]))[text(row.id)] ?? null,
     governance: (await governanceOf(read, 'dataset', [datasetId]))[datasetId],
     linkedElements: elementIds.map((elementId) => elements.find((element) => element.id === elementId)).filter(Boolean),
   };
@@ -481,19 +553,26 @@ export async function getDataset(id) {
 
 /**
  * A data element with the datasets it is part of, its operational metadata and governance, or null if there is none.
- * `usedInDatasets` is read from the datasets' own element lists, so it always matches their pages.
+ * `usedInDatasets` is read from the datasets' own element lists, so it always matches their pages. As with getDataset,
+ * an archived data element is found too, with `archive` set, and archived datasets are marked `archived`.
  */
 export async function getDataElement(id) {
   const elementId = toId(id);
-  const [row] = elementId ? await elementRows(read, 'AND r.id = $1', [elementId]) : [];
+  const [row] = elementId ? await elementRows(read, 'AND r.id = $1', [elementId], { archived: true }) : [];
   if (!row) return null;
-  const usedIn = await datasetRows(read, 'AND r.id IN (SELECT dataset_id FROM dataset_data_elements WHERE data_element_id = $1)', [elementId]);
+  const usedIn = await datasetRows(
+    read,
+    'AND r.id IN (SELECT dataset_id FROM dataset_data_elements WHERE data_element_id = $1)',
+    [elementId],
+    { archived: true },
+  );
 
   return {
     ...elementRecord(row),
+    archive: (await archivesOf(read, [row]))[text(row.id)] ?? null,
     usedInDatasets: usedIn.map((dataset) => {
-      const { id: datasetId, title, type, ownerDivision, confidentialityLevel } = datasetRecord(dataset);
-      return { id: datasetId, title, type, ownerDivision, confidentialityLevel };
+      const { id: datasetId, title, type, ownerDivision, confidentialityLevel, archived } = datasetRecord(dataset);
+      return { id: datasetId, title, type, ownerDivision, confidentialityLevel, ...(archived && { archived }) };
     }),
     operationalMetadata: operationalOf(row),
     governance: { ...(await governanceOf(read, 'data_element', [elementId]))[elementId], dataProducer: row.producer_division },
@@ -590,9 +669,9 @@ const checkFilledIn = (errors, name) => {
   if (problem) throw new Error(`${name?.trim() || 'This form'} isn't finished: ${problem}`);
 };
 
-/** PRD AP-51: refuses `person` unless they may add metadata without approval. */
-const checkCanAddDirectly = async (person) => {
-  if (!(await isPlatformAdministrator(person))) throw new Error('Only platform administrators can add metadata without approval.');
+/** PRD AP-51, AP-53: refuses `person` unless they may add or edit (`doing`) metadata without approval. */
+const checkCanAddDirectly = async (person, doing = 'add') => {
+  if (!(await isPlatformAdministrator(person))) throw new Error(`Only platform administrators can ${doing} metadata without approval.`);
 };
 
 /**
@@ -643,6 +722,290 @@ export async function addManualEntry({ kind, form }, person) {
   });
 }
 
+// ---------- Editing in the Admin Panel ----------
+
+// A platform administrator's direct edit of a repository record (PRD 6.8, AP-53). It is kept like any edit, as a version
+// pointing at the record it changes, so later edits compare against it (AP-46); but it has no ticket, so it is published
+// at once and names its editor (edited_by_id). The approval the record had stays as it was; the editor becomes its
+// submitter (governanceOf).
+
+/** The repository records an administrator can edit, by name, with the edits waiting for approval (see getOpenEdits). */
+export async function getRecordsToEdit(person) {
+  await checkCanAddDirectly(person, 'edit');
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const datasets = (await datasetRows(read)).map(datasetRecord);
+  const elements = (await elementRows(read)).map(elementRecord);
+  return {
+    datasets: datasets
+      .map(({ id, title, type, ownerDivision, confidentialityLevel, lastUpdated }) => ({
+        id, name: title, detail: type, owner: ownerDivision, confidentialityLevel, lastUpdated,
+      }))
+      .sort(byName),
+    elements: elements
+      .map(({ id, name, dataType, dataOwner, confidentialityLevel, lastUpdated }) => ({
+        id, name, detail: dataType, owner: dataOwner, confidentialityLevel, lastUpdated,
+      }))
+      .sort(byName),
+    openEdits: await getOpenEdits(),
+  };
+}
+
+/** Refuses an edit of a record whose changes are waiting for approval: approving them would undo this one (AP-44). */
+const checkNoEditWaiting = async (db, kind, id, name) => {
+  const ticketId = (await getOpenEdits(db))[kind][id];
+  if (ticketId) throw new Error(`${name} has changes waiting for approval in ${ticketId}. Edit it once that ticket is approved, archived or cancelled.`);
+};
+
+/** Inserts a version of a record made by a direct edit, not published yet. Returns its id. */
+const insertDirectEdit = async (db, table, columns, values, editOf, person) => {
+  const [{ division_id: divisionId } = {}] = await db.query('SELECT division_id FROM users WHERE id = $1', [toId(person)]);
+  const recordColumn = table === 'dataset_submissions' ? 'dataset_id' : 'data_element_id';
+  return insertRow(db, table, [...columns, recordColumn, 'edited_by_id', 'edited_by_division_id'], [
+    ...values, editOf, toId(person), divisionId ?? null,
+  ]);
+};
+
+/**
+ * Saves a platform administrator's changes to a repository record straight away, without approval (PRD 6.8, AP-53).
+ * `kind` is dataset, `form` being the Add Metadata form with its data elements, or data_element, `form` being one data
+ * element; `id` is the repository record's. The checks are those of Add Metadata. A dataset can gain new data elements:
+ * they are added as Manual Entry adds them (AP-51), with tickets approved from the start. Returns { id, ticketIds }.
+ */
+export async function saveDirectEdit({ kind, id, form }, person) {
+  await checkCanAddDirectly(person, 'edit');
+  if (!['dataset', 'data_element'].includes(kind)) throw new Error('Choose a dataset or a data element to edit.');
+  const divisions = await getAllDivisions();
+
+  return transaction(async (db) => {
+    await lockFor(db, LOCK);
+    const [{ at }] = await db.query('SELECT now() AS at');
+    const ids = await listIds(db);
+
+    if (kind === 'data_element') {
+      const [row] = toId(id) ? await elementRows(db, 'AND r.id = $1', [toId(id)]) : [];
+      if (!row) throw new Error('This data element is no longer in the repository.');
+      await checkNoEditWaiting(db, kind, text(row.id), row.name);
+      checkFilledIn(validateElement(form), form.name);
+      const before = elementForm(elementForForm(row));
+      if (!isChanged(before, form, ELEMENT_FIELDS)) throw new Error('Nothing has changed yet. Change something before saving.');
+      await checkNames(db, [{ name: form.name, exclude: [row.id] }]);
+
+      const values = elementValues(form, ids, approversOf(divisions, form.dataOwner), producerOf(divisions, form.dataProducer), before);
+      const versionId = await insertDirectEdit(db, 'data_element_submissions', ELEMENT_COLUMNS, values, row.id, person);
+      await publishElement(db, versionId, row.id, at);
+      return { id: text(row.id), ticketIds: [] };
+    }
+
+    const [row] = toId(id) ? await datasetRows(db, 'AND r.id = $1', [toId(id)]) : [];
+    if (!row) throw new Error('This dataset is no longer in the repository.');
+    await checkNoEditWaiting(db, kind, text(row.id), row.title);
+    checkFilledIn(validateDataset(form), form.title);
+    if (form.elements.length === 0) throw new Error('A dataset needs at least one data element.');
+    const picked = form.elements.filter(({ isCustom }) => !isCustom);
+    const newElements = form.elements.filter(({ isCustom }) => isCustom);
+    newElements.forEach((element) => checkFilledIn(validateElement(element), element.name));
+    const before = await datasetForm(db, row);
+    const listOf = (elements) => elements.map((element) => (element.isCustom ? `new:${element.name}` : element.id)).join();
+    if (!isChanged(before, form, DATASET_FIELDS) && listOf(before.elements) === listOf(form.elements)) {
+      throw new Error('Nothing has changed yet. Change something before saving.');
+    }
+    await checkPicked(db, picked, before.elements.map(({ id }) => id));
+    await checkNames(db, newElements.map(({ name }) => ({ name })));
+    // Check every owner before saving anything, so a bad one saves nothing.
+    const approvers = approversOf(divisions, form.ownerDivision);
+    newElements.forEach(({ dataOwner }) => approversOf(divisions, dataOwner));
+
+    // New data elements first, so the dataset can list them as the repository records they became.
+    const became = new Map();
+    let ticketIds = [];
+    if (newElements.length) {
+      const saved = [];
+      for (const element of newElements) saved.push(await saveNewElement(db, element, { ids, divisions }));
+      ticketIds = await addDirectly(db, (openTickets) => openTickets({ submittedBy: person, newElements: saved }));
+      const rows = await db.query('SELECT id, data_element_id FROM data_element_submissions WHERE id = ANY($1::int[])', [
+        saved.map(({ submissionId }) => submissionId),
+      ]);
+      newElements.forEach((element, index) => {
+        became.set(element, rows.find((published) => published.id === saved[index].submissionId).data_element_id);
+      });
+    }
+
+    const versionId = await insertDirectEdit(db, 'dataset_submissions', DATASET_COLUMNS, datasetValues(form, ids, approvers, before), row.id, person);
+    await saveDatasetElements(
+      db,
+      versionId,
+      form.elements.map((element) => ({ elementId: element.isCustom ? became.get(element) : element.id })),
+    );
+    await publishDataset(db, versionId, row.id, at);
+    return { id: text(row.id), ticketIds };
+  });
+}
+
+// ---------- Archiving in the Admin Panel ----------
+
+// A platform administrator takes a repository record out of use (PRD 6.8, AP-54): an archived record stays in its table
+// with status archived, so its links, history and name stay, but nobody browses, searches, picks or edits it. It can be
+// brought back, or deleted for good. A deleted record keeps its row too, with status deleted, so the tickets that name
+// it still read, but nothing shows it any more and a data element's name is free again.
+
+const KINDS = {
+  dataset: { table: 'datasets', noun: 'dataset' },
+  data_element: { table: 'data_elements', noun: 'data element' },
+};
+
+/** PRD AP-54: refuses `person` unless they may archive, unarchive and delete repository records. */
+const checkCanArchive = async (person) => {
+  if (!(await isPlatformAdministrator(person))) throw new Error('Only platform administrators can archive, unarchive or delete metadata.');
+};
+
+/** The kind of record `kind` names, or an error. */
+const kindNamed = (kind) => {
+  if (!KINDS[kind]) throw new Error('Choose a dataset or a data element.');
+  return KINDS[kind];
+};
+
+/** Repository record `id` of `kind`, archived or not, or null. */
+const anyRecord = async (db, kind, id) => {
+  if (!toId(id)) return null;
+  const rows = kind === 'dataset' ? datasetRows : elementRows;
+  const [row] = await rows(db, 'AND r.id = $1', [toId(id)], { archived: true });
+  return row ?? null;
+};
+
+/** The repository record a change of status is about, locked for it, or an error saying it is gone. */
+const recordToChange = async (db, kind, id) => {
+  const { noun } = kindNamed(kind);
+  const row = await anyRecord(db, kind, id);
+  if (!row) throw new Error(`This ${noun} is no longer in the repository. Reload the page to see the list as it is now.`);
+  return { ...row, name: row.title ?? row.name };
+};
+
+/**
+ * Every repository record, archived ones included, for the Admin Panel's Archive Metadata section: { datasets,
+ * elements, openEdits, waitingPicks }. Each record is { id, name, detail, owner, confidentialityLevel, lastUpdated,
+ * archive }, `archive` being { date, by } or null. A dataset adds `elementCount`; a data element adds `usedIn`, the
+ * datasets that list it, as [{ id, name, archived, onlyElement }], `onlyElement` being set when it is the only one they
+ * list. `openEdits` is as getOpenEdits gives it, and `waitingPicks` the data elements a waiting ticket lists, with the
+ * ticket's id (see getWaitingPicks).
+ */
+export async function getRecordsToArchive(person) {
+  await checkCanArchive(person);
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  const datasetRowsAll = await datasetRows(read, '', [], { archived: true });
+  const elementRowsAll = await elementRows(read, '', [], { archived: true });
+  const archives = await archivesOf(read, datasetRowsAll);
+  const elementArchives = await archivesOf(read, elementRowsAll);
+  const links = await linksOf(read);
+  const datasets = datasetRowsAll.map(datasetRecord);
+
+  return {
+    datasets: datasets
+      .map(({ id, title, type, ownerDivision, confidentialityLevel, lastUpdated }) => ({
+        id, name: title, detail: type, owner: ownerDivision, confidentialityLevel, lastUpdated,
+        archive: archives[id] ?? null,
+        elementCount: links[id]?.length ?? 0,
+      }))
+      .sort(byName),
+    elements: elementRowsAll
+      .map(elementRecord)
+      .map(({ id, name, dataType, dataOwner, confidentialityLevel, lastUpdated }) => ({
+        id, name, detail: dataType, owner: dataOwner, confidentialityLevel, lastUpdated,
+        archive: elementArchives[id] ?? null,
+        usedIn: datasets
+          .filter((dataset) => links[dataset.id]?.includes(id))
+          .map((dataset) => ({
+            id: dataset.id,
+            name: dataset.title,
+            ...(dataset.archived && { archived: true }),
+            ...(links[dataset.id].length === 1 && { onlyElement: true }),
+          })),
+      }))
+      .sort(byName),
+    openEdits: await getOpenEdits(),
+    waitingPicks: await getWaitingPicks(),
+  };
+}
+
+/**
+ * Archives repository record `id` of `kind` (dataset or data_element) as `person`, a platform administrator (AP-54). It
+ * leaves the repository, Search and every picker, but its page still opens, marked archived. A dataset's data elements
+ * stay as they are; datasets that list an archived data element keep it, marked archived. A record with an edit waiting
+ * for approval can't be archived until that ticket is concluded (AP-44). Returns { id, name }.
+ */
+export async function archiveRecord({ kind, id }, person) {
+  await checkCanArchive(person);
+  const { table } = kindNamed(kind);
+  return transaction(async (db) => {
+    await lockFor(db, LOCK);
+    const row = await recordToChange(db, kind, id);
+    if (row.status === 'archived') throw new Error(`${row.name} is already archived.`);
+    const ticketId = (await getOpenEdits(db))[kind][text(row.id)];
+    if (ticketId) {
+      throw new Error(`${row.name} has changes waiting for approval in ${ticketId}. Archive it once that ticket is approved, archived or cancelled.`);
+    }
+    await db.query(`UPDATE ${table} SET status = 'archived', archived_at = now(), archived_by_id = $2 WHERE id = $1`, [row.id, toId(person)]);
+    return { id: text(row.id), name: row.name };
+  });
+}
+
+/** Brings archived record `id` of `kind` back into use, as it was before (AP-54). Returns { id, name }. */
+export async function unarchiveRecord({ kind, id }, person) {
+  await checkCanArchive(person);
+  const { table } = kindNamed(kind);
+  return transaction(async (db) => {
+    await lockFor(db, LOCK);
+    const row = await recordToChange(db, kind, id);
+    if (row.status !== 'archived') throw new Error(`${row.name} isn't archived.`);
+    await db.query(`UPDATE ${table} SET status = 'active', archived_at = NULL, archived_by_id = NULL WHERE id = $1`, [row.id]);
+    return { id: text(row.id), name: row.name };
+  });
+}
+
+/**
+ * Deletes archived record `id` of `kind` for good, as `person` (AP-54). Only an archived record can be deleted, and
+ * `confirmName` must be its full name. Deleting a dataset leaves its data elements in the repository; deleting a data
+ * element takes it out of every dataset that lists it. A data element that a ticket waiting for approval lists can't be
+ * deleted, since approving that ticket links it. The record keeps its row, with status deleted, so its tickets and
+ * submissions still name it, and a deleted data element's name is free again (AP-49). A deleted dataset keeps its own
+ * data element list, which nothing shows. `unlinkFromCatalog({ kind, id }, db)` is the Catalog function that drops the catalog's links to it,
+ * in this transaction. Returns { name, emptied }, `emptied` being the titles of datasets left with no data element.
+ */
+export async function deleteArchivedRecord({ kind, id, confirmName }, person, unlinkFromCatalog) {
+  await checkCanArchive(person);
+  const { table, noun } = kindNamed(kind);
+  return transaction(async (db) => {
+    await lockFor(db, LOCK);
+    const row = await recordToChange(db, kind, id);
+    if (row.status !== 'archived') throw new Error(`Archive ${row.name} before deleting it for good.`);
+    if (String(confirmName ?? '').trim() !== row.name.trim()) {
+      throw new Error(`Type the full name of the ${noun}, ${row.name}, to delete it.`);
+    }
+
+    let emptied = [];
+    if (kind === 'data_element') {
+      const ticketId = (await getWaitingPicks(db))[text(row.id)];
+      if (ticketId) {
+        throw new Error(`${row.name} is in ${ticketId}, which is waiting for approval: approving it adds ${row.name} to a dataset. Delete it once that ticket is concluded.`);
+      }
+      emptied = (
+        await db.query(
+          `SELECT d.title FROM datasets d
+            WHERE d.status <> 'deleted' AND d.id IN (SELECT dataset_id FROM dataset_data_elements WHERE data_element_id = $1)
+              AND (SELECT count(*) FROM dataset_data_elements l WHERE l.dataset_id = d.id) = 1
+            ORDER BY d.title`,
+          [row.id],
+        )
+      ).map(({ title }) => title);
+    }
+
+    await unlinkFromCatalog?.({ kind, id: row.id }, db);
+    // A deleted data element is taken out of every dataset that lists it (AP-54).
+    if (kind === 'data_element') await db.query('DELETE FROM dataset_data_elements WHERE data_element_id = $1', [row.id]);
+    await db.query(`UPDATE ${table} SET status = 'deleted', deleted_at = now(), deleted_by_id = $2 WHERE id = $1`, [row.id, toId(person)]);
+    return { name: row.name, emptied };
+  });
+}
+
 // ---------- Bulk upload ----------
 
 // Manual Entry for many records at once, from an Excel file (PRD 6.8). The file is read and checked twice: for the
@@ -663,8 +1026,13 @@ const openUpload = async (data) => {
   const offered = { options: await getFormOptions(), divisions: await getDivisions() };
   const check = async (db) => {
     const repository = {
-      elements: (await db.query('SELECT id, name FROM data_elements')).map(({ id, name }) => ({ id: text(id), name })),
+      elements: (await db.query(`SELECT id, name, status FROM data_elements WHERE status <> 'deleted'`)).map(({ id, name, status }) => ({
+        id: text(id),
+        name,
+        ...(status === 'archived' && { archived: true }),
+      })),
       datasetTitles: (await db.query(`SELECT title FROM datasets WHERE status = 'active'`)).map(({ title }) => title),
+      archivedTitles: (await db.query(`SELECT title FROM datasets WHERE status = 'archived'`)).map(({ title }) => title),
     };
     return checkRows(sheets, { ...offered, repository });
   };
@@ -772,7 +1140,11 @@ const elementSubmissionForms = async (db, ids) => {
 export async function getSubmissionForm({ datasetId, elements }) {
   const dataset = await datasetSubmissionForm(read, datasetId);
   if (!dataset) return null;
-  const repository = await getDataElementsForForm();
+  // A picked data element archived or deleted since is kept, but marked unavailable, so the form asks to remove it
+  // (AP-54) instead of dropping it unsaid. A deleted one keeps its row, so it is still named.
+  const repository = (await elementRows(read, '', [], { archived: true, deleted: true })).map((row) =>
+    row.status === 'active' ? elementForForm(row) : { ...elementForForm(row), unavailable: true },
+  );
   const submitted = await elementSubmissionForms(read, elements.filter(({ isNew }) => isNew).map(({ id }) => id));
   return {
     ...pick(dataset, DATASET_FIELDS),
@@ -860,6 +1232,7 @@ export async function getNameClashes(ids) {
     `SELECT s.id, d.name AS taken
        FROM data_element_submissions s
        JOIN data_elements d ON ${nameKeySql('d.name')} = ${nameKeySql('s.name')} AND d.id IS DISTINCT FROM s.data_element_id
+                            AND d.status <> 'deleted'
       WHERE s.id = ANY($1::int[]) AND s.published_at IS NULL`,
     [ids.map(toId).filter(Boolean)],
   );
@@ -893,10 +1266,13 @@ export async function getSubmittedDataset(id) {
 // An edit is kept like a submission, as a proposed version pointing at the repository record it changes, and goes
 // through approval in an Edit ticket. The repository record stays as it is until then.
 
-/** A repository dataset as the Add Metadata form holds it, with its data elements in order. */
+/**
+ * A repository dataset as the Add Metadata form holds it, with its data elements in order. Archived ones stay, marked
+ * `archived`: the dataset still lists them (AP-54).
+ */
 const datasetForm = async (db, row) => {
   const elementIds = (await linksOf(db, [row.id]))[row.id] ?? [];
-  const elements = (await elementRows(db, 'AND r.id = ANY($1::int[])', [elementIds.map(Number)])).map(elementForForm);
+  const elements = (await elementRows(db, 'AND r.id = ANY($1::int[])', [elementIds.map(Number)], { archived: true })).map(elementForForm);
   return {
     ...datasetFields(row),
     elements: elementIds.map((elementId) => elements.find((element) => element.id === elementId)).filter(Boolean),
@@ -968,14 +1344,14 @@ export async function getDataElementForEdit(id) {
   const [row] = elementId ? await elementRows(read, 'AND r.id = $1', [elementId]) : [];
   if (!row) return null;
   const usedIn = await datasetRows(read, 'AND r.id IN (SELECT dataset_id FROM dataset_data_elements WHERE data_element_id = $1)', [elementId]);
-  const others = await query('SELECT name FROM data_elements WHERE id <> $1 ORDER BY name', [elementId]);
+  const others = await query(`SELECT name, status FROM data_elements WHERE id <> $1 AND status <> 'deleted' ORDER BY name`, [elementId]);
   return {
     id: text(row.id),
     name: row.name,
     form: elementForm(elementForForm(row)),
     usedInDatasets: usedIn.map(({ id: datasetId, title }) => ({ id: text(datasetId), name: title })),
-    // PRD AP-49: names it can't take, for the form to warn about before sending.
-    takenNames: others.map(({ name }) => name),
+    // PRD AP-49: names it can't take, for the form to warn about before sending. Archived ones say so (AP-54).
+    takenNames: others.map(({ name, status }) => (status === 'archived' ? { name, archived: true } : name)),
   };
 }
 
@@ -1065,12 +1441,16 @@ const submittedDatasetElements = async (db, submissionId) =>
  * What an Edit ticket changes, for its approvers (PRD 6.2). `edit` is the ticket's { kind, of, recordId }, and
  * `elements` a dataset ticket's data elements as { name, elementId, isNew }. Returns { name, href, fields, added,
  * removed }: each changed field as { label, before, after }, and for a dataset the names of the data elements it gains
- * and loses. Null if either version is gone. Once the edit is approved, the repository holds the change, so it is
+ * and loses; `href` is null once the record is deleted. Null if either version is gone. Once the edit is approved, the repository holds the change, so it is
  * compared with the version it replaced: the record's published submission before it (AP-46).
  */
 export async function getEditChanges(edit, elements = []) {
+  // The record is read whatever its status: an Edit ticket still shows its changes once the record is archived or
+  // deleted (AP-54). A deleted one has no page to link to.
+  const anyStatus = { archived: true, deleted: true };
+  const hrefOf = (row, path) => (row.status === 'deleted' ? null : `/repository/${path}/${row.id}`);
   if (edit.kind === 'dataset') {
-    const [row] = toId(edit.of) ? await datasetRows(read, 'AND r.id = $1', [toId(edit.of)]) : [];
+    const [row] = toId(edit.of) ? await datasetRows(read, 'AND r.id = $1', [toId(edit.of)], anyStatus) : [];
     const proposed = await datasetSubmissionForm(read, edit.recordId);
     if (!row || !proposed) return null;
     let before;
@@ -1086,14 +1466,14 @@ export async function getEditChanges(edit, elements = []) {
     const kept = elements.filter(({ isNew }) => !isNew).map(({ elementId }) => elementId);
     return {
       name: row.title, // As the repository has it now: after approval, the changed one
-      href: `/repository/dataset/${row.id}`,
+      href: hrefOf(row, 'dataset'),
       fields: fieldChanges(before, proposed, DATASET_FIELDS),
       added: elements.filter(({ isNew, elementId }) => isNew || !before.elements.some(({ id }) => id === elementId)).map(({ name }) => name),
       removed: before.elements.filter(({ id }) => !kept.includes(id)).map(({ name }) => name),
     };
   }
 
-  const [row] = toId(edit.of) ? await elementRows(read, 'AND r.id = $1', [toId(edit.of)]) : [];
+  const [row] = toId(edit.of) ? await elementRows(read, 'AND r.id = $1', [toId(edit.of)], anyStatus) : [];
   const proposed = (await elementSubmissionForms(read, [edit.recordId]))[edit.recordId];
   if (!row || !proposed) return null;
   let before;
@@ -1106,7 +1486,7 @@ export async function getEditChanges(edit, elements = []) {
   }
   return {
     name: row.name,
-    href: `/repository/element/${row.id}`,
+    href: hrefOf(row, 'element'),
     fields: fieldChanges(before ?? elementForm(elementForForm(row)), proposed, ELEMENT_FIELDS),
     added: [],
     removed: [],

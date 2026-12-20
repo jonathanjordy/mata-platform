@@ -330,12 +330,14 @@ const problemsOf = (key, errors) =>
  * Each dataset is { row, form, problems, notes }, its `form.elements` being [{ name, isNew, id }]: `isNew` ones have a
  * row of their own in the file, the others are in the repository, with their `id`. Each data element is { row, form,
  * problems, notes, usedIn }, `usedIn` being the titles of the file's datasets that list it. `notes` are things to look
- * at that don't stop the upload. `repository` is { elements: [{ id, name }], datasetTitles }.
+ * at that don't stop the upload. `repository` is { elements: [{ id, name, archived }], datasetTitles, archivedTitles }:
+ * an archived data element keeps its name but can't be listed (AP-54), and archived titles are only pointed out.
  */
 export function checkRows(sheets, { options, divisions, repository }) {
   const lists = listsOf(options, divisions);
   const inRepository = new Map(repository.elements.map((element) => [nameKey(element.name), element]));
   const titles = new Set(repository.datasetTitles.map(nameKey));
+  const archivedTitles = new Set((repository.archivedTitles ?? []).map(nameKey));
 
   const newElements = new Map(); // Name key → the first row with that name
   const elements = sheets.elements.rows.map(({ row, cells }) => {
@@ -343,7 +345,9 @@ export function checkRows(sheets, { options, divisions, repository }) {
     const key = nameKey(form.name);
     const first = newElements.get(key);
     const all = { ...validateElement(form), ...errors };
-    if (key && inRepository.has(key)) {
+    if (key && inRepository.get(key)?.archived) {
+      all.name = `A data element called ${inRepository.get(key).name} is already in the repository, but it is archived. Unarchive it in Archive Metadata, or choose another name.`;
+    } else if (key && inRepository.has(key)) {
       all.name = `A data element called ${inRepository.get(key).name} is already in the repository. Remove this row: datasets can still list it by name.`;
     } else if (key && first) {
       all.name = `Row ${first.row} has the same name. Give each data element its own name, or remove one row.`;
@@ -359,8 +363,10 @@ export function checkRows(sheets, { options, divisions, repository }) {
     const all = { ...validateDataset(form), ...errors };
 
     const unknown = [];
+    const archived = [];
     form.elements = form.elements.map((name) => {
       const existing = inRepository.get(nameKey(name));
+      if (existing?.archived) archived.push(existing.name);
       if (existing) return { name: existing.name, isNew: false, id: existing.id };
       const created = newElements.get(nameKey(name));
       if (!created) {
@@ -371,7 +377,9 @@ export function checkRows(sheets, { options, divisions, repository }) {
       return { name: created.form.name, isNew: true };
     });
     if (form.elements.length === 0) all.elements = 'List at least one data element.';
-    else if (unknown.length) {
+    else if (archived.length) {
+      all.elements = `${archived.map((name) => `“${name}”`).join(', ')} ${archived.length === 1 ? 'is' : 'are'} archived, so no dataset can list ${archived.length === 1 ? 'it' : 'them'}. Unarchive ${archived.length === 1 ? 'it' : 'them'} in Archive Metadata, or take ${archived.length === 1 ? 'it' : 'them'} out of this dataset.`;
+    } else if (unknown.length) {
       const commas = unknown.some((name) => name.includes(',')) ? ' Separate names with semicolons, not commas.' : '';
       all.elements = `${unknown.map((name) => `“${name}”`).join(', ')} ${unknown.length === 1 ? 'is' : 'are'} neither on the ${SHEETS.elements} sheet nor in the repository. Add a row for ${unknown.length === 1 ? 'it' : 'each'}, or fix the name.${commas}`;
     }
@@ -380,6 +388,7 @@ export function checkRows(sheets, { options, divisions, repository }) {
     const notes = [];
     const key = nameKey(form.title);
     if (key && titles.has(key)) notes.push('A dataset with this title is already in the repository. This adds another one.');
+    else if (key && archivedTitles.has(key)) notes.push('An archived dataset has this title. This adds another one.');
     else if (key && seenTitles.has(key)) notes.push(`Row ${seenTitles.get(key)} has the same title. Both are added.`);
     if (key && !seenTitles.has(key)) seenTitles.set(key, row);
     return { row, form, problems: problemsOf('datasets', all), notes };

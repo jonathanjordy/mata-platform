@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Search, Filter, ArrowUpDown, ShoppingCart, Eye, ChevronDown, Plus, Check } from 'lucide-react';
+import UnderDevelopmentBadge from '@/components/UnderDevelopmentBadge';
 
 const getTypeBadgeClass = (type) => {
   switch (type) {
@@ -59,7 +60,10 @@ const DataMarketplace = ({ listings }) => {
         {/* Header Row */}
         <div className="flex items-start justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A] mb-2">Data Marketplace</h1>
+            <div className="flex flex-wrap items-center gap-3 mb-2">
+              <h1 className="text-3xl font-semibold tracking-tight text-[#1A1A1A]">Data Marketplace</h1>
+              <UnderDevelopmentBadge testId="marketplace-under-development" />
+            </div>
             <p className="text-gray-500">Discover and request datasets from across the organization</p>
           </div>
           <div className="relative">

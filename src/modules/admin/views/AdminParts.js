@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronDown, CircleAlert, CircleCheck, Info, ListFilter, MoreHorizontal, Search } from 'lucide-react';
+import { ChevronDown, CircleAlert, CircleCheck, Info, ListFilter, Search } from 'lucide-react';
 import Button from '@/components/Button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -247,45 +247,8 @@ export const IconButton = ({ icon: Icon, label, onClick, disabled, testId }) => 
   </button>
 );
 
-/** A row's other actions, each with a line on what it does: [{ id, label, hint, icon, onSelect, disabled }]. */
-export const RowMenu = ({ label, actions, testId }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="p-3 rounded-lg text-gray-500 hover:text-[#1A1A1A] hover:bg-gray-50 transition-colors"
-          aria-label={label}
-          data-testid={testId}
-        >
-          <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 p-1 bg-white border-gray-200 rounded-lg" data-testid={`${testId}-menu`}>
-        {actions.map(({ id, label: actionLabel, hint, icon: Icon, onSelect, disabled }) => (
-          <button
-            key={id}
-            type="button"
-            disabled={disabled}
-            onClick={() => {
-              setOpen(false);
-              onSelect();
-            }}
-            className="flex items-start gap-3 w-full px-3 py-3 rounded-md text-left hover:bg-gray-50 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
-            data-testid={`${testId}-${id}`}
-          >
-            <Icon className={`w-5 h-5 mt-0.5 shrink-0 ${disabled ? 'text-gray-300' : 'text-gray-500'}`} aria-hidden="true" />
-            <span>
-              <span className={`block text-sm font-medium ${disabled ? 'text-gray-500' : 'text-[#1A1A1A]'}`}>{actionLabel}</span>
-              <span className="block text-xs text-gray-500">{hint}</span>
-            </span>
-          </button>
-        ))}
-      </PopoverContent>
-    </Popover>
-  );
-};
+// A row's other actions behind a three-dot button. Shared, since the Archive Metadata section uses it too.
+export { default as RowMenu } from '@/components/RowMenu';
 
 /** A form in a pop-up. Its title stays at the top and its actions at the bottom while the fields scroll. */
 export const FormDialog = ({ open, title, description, error, isBusy, submitLabel, onCancel, onSubmit, testId, children }) => (

@@ -7,22 +7,29 @@ import ElementsTable from './ElementsTable';
 // The parts of a dataset form, shared by Add Metadata (and its edits) and Manual Entry, so both ask for the same
 // things and check them the same way.
 
-/** The names a new data element can't take (PRD AP-49): every other data element in the repository and in the form. */
-export const takenNamesFor = (id, form, existingElements) =>
-  [...existingElements, ...form.elements.filter((element) => element.isCustom)]
+/**
+ * The names a new data element can't take (PRD AP-49): every other data element in the repository and in the form, and
+ * `archivedNames`, archived ones as getArchivedElementNames gives them (AP-54), so the message can say they're archived.
+ */
+export const takenNamesFor = (id, form, existingElements, archivedNames = []) => [
+  ...[...existingElements, ...form.elements.filter((element) => element.isCustom)]
     .filter((element) => element.id !== id)
-    .map(({ name }) => name);
+    .map(({ name }) => name),
+  ...archivedNames,
+];
 
 /** The problem with the dataset's data elements, as { elements: message }, or {}. */
-export const validateDatasetElements = (form, existingElements = []) => {
+export const validateDatasetElements = (form, existingElements = [], archivedNames = []) => {
   const unavailable = form.elements.find((element) => element.unavailable);
   const unfinished = form.elements.find(
     (element) =>
       element.isCustom &&
-      Object.keys(validateElement(element, takenNamesFor(element.id, form, existingElements))).length > 0
+      Object.keys(validateElement(element, takenNamesFor(element.id, form, existingElements, archivedNames))).length > 0
   );
   if (form.elements.length === 0) return { elements: 'Add at least one data element to continue.' };
-  if (unavailable) return { elements: `${unavailable.name} is no longer available. Remove it to continue.` };
+  if (unavailable) {
+    return { elements: `${unavailable.name} ${unavailable.archived ? 'is archived' : 'is no longer available'}. Remove it to continue.` };
+  }
   if (unfinished) return { elements: `${unfinished.name} needs fixing. Edit it to see what is missing.` };
   return {};
 };

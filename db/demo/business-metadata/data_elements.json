@@ -385,8 +385,8 @@
     "logs_criteria": "Every change logged with user and timestamp, kept for 1 year",
     "sla_rules": "Available by 07:00 WIB every business day",
     "status": "active",
-    "created_at": "2026-11-10T11:15:00+07:00",
-    "updated_at": "2026-11-10T11:15:00+07:00"
+    "created_at": "2026-11-10T11:20:00+07:00",
+    "updated_at": "2026-11-10T11:20:00+07:00"
   },
   {
     "$key": "element:outstanding-loan-exposure",
@@ -414,7 +414,7 @@
     "logs_criteria": "Every change logged with user and timestamp, kept for 1 year",
     "sla_rules": "Available by 07:00 WIB every business day",
     "status": "active",
-    "created_at": "2026-11-10T11:15:00+07:00",
-    "updated_at": "2026-11-10T11:15:00+07:00"
+    "created_at": "2026-11-10T11:20:00+07:00",
+    "updated_at": "2026-11-10T11:20:00+07:00"
   }
 ]

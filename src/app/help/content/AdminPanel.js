@@ -2,13 +2,15 @@ import { CircleCheck, CircleDashed, EyeOff } from 'lucide-react';
 import { DocLink, List, P, Section, Table, Ui } from '../DocParts';
 import { topicHref } from '../topics';
 
-// PRD section 6.8 and its rules AD-1 to AD-8, and AP-51. The list values shown are the Admin Panel's own, as they are now.
+// PRD section 6.8 and its rules AD-1 to AD-8, AP-51, AP-53 and AP-54. The list values shown are the Admin Panel's own, as they are now.
 
 export const sections = [
   { id: 'access', title: 'Who can open it' },
   { id: 'layout', title: 'How it is laid out' },
   { id: 'manual-entry', title: 'Manual entry' },
   { id: 'bulk-upload', title: 'Bulk upload' },
+  { id: 'edit-metadata', title: 'Edit metadata' },
+  { id: 'archive-metadata', title: 'Archive metadata' },
   { id: 'divisions', title: 'Divisions' },
   { id: 'users', title: 'Users' },
   { id: 'roles', title: 'Roles' },
@@ -56,6 +58,8 @@ const AdminPanel = ({ lists }) => (
         columns={['Section', 'Group', 'What you do there']}
         rows={[
           ['Manual Entry', 'Metadata Records', 'Add a dataset or a data element without approval, or many at once with Bulk Upload'],
+          ['Edit Metadata', 'Metadata Records', 'Change a dataset or a data element already in the Metadata Repository, without approval'],
+          ['Archive Metadata', 'Metadata Records', 'Archive a dataset or a data element, bring it back, or delete it for good, without approval'],
           ['Divisions', 'People and Access', 'Add, rename and hide divisions, and set each one’s data steward and data owner'],
           ['Users', 'People and Access', 'Add people, set their division, reset their password, and deactivate them'],
           ['Metadata Specialists', 'People and Access', 'Choose the members of the council that gives final approvals'],
@@ -85,7 +89,10 @@ const AdminPanel = ({ lists }) => (
           It gets a ticket in Approval Management that is approved from the start, with <Ui>Manual Entry</Ui> as its
           submission type.
         </li>
-        <li>Later changes to it go for approval like any other edit.</li>
+        <li>
+          Later changes to it go for approval like any other edit, unless you make them in{' '}
+          <DocLink href="#edit-metadata">Edit Metadata</DocLink>.
+        </li>
         <li>
           To have metadata reviewed first, use <Ui>Configure Metadata</Ui> in the Metadata Repository instead. What you add or
           edit there is approved like anyone else’s.
@@ -119,6 +126,79 @@ const AdminPanel = ({ lists }) => (
       </List>
     </Section>
 
+    <Section id="edit-metadata" title={title['edit-metadata']}>
+      <P>
+        <Ui>Edit Metadata</Ui>, under Manual Entry, changes a dataset or a data element already in the Metadata Repository.
+        Nobody is asked to approve the change, so everyone sees it as soon as you save it.
+      </P>
+      <List>
+        <li>
+          Choose <Ui>Dataset</Ui> or <Ui>Data Element</Ui>, find the record by its name or data owner, and choose{' '}
+          <Ui>Edit</Ui>. It opens in the same form as Manual Entry, filled in.
+        </li>
+        <li>
+          Change what needs changing. A dataset can also gain data elements, picked from the repository or new, and lose
+          some; the ones it loses stay in the repository.
+        </li>
+        <li>
+          Choose <Ui>Review</Ui> to see every change before it is saved, then <Ui>Confirm and Save Metadata</Ui>.
+        </li>
+        <li>
+          The record’s approval stays as it was: its data steward, data owner, metadata specialist and approved date don’t
+          change. You become its submitter, with today as its submitted date.
+        </li>
+        <li>
+          A record whose changes are already waiting for approval can’t be edited here until that ticket is approved,
+          archived or cancelled. Its Edit button is greyed out and names the ticket.
+        </li>
+      </List>
+    </Section>
+
+    <Section id="archive-metadata" title={title['archive-metadata']}>
+      <P>
+        <Ui>Archive Metadata</Ui>, under Edit Metadata, takes a dataset or a data element out of use without deleting it.
+        Nobody is asked to approve it: it happens as soon as you confirm.
+      </P>
+      <List>
+        <li>
+          Choose <Ui>Dataset</Ui> or <Ui>Data Element</Ui>. The list shows every record, archived ones too, each marked{' '}
+          <Ui>Archived</Ui> with when and by whom. Search by name or data owner, or use <Ui>Status</Ui> to show only active or
+          only archived ones.
+        </li>
+        <li>
+          Open a row’s menu, the three dots at its end. <Ui>View</Ui> opens the record’s page in a new tab, and{' '}
+          <Ui>Archive</Ui> archives it. An archived record offers <Ui>View</Ui>, <Ui>Unarchive</Ui> and{' '}
+          <Ui>Delete Permanently</Ui> instead.
+        </li>
+        <li>
+          An archived record leaves the Metadata Repository, Search and every form, so nobody can find, pick or edit it. Its
+          own page still opens, marked as archived. Unarchiving brings it back as it was.
+        </li>
+        <li>
+          Archiving a dataset leaves its data elements as they are. A dataset that lists an archived data element keeps it,
+          marked <Ui>Archived</Ui>.
+        </li>
+        <li>
+          An archived data element keeps its name: nobody can give that name to a new data element, and the form says the
+          name belongs to an archived one.
+        </li>
+        <li>
+          A record whose changes are waiting for approval can’t be archived until that ticket is approved, archived or
+          cancelled. Its Archive option is greyed out and names the ticket.
+        </li>
+        <li>
+          Only an archived record can be deleted, and only after you type its full name, with the same capitals. Deleting
+          can’t be undone. A deleted dataset’s data elements stay in the repository; a deleted data element is taken out of
+          every dataset that lists it, and its name is free again. Its tickets stay in Approval Management, which says it
+          was deleted.
+        </li>
+        <li>
+          A data element that a dataset ticket waiting for approval lists can’t be deleted until that ticket is concluded,
+          since approving it would add the data element to the dataset.
+        </li>
+      </List>
+    </Section>
+
     <Section id="divisions" title={title.divisions}>
       <P>
         The Divisions table shows each division’s data steward, data owner and status. Filter it by status, or to the
@@ -144,7 +224,10 @@ const AdminPanel = ({ lists }) => (
         </li>
         <li>A steward or owner can be replaced but not removed. To stop a division owning data, hide it.</li>
         <li>Renaming a division renames it everywhere it is used, on records and tickets alike.</li>
-        <li>A division that records use can only be hidden; one that nothing uses can be deleted.</li>
+        <li>
+          A division that records use, archived and deleted ones included, can only be hidden; one that nothing uses can be
+          deleted.
+        </li>
       </List>
     </Section>
 
@@ -219,7 +302,7 @@ const AdminPanel = ({ lists }) => (
       />
       <List>
         <li>
-          A value that records use can’t be deleted, only hidden. A hidden value disappears from new picks but stays on the
+          A value that records use, archived and deleted ones included, can’t be deleted, only hidden. A hidden value disappears from new picks but stays on the
           records that have it, even when they are edited.
         </li>
         <li>A list always keeps at least one value people can pick.</li>

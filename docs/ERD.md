@@ -266,6 +266,8 @@ erDiagram
         integer owner_division_id FK
         integer owner_id FK "from the division, when submitted; empty when it has none (AP-48)"
         integer steward_id FK "from the division, when submitted; empty when it has none (AP-48)"
+        integer edited_by_id FK "optional: the platform administrator who edited the record directly (AP-53)"
+        integer edited_by_division_id FK "optional: their division then"
         timestamptz created_at
         timestamptz updated_at "changes when the submitter edits it before resubmitting"
         timestamptz published_at "when it was copied into the repository; empty until then"
@@ -293,6 +295,8 @@ erDiagram
         text restore_criteria "optional"
         text logs_criteria "optional"
         text sla_rules "optional"
+        integer edited_by_id FK "optional: the platform administrator who edited the record directly (AP-53)"
+        integer edited_by_division_id FK "optional: their division then"
         timestamptz created_at
         timestamptz updated_at
         timestamptz published_at "when it was copied into the repository; empty until then"
@@ -307,10 +311,12 @@ erDiagram
 ```
 
 - A submission row is one record as it was sent. Add Metadata saves one `dataset_submissions` row, one `data_element_submissions` row per new data element, and one `dataset_submission_data_elements` row per data element in the dataset, new or picked. Exactly one of `data_element_id` and `data_element_submission_id` is set on each.
+- A record deleted for good (PRD AP-54) keeps its row, with status `deleted`, so the pointers at repository records (`dataset_id`, `data_element_id`) always find it and its tickets still show what was sent.
 - An edit (PRD 6.2, 7.9) is saved the same way, with `dataset_id` or `data_element_id` pointing at the repository record it changes. A dataset edit's `dataset_submission_data_elements` are its data elements after the change. At most one edit per record waits at a time (AP-44): a record has at most one unpublished submission whose ticket is still open.
+- A platform administrator's direct edit in the Admin Panel (PRD AP-53) is saved the same way, with `edited_by_id` and `edited_by_division_id` set, and published at once, in the same transaction: it has no ticket and no approval item. New data elements created in it get their own submissions and a Manual Entry ticket (AP-51). The other submissions never set these two columns.
 - When the submitter edits a rejected or retracted ticket (AP-34 to AP-40), its submission rows are changed in place. Approvals keeps every revision's decisions, so nothing is lost. Deleting a new data element (AP-22) removes its `dataset_submission_data_elements` row and sets `deleted_at` on its approval item; the `data_element_submissions` row stays for the ticket's history.
 - `owner_id` and `steward_id` are copied from the owner division when the form is submitted, so a later change of staff doesn't rewrite who was asked to approve. Either is empty when the division has nobody in that role; that step is then skipped (PRD AP-48). Drafts never hold them.
-- A new data element's `name` must not match a repository `data_elements.name`, ignoring case and extra spaces (PRD AP-49). Waiting submissions aren't checked against each other; approval checks again.
+- A new data element's `name` must not match a repository `data_elements.name`, ignoring case and extra spaces (PRD AP-49), an archived one's included and a deleted one's not. Waiting submissions aren't checked against each other; approval checks again.
 - `producer_division_id` is only a label. It plays no part in approvals.
 - Add Metadata requires every field except the ones marked optional, including a dataset's confidentiality level.
 - A rejected, retracted, archived or cancelled submission is never copied. Its rows stay, so the ticket can still show what was sent.
@@ -359,13 +365,17 @@ erDiagram
         integer owner_division_id FK
         integer owner_id FK
         integer steward_id FK
-        text status "active, archived (planned)"
+        text status "active, archived, deleted (PRD AP-54)"
+        timestamptz archived_at "optional: when it was archived; set exactly when status isn't active"
+        integer archived_by_id FK "optional: users, the platform administrator who archived it"
+        timestamptz deleted_at "optional: when it was deleted; set exactly when status is deleted"
+        integer deleted_by_id FK "optional: users, the platform administrator who deleted it"
         timestamptz created_at "when its first submission was approved"
         timestamptz updated_at "when its latest submission was approved: Last Updated"
     }
     data_elements {
         integer id PK
-        text name UK "unique, ignoring case and extra spaces (PRD AP-49)"
+        text name UK "unique among those not deleted, ignoring case and extra spaces (PRD AP-49)"
         text definition
         jsonb aliases "optional"
         text example
@@ -385,7 +395,11 @@ erDiagram
         text restore_criteria "optional"
         text logs_criteria "optional"
         text sla_rules "optional"
-        text status "active, archived (planned)"
+        text status "active, archived, deleted (PRD AP-54)"
+        timestamptz archived_at "optional: as on datasets"
+        integer archived_by_id FK "optional: as on datasets"
+        timestamptz deleted_at "optional: as on datasets"
+        integer deleted_by_id FK "optional: as on datasets"
         timestamptz created_at "when its first submission was approved"
         timestamptz updated_at "when its latest submission was approved: Last Updated"
     }
@@ -396,9 +410,10 @@ erDiagram
     }
 ```
 
-- Every row here has been approved, so the pages that read the repository need no status check until archiving is built.
+- Every row here has been approved. An archived row (PRD AP-54) stays, with its links, but every list, search, form and picker reads only `active` rows; a record's own page reads both, and marks an archived one. A dataset keeps its `dataset_data_elements` rows to archived data elements.
+- Deleting a record for good (AP-54) is a soft delete: its row stays, with status `deleted`, `deleted_at` and `deleted_by_id`, so its tickets and submissions still name it. Nothing else reads it: lists, search, forms, pickers, counts and its own page all leave it out, and a deleted data element's name is free for a new one (AP-49). Only archived records are deleted. Deleting a data element removes its `dataset_data_elements` rows, so no dataset lists it; a deleted dataset keeps its own, which nothing shows. Either way, the catalog's links to it are dropped. A deleted record still names its list values, so a value used only by deleted records can still only be hidden (AD-5).
 - The columns are the submission's, minus what only a submission has, plus `status`. A record's id never changes: an approved edit overwrites the row, so links from the catalog, the marketplace and dataset pages stay.
-- The governance panel isn't stored here. It reads the record's published submissions: who first submitted it and when from the oldest, and who approved each step and when from the newest (see Calculated or not stored).
+- The governance panel isn't stored here. It reads the record's published submissions: who first submitted it and when from the oldest, and who approved each step and when from the newest that has a ticket. A direct edit (AP-53) changes only the submitter (see Calculated or not stored).
 - The published submissions of a record are its change history, newest first, for the edit history on the to-do list.
 
 ## Approvals
@@ -508,7 +523,7 @@ The metadata specialist reviews a submission as a whole:
 
 - The dataset ticket's specialist step opens only once its data element ticket has reached the specialist (or there is none). Until then, the dataset ticket can still go through its steward and owner.
 - Taking one of the two tickets takes the other one too, so one specialist decides on both.
-- The data element ticket must be approved before the dataset ticket can be. A dataset is never published with data elements still waiting.
+- The data element ticket must be approved before the dataset ticket can be. A dataset is never published with data elements still waiting, and its new data elements are never published without it: once they are all approved, their ticket waits for the dataset ticket (AP-12).
 
 A step opens only when the one before it in its branch is approved; this is worked out from the steps, not stored.
 
@@ -545,11 +560,9 @@ The ticket page compares each proposed version with the repository record it poi
 
 The decision that approves the last item of a ticket also copies the ticket's submissions into the repository (AP-28, AP-43), in the same transaction:
 
-1. **A data element ticket:** for each of its submissions, a new data element is inserted into `data_elements`, and its id written back to `data_element_submissions.data_element_id`; an edit overwrites the row it points at instead.
-2. **A dataset ticket**, always approved after its data element ticket (AP-12): the dataset is inserted into `datasets`, or an edit overwrites its row, and its `dataset_data_elements` are replaced by the submission's list. New data elements are found through their `data_element_id`, which step 1 set.
-3. Both set `updated_at` on the repository row (and `created_at` on a new one) to the time of the approval, and `published_at` on the submission.
-
-If PRD open question 6 is settled as proposed, step 1 waits until the dataset ticket is approved too, so data elements never join the repository without their dataset.
+1. **A data element ticket:** for each of its submissions, a new data element is inserted into `data_elements`, and its id written back to `data_element_submissions.data_element_id`; an edit overwrites the row it points at instead. A data element ticket linked to a dataset ticket is approved only when the dataset ticket is (AP-12): until then its status stays `waiting`, and the page shows it as Waiting for dataset approval. So the decision that approves the dataset approves both, and step 1 runs first. A data element edit has no dataset ticket and is published as soon as it is approved.
+2. **A dataset ticket**, always approved after its data elements (AP-12): the dataset is inserted into `datasets`, or an edit overwrites its row, and its `dataset_data_elements` are replaced by the submission's list. New data elements are found through their `data_element_id`, which step 1 set.
+3. Both set `updated_at` on the repository row (and `created_at` on a new one) to the time of the approval, and `published_at` on the submission. For a data element ticket linked to a dataset, the time of the approval, and its `decided_at`, is the dataset's.
 
 ### When something is rejected
 
@@ -561,6 +574,7 @@ If PRD open question 6 is settled as proposed, step 1 waits until the dataset ti
 - If every new data element is deleted, the data element ticket becomes `cancelled` and the dataset ticket no longer waits for it.
 - A rejected dataset ticket is edited and resubmitted the same way, and starts again from the steward.
 - Decisions are kept for every revision, so the ticket shows its full history.
+- A decision is saved only for the revision the approver had open (PRD AP-31). The page sends that revision with the decision, and it is compared with `approval_tickets.revision` under the lock: if the ticket was resubmitted since, nothing is saved and the approver reloads. Other approvers' decisions don't change the revision, so they don't count.
 - A retraction by the submitter (AP-30) is written as a `retracted` decision on each waiting item, at the step it was waiting at, and the item's status becomes `retracted`.
 
 This is for submissions only. If another type of ticket is rejected, such as a deletion, the dataset or data element stays as it was.
@@ -588,7 +602,7 @@ A ticket's page shows everything that happened to it, newest first (AP-25, AP-27
 
 ### Status
 
-The ticket list shows one short status: **Waiting for approval**, **Approved**, **Rejected** or **Cancelled**, and whether it is a dataset (DS) or data element (DE) ticket. The details are inside the ticket: where each branch is, which items were rejected and why, and "Waiting for data elements" on a dataset ticket whose specialist step hasn't opened yet.
+The ticket list shows one short status (PRD AP-26), and whether it is a dataset (DS) or data element (DE) ticket. **Waiting for dataset approval** isn't stored: it is a data element ticket with the status `waiting` whose items are all approved, while its dataset ticket isn't (AP-12). The details are inside the ticket: where each branch is, which items were rejected and why, and "Waiting for data elements" on a dataset ticket whose specialist step hasn't opened yet.
 
 ## Catalog, later
 
@@ -724,8 +738,8 @@ An access request isn't a submission. When this is built, `approval_items.subjec
 | Last Updated, in the repository and on record pages | `datasets.updated_at` or `data_elements.updated_at`: when the latest submission was approved |
 | Ticket ID, such as DG-DS-12 or DG-DE-31 | `DG-`, then `DS` or `DE` from `approval_tickets.kind`, then `approval_tickets.number` |
 | A ticket's history | `approval_tickets.submitted_at`, `approval_decisions` and `approval_events`, newest first (see Ticket history) |
-| Governance panel: submitted by and their division, submitted date | The record's oldest published submission and its approval ticket, which keeps the division the submitter was in then |
-| Governance panel: data steward, data owner, metadata specialist, approved date | The record's newest published submission: who approved each step of its ticket, and when |
+| Governance panel: submitted by and their division, submitted date | The record's newest direct edit (`edited_by_id` set, PRD AP-53): its editor, `edited_by_division_id` and `published_at`. Without one, its oldest published submission and its approval ticket, which keeps the division the submitter was in then |
+| Governance panel: data steward, data owner, metadata specialist, approved date | The record's newest published submission that has a ticket (direct edits have none): who approved each step of its ticket, and when |
 | Whether a ticket is a manual entry, Bulk Upload included (PRD AP-51) | Its submitter is also the metadata specialist who approved it, at the same moment: `decided_at` equals `submitted_at`. A council's only member can approve their own submission too (AP-16), but always later. Its `type` is `Submission`, and every step and decision names the person who entered it |
 | Approvers and data stewards in Add Metadata | `divisions`, through the owner division of the dataset and of each new data element |
 | "New" tag in Add Metadata | Data elements created in that form |

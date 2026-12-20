@@ -1,8 +1,19 @@
 import { getDivisions, getFormOptions, getListValues, getPeople, isPlatformAdministrator } from '@/modules/admin';
-import { getOpenWork } from '@/modules/approvals';
-import { getDataElementsForForm, getDivisions as getFormDivisions, getUsage } from '@/modules/business-metadata';
+import { getOpenEdits, getOpenWork } from '@/modules/approvals';
+import {
+  getArchivedElementNames,
+  getDataElementForEdit,
+  getDataElementsForForm,
+  getDatasetForEdit,
+  getDivisions as getFormDivisions,
+  getRecordsToArchive,
+  getRecordsToEdit,
+  getUsage,
+} from '@/modules/business-metadata';
 import AdminNoAccess from '@/modules/admin/views/AdminNoAccess';
 import AdminPanel from '@/modules/admin/views/AdminPanel';
+import ArchiveMetadata from '@/modules/business-metadata/views/ArchiveMetadata';
+import EditMetadata from '@/modules/business-metadata/views/EditMetadata';
 import ManualEntry from '@/modules/business-metadata/views/ManualEntry';
 import { getCurrentUser } from '@/app/currentUser';
 import * as actions from './actions';
@@ -10,7 +21,7 @@ import * as actions from './actions';
 export const metadata = { title: 'Admin Panel' };
 
 export default async function AdminPanelPage({ searchParams }) {
-  const { section } = await searchParams;
+  const { section, kind, id } = await searchParams;
   const currentUser = await getCurrentUser();
   const people = await getPeople();
 
@@ -34,11 +45,57 @@ export default async function AdminPanelPage({ searchParams }) {
   const manualEntry = section === 'manual-entry' && (
     <ManualEntry
       existingElements={await getDataElementsForForm()}
+      archivedNames={await getArchivedElementNames()}
       divisions={await getFormDivisions()}
       options={await getFormOptions()}
       onAdd={actions.addManualEntry}
     />
   );
 
-  return <AdminPanel sectionId={section} data={data} actions={{ ...actions }} manualEntry={manualEntry} />;
+  return (
+    <AdminPanel
+      sectionId={section}
+      data={data}
+      actions={{ ...actions }}
+      manualEntry={manualEntry}
+      editMetadata={section === 'edit-metadata' && (await editMetadataSection({ kind, id, currentUser }))}
+      archiveMetadata={
+        section === 'archive-metadata' && (
+          <ArchiveMetadata
+            records={await getRecordsToArchive(currentUser)}
+            initialKind={kind === 'element' ? 'element' : 'dataset'}
+            onArchive={actions.archiveMetadata}
+            onUnarchive={actions.unarchiveMetadata}
+            onDelete={actions.deleteMetadata}
+          />
+        )
+      }
+    />
+  );
+}
+
+/**
+ * The Edit Metadata section (PRD AP-53): the list of records to pick from, or with `id` the record of `kind` (dataset
+ * or element) to edit.
+ */
+async function editMetadataSection({ kind, id, currentUser }) {
+  const isElement = kind === 'element';
+  let editing = null;
+  if (id) {
+    const record = isElement ? await getDataElementForEdit(id) : await getDatasetForEdit(id);
+    const waitingIn = record ? ((await getOpenEdits())[isElement ? 'data_element' : 'dataset'][record.id] ?? null) : null;
+    editing = { kind: isElement ? 'element' : 'dataset', record, waitingIn };
+  }
+  return (
+    <EditMetadata
+      records={editing ? null : await getRecordsToEdit(currentUser)}
+      initialKind={isElement ? 'element' : 'dataset'}
+      editing={editing}
+      existingElements={editing && !isElement ? await getDataElementsForForm() : []}
+      archivedNames={editing && !isElement ? await getArchivedElementNames() : []}
+      divisions={await getFormDivisions()}
+      options={await getFormOptions()}
+      onSave={actions.saveMetadataEdit}
+    />
+  );
 }

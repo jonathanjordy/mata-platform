@@ -20,9 +20,14 @@ const statusClasses = {
   cancelled: 'bg-gray-50 border-gray-200 text-gray-600',
 };
 
-/** AP-26: the one short status a ticket shows in the list. */
-export const StatusBadge = ({ status }) => (
-  <span className={`badge whitespace-nowrap ${statusClasses[status]}`}>{STATUS_LABELS[status]}</span>
+/**
+ * AP-26: the one short status a ticket shows in the list. A data element ticket whose items are all approved is still
+ * waiting, for its dataset ticket (AP-12), and says so.
+ */
+export const StatusBadge = ({ status, waitingForDataset = false }) => (
+  <span className={`badge whitespace-nowrap ${statusClasses[status]}`}>
+    {status === 'waiting' && waitingForDataset ? 'Waiting for dataset approval' : STATUS_LABELS[status]}
+  </span>
 );
 
 /** AP-26: whether a ticket approves a dataset or data elements. */

@@ -5,9 +5,14 @@ import { handOverSteps, releaseTickets } from '@/modules/approvals';
 import {
   addBulkUpload as addFileToRepository,
   addManualEntry as addToRepository,
+  archiveRecord,
+  deleteArchivedRecord,
   getUsage,
   previewBulkUpload as previewFile,
+  saveDirectEdit,
+  unarchiveRecord,
 } from '@/modules/business-metadata';
+import { unlinkMetadata } from '@/modules/catalog';
 import { getCurrentUser } from '@/app/currentUser';
 
 // Each action returns { error } with a message for the page, or what it did. The Admin module refuses anyone who
@@ -81,6 +86,32 @@ export async function deleteListValue(input) {
 /** Manual Entry: adds { kind, form } to the repository without approval (PRD AP-51). Returns { id, ticketIds }. */
 export async function addManualEntry(input) {
   return attempt((person) => addToRepository(input, person));
+}
+
+/**
+ * Edit Metadata: saves { kind, id, form }, a platform administrator's changes to a repository record, without approval
+ * (PRD AP-53). Returns { id, ticketIds }, the tickets being those of any new data elements a dataset gained.
+ */
+export async function saveMetadataEdit(input) {
+  return attempt((person) => saveDirectEdit(input, person));
+}
+
+/** Archive Metadata: takes { kind, id } out of use (PRD AP-54). Returns { id, name }. */
+export async function archiveMetadata(input) {
+  return attempt((person) => archiveRecord(input, person));
+}
+
+/** Archive Metadata: brings archived { kind, id } back into use (AP-54). Returns { id, name }. */
+export async function unarchiveMetadata(input) {
+  return attempt((person) => unarchiveRecord(input, person));
+}
+
+/**
+ * Archive Metadata: deletes archived { kind, id } for good, once `confirmName` is its full name (AP-54). The catalog
+ * drops its links to it in the same transaction. Returns { name, emptied }.
+ */
+export async function deleteMetadata(input) {
+  return attempt((person) => deleteArchivedRecord(input, person, unlinkMetadata));
 }
 
 /** The bytes of the file in a bulk upload's form data. */
