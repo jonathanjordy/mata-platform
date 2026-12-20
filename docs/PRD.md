@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| **Product** | Mata, an enterprise metadata management platform |
+| **Product** | Mata, a metadata management platform |
 | **Status** | In development: the business flow is stored in PostgreSQL; the Data Catalog and the Data Marketplace still show sample data |
 | **Last updated** | 13 December 2026 |
 | **Related** | [Database design](ERD.md) · [Developer guide](../CLAUDE.md) · [Design system](https://claude.ai/artifact/P81pM9qCM4X8rCxaWzUY31) |
 
 ## 1. Summary
 
-Mata is an enterprise metadata management platform: one place where everyone in an organization can find out **what data exists, what it means, where it lives, who is responsible for it, and how to get access to it**.
+Mata is a metadata management platform: one place where everyone in an organization can find out **what data exists, what it means, where it lives, who is responsible for it, and how to get access to it**.
 
 It brings three things together that usually live apart:
 
@@ -317,13 +317,14 @@ Where a platform administrator takes a dataset or data element out of use, bring
 - **AD-1** Only platform administrators can open the admin panel; anyone else is told who the administrators are. There is always at least one: the last one can't be removed or deactivated, and nobody can remove or deactivate themselves.
 - **AD-2** Each division has at most one data steward and one data owner. One person can hold roles in several divisions, and can be both steward and owner of the same division (AP-17). A division with both is **Complete**; one without both is **Incomplete**, and can still own data: its approvals skip the missing step (AP-48). Once set, a data steward or data owner can be replaced but not removed, so waiting steps always have someone; to stop a division owning data, hide it. The steward and owner pickers are searchable dropdowns, by name or division, and list the division's own people first. Every person and division picker in the Admin Panel can be searched the same way.
 - **AD-3** When a division's data steward or data owner changes, every step waiting for the old one moves to the new one, so no ticket gets stuck with someone who left the role. Decisions already made stay with whoever made them. The ticket history records the move. The change of role and the moved steps are saved together, or not at all. If the new person submitted the ticket, their step isn't approved automatically (AP-13 applies only when a ticket is submitted or resubmitted): it waits for them to approve it like any other (decided 14 Dec 2026).
-- **AD-4** When someone leaves the metadata specialist council, the tickets they took (AP-11) are released, so any other specialist can take them. Their decisions stay. Leaving and the release are saved together, or not at all. The council always keeps at least one member.
+- **AD-4** When someone leaves the metadata specialist council, the tickets they took (AP-11) are released, so any other specialist can take them. Their decisions stay. Leaving and the release are saved together, or not at all. The council always keeps at least one member: a new install starts with the first platform administrator as its only member, so what is submitted always has someone to approve it (decided 20 Dec 2026).
 - **AD-5** A list value or division that records already use, archived and deleted ones included (AP-54), can't be deleted, only hidden: hidden values disappear from new picks but still show on the records that have them, including when such a record is edited. The server checks this too: it refuses a hidden list value unless the record already had it, and refuses a hidden division as a data owner. A value nobody uses can be deleted. A list always keeps at least one value people can pick.
 - **AD-6** People are deactivated, never deleted, so tickets and history keep their names. Someone who is a division's data steward or data owner can't be deactivated until the division has someone else in that role. Deactivating takes them off the metadata specialist council (AD-4 applies) and the administrator groups; reactivating doesn't give those back.
 - **AD-7** Renaming a division, a list value or a person renames them everywhere they appear, ticket histories included, because records point at them rather than copy their name. Names stay unique within their list, ignoring case and spaces around them.
 - **AD-8** There are exactly four confidentiality levels, one per badge color in the design system. Their names and descriptions can change, and forms show both, such as "C4 · Restricted". Adding a fifth needs a new badge color first; none can be deleted.
 - **AD-9** Everyone has an email of their own, which they sign in with (6.10). The administrator enters it when adding a person, and can change it later. No two people share one, deactivated people included, and capitals don't matter.
 - **AD-10** Mata makes a random password when an administrator adds someone, or chooses Reset Password for them, and shows it once for the administrator to pass on. Whoever signs in with it must choose their own password (at least 8 characters, and not the same one) before anything else opens. A new password of either kind ends every session opened with the old one. Administrators can't reset their own: another one does.
+- **AD-11** A first dataset needs a division that can own data and a data domain, since every dataset needs a data element and every data element a data domain. A new install has neither. Until both exist, choosing Add Metadata, or opening Add Metadata, Manual Entry or Bulk Upload, shows a pop-up that says which is missing and why. A platform administrator gets a link to the Divisions and Data Domains sections; anyone else is told to ask one. Closing it on Add Metadata goes back to the Metadata Repository (decided 20 Dec 2026).
 
 ### 6.9 Help (Built)
 
@@ -393,7 +394,7 @@ flowchart LR
 
 - **AP-10** The dataset ticket's specialist step opens only once its data element ticket has reached the specialist, or if there is no data element ticket. Until then, the dataset ticket can still go through its steward and owner, and shows "Waiting for data elements".
 - **AP-11** Several people are metadata specialists. Any one of them can take a ticket, and one approval is enough. Taking one of the two linked tickets takes the other too, so one specialist decides on both.
-- **AP-12** The data element ticket must be approved before the dataset ticket can be. A dataset is never published while any of its data elements is still waiting. Its new data elements are never published without it either: once every one is approved, the data element ticket shows **Waiting for dataset approval** until the dataset ticket is approved, and then both are approved and published together, data elements first. If the dataset is rejected or retracted, they keep their approvals and wait for the resubmission (AP-21); if it is archived, they are archived with it and never reach the repository (AP-32). A data element edit has no dataset, so it doesn't wait (decided 19 Dec 2026).
+- **AP-12** The data element ticket must be approved before the dataset ticket can be. A dataset is never published while any of its data elements is still waiting. Until then, the specialist sees the dataset's Approve button greyed out, not hidden, with a hint on hover or focus that all the data elements need to be approved first; Reject still works (decided 20 Dec 2026). Its new data elements are never published without it either: once every one is approved, the data element ticket shows **Waiting for dataset approval** until the dataset ticket is approved, and then both are approved and published together, data elements first. If the dataset is rejected or retracted, they keep their approvals and wait for the resubmission (AP-21); if it is archived, they are archived with it and never reach the repository (AP-32). A data element edit has no dataset, so it doesn't wait (decided 19 Dec 2026).
 
 ### 7.4 Automatic approvals and separation of duties
 
@@ -514,7 +515,7 @@ Mata is built in four phases. The detailed list of what is still to build in eac
 5. **Does an approved dataset appear in the marketplace automatically,** or does someone publish it?
 6. ~~**Archiving a dataset ticket whose data elements are already approved.**~~ Decided: new data elements are published only together with their dataset, so they stay pending until it is approved, and are archived with it (AP-12).
 7. ~~**Who is using Mata?**~~ Decided: the person signed in (6.10).
-8. **How do people sign in?** Partly decided: with an email and a password kept by Mata (6.10). A new install has one user, the first platform administrator, who signs in as `admin@mata.com` with the password `admin` and must change it at the first sign-in (AD-10). Still open: whether an organization can use its single sign-on instead.
+8. **How do people sign in?** Partly decided: with an email and a password kept by Mata (6.10). A new install has one user, the first platform administrator and the council's first metadata specialist (AD-4), who signs in as `admin@mata.com` with the password `admin` and must change it at the first sign-in (AD-10). Still open: whether an organization can use its single sign-on instead.
 9. **Does the current owner approve an edit that moves a record to another division?** For now only the division that owns it after the change approves (AP-42).
 
 Questions about the data itself, such as catalog paths and missing form fields, are listed in [ERD.md](ERD.md).

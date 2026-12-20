@@ -1,8 +1,8 @@
-# Mata: Enterprise Metadata Management Platform
+# Mata: Metadata Management Platform
 
 > **A note before you start.** This is my first open-source project, so please be kind. I've spent about seven years working in AI and data consulting, handling various big data technical project and data management, but only a little in software development, so you will probably find places where I don't follow software engineering best practices. If you spot one, an issue or a pull request that shows me a better way would mean a lot.
 
-Mata is an enterprise metadata management platform: one place where everyone in an organization can find out **what data exists, what it means, where it lives, who is responsible for it, and how to get access to it**.
+Mata is a metadata management platform: one place where everyone in an organization can find out **what data exists, what it means, where it lives, who is responsible for it, and how to get access to it**.
 
 It brings together three things that usually live apart:
 
@@ -104,7 +104,7 @@ Then sign in as different people to follow a dataset from start to finish:
 
 | Email | Password | Role | Try |
 |---|---|---|---|
-| `admin@mata.com` | the one you chose | Platform administrator | Open the Admin Panel: divisions, people, roles and lists, and adding, editing, archiving and deleting metadata by hand. Or submit a dataset for approval, like a data steward |
+| `admin@mata.com` | the one you chose | Platform administrator and metadata specialist | Open the Admin Panel: divisions, people, roles and lists, and adding, editing, archiving and deleting metadata by hand. Or submit a dataset for approval, like a data steward |
 | `hendragunawan@mata.com` | `hendra123` | Data steward | Submit a dataset for the Credit Division |
 | `hanawijayanti@mata.com` | `hana123` | Data owner | Approve it for the division |
 | `sitirahayu@mata.com` | `siti123` | Metadata specialist | Give the final approval |
@@ -115,12 +115,12 @@ For a real server, set your own database password first: see [deployment/](deplo
 
 ### The smallest setup that works
 
-No data stewards or data owners in your organization yet? You can start without them: one division for the whole enterprise, and one metadata specialist to approve. A division without a data steward and a data owner skips their steps, so what it owns goes straight to the metadata specialist.
+No data stewards or data owners in your organization yet? You can start without them: one division for the whole enterprise, and one metadata specialist to approve. A division without a data steward and a data owner skips their steps, so what it owns goes straight to the metadata specialist. On a new install, that is the administrator: they start as the council's only member.
 
 On an empty Mata (without the sample company), sign in as the administrator and open **Configure → Admin Panel**:
 
 1. **Divisions:** add one general division, such as *Enterprise Data*. Leave its data steward and data owner empty.
-2. **Metadata Specialists:** add whoever will approve. It can be the administrator, so you don't need a second person. To choose someone else, add them in **Users** first.
+2. **Metadata Specialists:** the administrator is already on the council, so you don't need a second person. To have someone else approve, add them in **Users** first, then here. Once they are on the council, the administrator can leave it.
 3. **Data Domains:** add at least one, such as *Customer* or *Finance*. Every new data element needs one, and the list starts empty.
 
 Then submit a dataset from **Configure Metadata** in the Metadata Repository, with your division as the data owner. In **Approval Management**, the metadata specialist approves each new data element once, then the dataset once.

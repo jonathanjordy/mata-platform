@@ -3,7 +3,6 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Archive, ArchiveRestore, CircleAlert, CircleCheck, Eye, Info, Search, Trash2 } from 'lucide-react';
-import ArchivedBadge from '@/components/ArchivedBadge';
 import Button from '@/components/Button';
 import RowMenu from '@/components/RowMenu';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -430,15 +429,20 @@ const ArchiveMetadata = ({ records, initialKind, onArchive, onUnarchive, onDelet
           <tbody className="divide-y divide-gray-100">
             {matches.slice(0, shown).map((record) => (
               <tr key={record.id} className="hover:bg-gray-50 transition-colors" data-testid={`archive-metadata-row-${record.id}`}>
-                <td className="px-6 py-4 min-w-56">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className={`text-sm font-medium break-words ${record.archive ? 'text-gray-600' : 'text-[#1A1A1A]'}`}>{record.name}</p>
-                    {record.archive && <ArchivedBadge testId={`archived-badge-${record.id}`} />}
-                  </div>
+                {/* An archived record is marked by a gray bar along its row's edge and, under its name, when and by whom. */}
+                <td
+                  className={`relative px-6 py-4 min-w-56 ${
+                    record.archive ? 'before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-gray-300' : ''
+                  }`}
+                >
+                  <p className={`text-sm font-medium break-words ${record.archive ? 'text-gray-600' : 'text-[#1A1A1A]'}`}>{record.name}</p>
                   {record.archive && (
-                    <p className="mt-1 text-xs text-gray-500">
-                      Archived {record.archive.date}
-                      {record.archive.by && ` by ${record.archive.by}`}
+                    <p className="flex items-start gap-1.5 mt-1 text-xs text-gray-500" data-testid={`archived-marker-${record.id}`}>
+                      <Archive className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" />
+                      <span>
+                        Archived {record.archive.date}
+                        {record.archive.by && ` by ${record.archive.by}`}
+                      </span>
                     </p>
                   )}
                 </td>

@@ -797,6 +797,9 @@ export async function getTicket(id, person) {
     stage: progressOf(item).stage, // The step it waits at: steward, owner or specialist; null once approved
     canDecide: canDecide(ticket, item, person),
     canApprove: canApprove(ticket, item, person),
+    // AP-12: whose Approve waits for the data element ticket, so the page can say why instead of hiding it.
+    approveAfterElements:
+      canDecide(ticket, item, person) && progressOf(item).stage === 'specialist' && !elementsApproved(ticket),
     // AP-39: what approvers should look at again after a resubmission.
     change:
       ticket.revision > 1 && item.changedInRevision === ticket.revision

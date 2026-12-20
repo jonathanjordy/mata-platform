@@ -1,6 +1,6 @@
 # Mata
 
-An enterprise metadata management platform, with a Metadata Repository, a Data Catalog and a Data Marketplace. One Next.js app serves both the pages and the server-side code. The business flow is stored in PostgreSQL; the Data Catalog and the Data Marketplace still run on mock data.
+A metadata management platform, with a Metadata Repository, a Data Catalog and a Data Marketplace. One Next.js app serves both the pages and the server-side code. The business flow is stored in PostgreSQL; the Data Catalog and the Data Marketplace still run on mock data.
 
 ## Structure
 

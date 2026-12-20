@@ -8,11 +8,14 @@ import DefinitionCell from '@/components/DefinitionCell';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Field from '@/components/Field';
 import FieldGroup from '@/components/FieldGroup';
+import { backToSearch, withSearch } from '../searchLink';
 import GovernanceSidebar from './GovernanceSidebar';
 import { ArrowLeft, Search } from 'lucide-react';
 
-const DatasetDetail = ({ dataset }) => {
+/** A dataset's page. `fromSearch` is the search it was opened from, if any: Back then returns to those results. */
+const DatasetDetail = ({ dataset, fromSearch = null }) => {
   const router = useRouter();
+  const search = backToSearch(fromSearch);
   const [searchQuery, setSearchQuery] = useState('');
 
   const { aliases, governance, linkedElements } = dataset;
@@ -37,22 +40,26 @@ const DatasetDetail = ({ dataset }) => {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Breadcrumbs */}
         <Breadcrumbs
-          items={[
-            { label: 'Metadata Repository', href: '/repository?tab=datasets' },
-            { label: 'Datasets', href: '/repository?tab=datasets' },
-            { label: dataset.title }
-          ]}
+          items={
+            search
+              ? [{ label: 'Search Results', href: search.href }, { label: dataset.title }]
+              : [
+                  { label: 'Metadata Repository', href: '/repository?tab=datasets' },
+                  { label: 'Datasets', href: '/repository?tab=datasets' },
+                  { label: dataset.title },
+                ]
+          }
         />
 
         {/* Header Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8" data-testid="header-actions">
           <button
-            onClick={() => router.push('/repository?tab=datasets')}
+            onClick={() => router.push(search?.href ?? '/repository?tab=datasets')}
             className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors"
             data-testid="back-button"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Metadata Repository
+            {search ? 'Back to Search Results' : 'Back to Metadata Repository'}
           </button>
         </div>
 
@@ -146,7 +153,7 @@ const DatasetDetail = ({ dataset }) => {
                           <tr
                             key={element.id}
                             className="hover:bg-gray-50 transition-colors cursor-pointer"
-                            onClick={() => router.push(`/repository/element/${element.id}?fromDataset=${dataset.id}`)}
+                            onClick={() => router.push(withSearch(`/repository/element/${element.id}?fromDataset=${dataset.id}`, fromSearch))}
                             data-testid={`linked-element-${element.id}`}
                           >
                             <td className="px-6 py-4">

@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Eye, Search, SlidersHorizontal, SearchX } from 'lucide-react';
+import { ArrowRight, Eye, Search, SlidersHorizontal, SearchX } from 'lucide-react';
 import TypewriterSearch, { searchTerms } from '@/components/TypewriterSearch';
 import DataElementPeek from '@/components/DataElementPeek';
 import Field from '@/components/Field';
+import { withSearch } from '../searchLink';
 import DatasetPeek from './DatasetPeek';
 import FilterMenu from './FilterMenu';
 
@@ -16,7 +17,9 @@ const TYPES = [
 ];
 const LEVELS = ['C1', 'C2', 'C3', 'C4'];
 
-const hrefOf = (item) => `/repository/${item.itemType === 'Dataset' ? 'dataset' : 'element'}/${item.id}`;
+// A result's page, told which search it came from so its Back button returns here (searchLink.js).
+const hrefOf = (item, fromSearch) =>
+  withSearch(`/repository/${item.itemType === 'Dataset' ? 'dataset' : 'element'}/${item.id}`, fromSearch);
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -48,7 +51,7 @@ const nameOf = (item) => item.title ?? item.name;
 const ownerOf = (item) => item.ownerDivision ?? item.dataOwner;
 
 /** One dataset or data element. The whole card opens its page; the eye opens a quick look without leaving the results. */
-const ResultCard = ({ item, query }) => {
+const ResultCard = ({ item, query, fromSearch }) => {
   const isDataset = item.itemType === 'Dataset';
   const mark = (text) => <Highlight text={text} query={query} />;
 
@@ -64,8 +67,12 @@ const ResultCard = ({ item, query }) => {
   );
   const peekFooter = (
     <div className="flex justify-end">
-      <SecondaryLink href={hrefOf(item)} data-testid={`result-peek-open-${item.id}`}>
+      <SecondaryLink href={hrefOf(item, fromSearch)} className="group" data-testid={`result-peek-open-${item.id}`}>
         {isDataset ? 'Open dataset page' : 'Open data element page'}
+        <ArrowRight
+          className="w-5 h-5 text-gray-500 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+          aria-hidden="true"
+        />
       </SecondaryLink>
     </div>
   );
@@ -80,7 +87,7 @@ const ResultCard = ({ item, query }) => {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h3 className="min-w-0 text-xl font-semibold leading-7 text-[#1A1A1A] break-words">
               <Link
-                href={hrefOf(item)}
+                href={hrefOf(item, fromSearch)}
                 data-testid={`result-link-${item.id}`}
                 className="decoration-[#A7D129] decoration-2 underline-offset-4 group-hover:underline focus-visible:shadow-none after:absolute after:inset-0 after:rounded-lg"
               >
@@ -102,7 +109,7 @@ const ResultCard = ({ item, query }) => {
         </div>
 
         {isDataset ? (
-          <DatasetPeek dataset={item} trigger={peekButton} footer={peekFooter} />
+          <DatasetPeek dataset={item} trigger={peekButton} footer={peekFooter} fromSearch={fromSearch} />
         ) : (
           <DataElementPeek element={item} trigger={peekButton} footer={peekFooter} />
         )}
@@ -168,16 +175,22 @@ const SearchResults = ({ query, filters, results }) => {
   // Filters stay out of the way until asked for, or until a link arrives with some picked.
   const [showFilters, setShowFilters] = useState(filters.owners.length + filters.levels.length > 0);
 
+  // The search as its URL says it, filters included.
+  const paramsOf = (state) => {
+    const params = new URLSearchParams({ q: query });
+    if (state.type !== 'all') params.set('type', state.type);
+    state.owners.forEach((owner) => params.append('owner', owner));
+    state.levels.forEach((level) => params.append('level', level));
+    return params.toString();
+  };
+  const fromSearch = paramsOf({ type, owners, levels });
+
   const update = (next) => {
     const state = { type, owners, levels, ...next };
     setType(state.type);
     setOwners(state.owners);
     setLevels(state.levels);
-    const params = new URLSearchParams({ q: query });
-    if (state.type !== 'all') params.set('type', state.type);
-    state.owners.forEach((owner) => params.append('owner', owner));
-    state.levels.forEach((level) => params.append('level', level));
-    window.history.replaceState(null, '', `/search?${params}`);
+    window.history.replaceState(null, '', `/search?${paramsOf(state)}`);
   };
 
   // Each control counts the results the other controls let through.
@@ -308,7 +321,7 @@ const SearchResults = ({ query, filters, results }) => {
                 <ol className="space-y-4" data-testid="results-list">
                   {shown.map((item) => (
                     <li key={item.id}>
-                      <ResultCard item={item} query={query.trim()} />
+                      <ResultCard item={item} query={query.trim()} fromSearch={fromSearch} />
                     </li>
                   ))}
                 </ol>

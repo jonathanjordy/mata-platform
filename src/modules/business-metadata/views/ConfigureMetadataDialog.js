@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronRight, FilePenLine, FilePlus2, Lock, Search } from 'lucide-react';
 import Button from '@/components/Button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { SetupNeeded } from './SetupNeededDialog';
 
 /** One of the two choices: a card that is a button. */
 const ChoiceCard = ({ icon: Icon, title, description, note, disabled, onClick, testId }) => (
@@ -174,13 +175,17 @@ const EditPicker = ({ choices, onBack, onCancel, onContinue }) => {
 
 /**
  * What Configure Metadata opens (PRD 6.2): add something new, or edit what is already in the repository. `choices`
- * is { canSubmit, canEdit, editingEnabled, datasets, elements, openEdits } from the Business Metadata module.
+ * is { canSubmit, canEdit, editingEnabled, datasets, elements, openEdits, setup } from the Business Metadata module.
+ * Add Metadata opens the form, or, while there is no division or data domain to pick (AD-11), says what to set up.
  */
 const ConfigureMetadataDialog = ({ open, onOpenChange, choices }) => {
   const router = useRouter();
   const [stage, setStage] = useState('choose');
 
-  const close = () => onOpenChange(false);
+  const close = () => {
+    onOpenChange(false);
+    setStage('choose');
+  };
 
   return (
     <Dialog
@@ -192,7 +197,7 @@ const ConfigureMetadataDialog = ({ open, onOpenChange, choices }) => {
     >
       <DialogContent
         className={`flex flex-col gap-0 w-[calc(100%-2rem)] p-0 rounded-xl ${
-          stage === 'choose' ? 'max-w-3xl' : 'max-w-2xl h-[min(44rem,calc(100dvh-2rem))]'
+          stage === 'choose' ? 'max-w-3xl' : stage === 'setup' ? 'max-w-xl' : 'max-w-2xl h-[min(44rem,calc(100dvh-2rem))]'
         }`}
         data-testid="configure-metadata-dialog"
       >
@@ -215,7 +220,7 @@ const ConfigureMetadataDialog = ({ open, onOpenChange, choices }) => {
                     : 'Only data stewards, data owners, metadata specialists and platform administrators can add metadata.'
                 }
                 disabled={!choices.canSubmit}
-                onClick={() => router.push('/metadata-submission')}
+                onClick={() => (choices.setup.missing.length > 0 ? setStage('setup') : router.push('/metadata-submission'))}
                 testId="configure-add-card"
               />
               <ChoiceCard
@@ -235,6 +240,8 @@ const ConfigureMetadataDialog = ({ open, onOpenChange, choices }) => {
               />
             </div>
           </div>
+        ) : stage === 'setup' ? (
+          <SetupNeeded setup={choices.setup} onClose={close} />
         ) : (
           <EditPicker
             choices={choices}

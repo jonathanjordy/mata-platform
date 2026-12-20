@@ -208,7 +208,7 @@ const MetadataRepository = ({ datasets, dataElements, editChoices }) => {
         </div>
         <ConfigureMetadataDialog open={configuring} onOpenChange={setConfiguring} choices={editChoices} />
 
-        <p className="text-gray-600 mb-8">Enterprise Data Management Platform</p>
+        <p className="text-gray-600 mb-8">Metadata Management Platform</p>
 
         {/* Pill Tab Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">

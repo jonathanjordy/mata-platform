@@ -72,7 +72,7 @@ const Layout = ({ headerExtra, children }) => {
                         data-testid="sidebar-logo-link"
                       >
                         <h2 className="text-2xl font-bold text-white tracking-tight">Mata</h2>
-                        <p className="text-xs text-gray-400 mt-1">Enterprise Data Platform</p>
+                        <p className="text-xs text-gray-400 mt-1">Metadata Management Platform</p>
                       </GuardedLink>
                       <SheetClose asChild>
                         <button

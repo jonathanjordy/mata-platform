@@ -1,16 +1,9 @@
-import Field from '@/components/Field';
+import Field, { CodeValue as Code } from '@/components/Field';
 import FieldGroup from '@/components/FieldGroup';
 import NewElementTag from '@/components/NewElementTag';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 const Value = ({ children }) => children || <span className="text-gray-500">Not set</span>;
-
-const Code = ({ children }) =>
-  children ? (
-    <code className="inline-block max-w-full px-3 py-1 bg-gray-50 rounded-lg border border-gray-200">{children}</code>
-  ) : (
-    <Value />
-  );
 
 /**
  * A pop-up with everything known about one data element, for a quick look without leaving the page. `trigger` is
@@ -31,12 +24,19 @@ const DataElementPeek = ({ element, trigger, badge = null, footer = null, open, 
           {element.isCustom && <NewElementTag />}
           {badge}
         </div>
-        <DialogDescription className="mt-1 text-base text-gray-600 break-words">{element.definition}</DialogDescription>
       </div>
 
       <div className="overflow-y-auto px-6 sm:px-8 py-6">
+        <dl>
+          <Field label="Definition">
+            {/* The definition sits in its own section, under the name: it is what the pop-up describes. */}
+            <DialogDescription className="text-sm text-gray-900 leading-relaxed break-words">
+              <Value>{element.definition}</Value>
+            </DialogDescription>
+          </Field>
+        </dl>
         {element.aliases.length > 0 && (
-          <dl>
+          <dl className="mt-6 pt-6 border-t border-gray-200">
             <Field label="Aliases">
               <span className="flex flex-wrap gap-2 mt-1">
                 {element.aliases.map((alias) => (
@@ -52,13 +52,7 @@ const DataElementPeek = ({ element, trigger, badge = null, footer = null, open, 
           </dl>
         )}
 
-        <div
-          className={
-            element.aliases.length > 0
-              ? ''
-              : '[&>section:first-child]:mt-0 [&>section:first-child]:pt-0 [&>section:first-child]:border-t-0'
-          }
-        >
+        <div>
           <FieldGroup title="Business Context">
             <Field label="Data Owner"><Value>{element.dataOwner}</Value></Field>
             <Field label="Data Producer"><Value>{element.dataProducer}</Value></Field>

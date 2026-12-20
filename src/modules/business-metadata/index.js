@@ -5,6 +5,7 @@ import {
   canSubmitMetadata,
   getDivisions as getAllDivisions,
   getFormOptions,
+  getMissingForMetadata,
   isPlatformAdministrator,
 } from '@/modules/admin';
 import {
@@ -1304,7 +1305,7 @@ const checkCanEdit = async (db, kind, id, name, person) => {
 /**
  * What the Configure Metadata pop-up needs to offer an edit (PRD 6.2): whether editing is switched on
  * (`editingEnabled`) and `person` may edit, the repository datasets and data elements by name, and which of them
- * already have an edit waiting, by kind (see getOpenEdits).
+ * already have an edit waiting, by kind (see getOpenEdits). `setup` is what Add Metadata still needs (getSetupNeeds).
  */
 export async function getEditChoices(person) {
   const byName = (a, b) => a.name.localeCompare(b.name);
@@ -1317,7 +1318,17 @@ export async function getEditChoices(person) {
     datasets: datasets.map(({ id, title, type, ownerDivision }) => ({ id, name: title, detail: `${type} · ${ownerDivision}` })).sort(byName),
     elements: elements.map(({ id, name, dataType, dataOwner }) => ({ id, name, detail: `${dataType} · ${dataOwner}` })).sort(byName),
     openEdits: await getOpenEdits(),
+    setup: await getSetupNeeds(person),
   };
+}
+
+/**
+ * AD-11: what Add Metadata, Manual Entry and Bulk Upload still need before a first dataset can be added, as
+ * { missing, isAdministrator }: `missing` lists 'division' and 'dataDomain', and is empty once both exist.
+ * `isAdministrator` says whether `person` can add them in the Admin Panel.
+ */
+export async function getSetupNeeds(person) {
+  return { missing: await getMissingForMetadata(), isAdministrator: await isPlatformAdministrator(person) };
 }
 
 /**

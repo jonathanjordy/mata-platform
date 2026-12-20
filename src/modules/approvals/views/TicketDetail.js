@@ -21,7 +21,8 @@ import {
   X,
 } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import Button from '@/components/Button';
+import Button, { unavailableButtonClass } from '@/components/Button';
+import UnavailableButton from '@/components/UnavailableButton';
 import DataElementPeek from '@/components/DataElementPeek';
 import DatasetSubmissionPeek from '@/components/DatasetSubmissionPeek';
 import Field from '@/components/Field';
@@ -229,6 +230,11 @@ const RepositoryLink = ({ id, name }) => (
 
 const actionButton =
   'inline-flex items-center justify-center gap-2 h-11 px-4 bg-white border border-gray-200 rounded-lg text-sm font-medium text-[#1A1A1A] hover:bg-gray-50 active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
+const restingActionButton =
+  'inline-flex items-center justify-center gap-2 h-11 px-4 bg-white border border-gray-200 rounded-lg text-sm font-medium text-[#1A1A1A]';
+
+// AP-12: why a dataset's Approve is grey while its data element ticket waits.
+const ELEMENTS_FIRST = 'All the data elements need to be approved first.';
 
 /** AP-39: an item added or changed in the latest revision, for approvers to look at again. */
 const RevisionTag = ({ change }) => (
@@ -307,6 +313,17 @@ const ItemRow = ({ item, element, isBusy, onApprove, onReject, onReview }) => (
               <Check className="w-4 h-4" aria-hidden="true" />
               Approve
             </button>
+          )}
+          {item.approveAfterElements && (
+            <UnavailableButton
+              className={restingActionButton}
+              hint={ELEMENTS_FIRST}
+              aria-label={`Approve ${item.name}`}
+              data-testid={`approve-${item.id}-unavailable`}
+            >
+              <Check className="w-4 h-4" aria-hidden="true" />
+              Approve
+            </UnavailableButton>
           )}
           <button
             type="button"
@@ -457,6 +474,16 @@ const ItemReview = ({ item, element, dataset, elements, clash, isBusy, onClose, 
               <Check className="w-4 h-4" aria-hidden="true" />
               Approve
             </Button>
+          )}
+          {item.approveAfterElements && (
+            <UnavailableButton
+              className={unavailableButtonClass()}
+              hint={ELEMENTS_FIRST}
+              data-testid="review-approve-button-unavailable"
+            >
+              <Check className="w-4 h-4" aria-hidden="true" />
+              Approve
+            </UnavailableButton>
           )}
         </div>
       )}

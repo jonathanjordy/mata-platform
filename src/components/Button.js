@@ -6,6 +6,16 @@ const variants = {
   secondary: 'bg-white border border-gray-200 text-[#1A1A1A] hover:bg-gray-50',
 };
 
+// The same looks without hover colors, for a button that can't be used yet (UnavailableButton).
+const resting = {
+  primary: 'bg-[#A7D129] text-[#1A1A1A]',
+  secondary: 'bg-white border border-gray-200 text-[#1A1A1A]',
+};
+
+/** A button's resting look, for UnavailableButton, which adds the grey. */
+export const unavailableButtonClass = (variant = 'primary') =>
+  'inline-flex items-center justify-center gap-2 h-12 px-6 rounded-lg text-sm font-medium whitespace-nowrap ' + resting[variant];
+
 /** A button's look, for a link that should look like one. */
 export const buttonClass = (variant = 'primary') => `${base} ${variants[variant]}`;
 
