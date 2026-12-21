@@ -99,7 +99,7 @@ const ELEMENT_SUBMISSION_SELECT = ELEMENT_SELECT('data_element_submissions').rep
   `SELECT r.*, ${IS_EDIT('data_elements', 'data_element_id')},`,
 );
 
-/** A dataset's fields as the Add Metadata form names them. */
+/** A dataset's fields as the Add Metadata form names them. Optional ones are empty text when not filled in. */
 const datasetFields = (row) => ({
   title: row.title,
   definition: row.definition,
@@ -107,6 +107,7 @@ const datasetFields = (row) => ({
   type: row.type,
   ownerDivision: row.owner_division,
   confidentialityLevel: row.confidentiality_level,
+  technicalMetadata: row.technical_metadata ?? '',
 });
 
 /** A data element's fields as the Add Metadata form names them. Optional ones are empty text when not filled in. */
@@ -125,6 +126,7 @@ const elementFields = (row) => ({
   businessLogic: row.business_logic ?? '',
   formulation: row.formulation ?? '',
   dataRetention: row.data_retention ?? '',
+  technicalMetadata: row.technical_metadata ?? '',
   backupCriteria: row.backup_criteria ?? '',
   restoreCriteria: row.restore_criteria ?? '',
   logsCriteria: row.logs_criteria ?? '',
@@ -137,10 +139,10 @@ const archivedFlag = (row) => (row.status === 'archived' ? { archived: true } : 
 /** A repository dataset as the pages show it. */
 const datasetRecord = (row) => ({ id: text(row.id), ...datasetFields(row), lastUpdated: shortDate(row.updated_at), ...archivedFlag(row) });
 
-/** A repository data element as lists show it; its operational metadata and producer are shown apart. */
+/** A repository data element as lists show it; its technical and operational metadata and producer are shown apart. */
 const elementRecord = (row) => ({
   id: text(row.id),
-  ...omit(elementFields(row), ['dataProducer', 'backupCriteria', 'restoreCriteria', 'logsCriteria', 'slaRules']),
+  ...omit(elementFields(row), ['dataProducer', 'technicalMetadata', 'backupCriteria', 'restoreCriteria', 'logsCriteria', 'slaRules']),
   lastUpdated: shortDate(row.updated_at),
   ...archivedFlag(row),
 });
@@ -351,7 +353,10 @@ const idIn = (ids, field, form, before) => {
 /** Empty optional text is stored as nothing. */
 const optional = (value) => (typeof value === 'string' ? value.trim() || null : (value ?? null));
 
-const DATASET_COLUMNS = ['title', 'definition', 'aliases', 'dataset_type_id', 'confidentiality_level_id', 'owner_division_id', 'owner_id', 'steward_id'];
+const DATASET_COLUMNS = [
+  'title', 'definition', 'aliases', 'dataset_type_id', 'confidentiality_level_id', 'owner_division_id', 'owner_id', 'steward_id',
+  'technical_metadata',
+];
 /** A dataset form as DATASET_COLUMNS. `before` is the same record before this change, if there was one. */
 const datasetValues = (form, ids, approvers, before = null) => [
   form.title.trim(),
@@ -362,12 +367,14 @@ const datasetValues = (form, ids, approvers, before = null) => [
   approvers.divisionId,
   approvers.ownerId,
   approvers.stewardId,
+  optional(form.technicalMetadata),
 ];
 
 const ELEMENT_COLUMNS = [
   'name', 'definition', 'aliases', 'example', 'data_type_id', 'length', 'is_pii', 'confidentiality_level_id',
   'data_domain_id', 'owner_division_id', 'producer_division_id', 'owner_id', 'steward_id', 'business_logic',
-  'formulation', 'data_retention', 'backup_criteria', 'restore_criteria', 'logs_criteria', 'sla_rules',
+  'formulation', 'data_retention', 'technical_metadata', 'backup_criteria', 'restore_criteria', 'logs_criteria',
+  'sla_rules',
 ];
 /** A data element form as ELEMENT_COLUMNS. `before` is the same record before this change, if there was one. */
 const elementValues = (form, ids, approvers, producerId, before = null) => [
@@ -387,6 +394,7 @@ const elementValues = (form, ids, approvers, producerId, before = null) => [
   optional(form.businessLogic),
   optional(form.formulation),
   optional(form.dataRetention),
+  optional(form.technicalMetadata),
   optional(form.backupCriteria),
   optional(form.restoreCriteria),
   optional(form.logsCriteria),
@@ -469,8 +477,9 @@ const saveDatasetForm = async (
 
 // ---------- The repository ----------
 
+/** Every dataset, as lists show it: its technical metadata is only on its own page. */
 export async function getDatasets() {
-  return (await datasetRows(read)).map(datasetRecord);
+  return (await datasetRows(read)).map((row) => omit(datasetRecord(row), ['technicalMetadata']));
 }
 
 export async function getDataElements() {
@@ -553,7 +562,8 @@ export async function getDataset(id) {
 }
 
 /**
- * A data element with the datasets it is part of, its operational metadata and governance, or null if there is none.
+ * A data element with the datasets it is part of, its technical and operational metadata, and governance, or null if
+ * there is none.
  * `usedInDatasets` is read from the datasets' own element lists, so it always matches their pages. As with getDataset,
  * an archived data element is found too, with `archive` set, and archived datasets are marked `archived`.
  */
@@ -575,6 +585,7 @@ export async function getDataElement(id) {
       const { id: datasetId, title, type, ownerDivision, confidentialityLevel, archived } = datasetRecord(dataset);
       return { id: datasetId, title, type, ownerDivision, confidentialityLevel, ...(archived && { archived }) };
     }),
+    technicalMetadata: row.technical_metadata ?? '',
     operationalMetadata: operationalOf(row),
     governance: { ...(await governanceOf(read, 'data_element', [elementId]))[elementId], dataProducer: row.producer_division },
   };
@@ -1253,8 +1264,8 @@ export async function getSubmittedDataElements(ids) {
 
 /**
  * A dataset as it was sent through Add Metadata or an edit, for approvers to look at on its ticket (PRD AP-29), or null:
- * { id, title, definition, aliases, type, ownerDivision, confidentialityLevel, isNew }. `isNew` is false for the
- * proposed version of an edit, since the dataset itself is already in the repository.
+ * { id, title, definition, aliases, type, ownerDivision, confidentialityLevel, technicalMetadata, isNew }. `isNew` is
+ * false for the proposed version of an edit, since the dataset itself is already in the repository.
  */
 export async function getSubmittedDataset(id) {
   const record = await datasetSubmissionForm(read, id);

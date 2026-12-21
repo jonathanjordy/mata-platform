@@ -34,7 +34,7 @@ export const TOPIC_GROUPS = [
         icon: Layers,
         summary:
           'Everything in the Metadata Repository is a dataset or a data element. A dataset is something people use as a whole; a data element is one piece of information inside it.',
-        keywords: ['fields', 'parameters', 'relationship', 'confidentiality', 'pii', 'glossary link', 'aliases', 'definition', 'domain', 'data type', 'pending', 'active'],
+        keywords: ['fields', 'parameters', 'relationship', 'confidentiality', 'pii', 'glossary link', 'aliases', 'definition', 'domain', 'data type', 'technical metadata', 'operational metadata', 'pending', 'active'],
       },
       {
         slug: 'ownership',

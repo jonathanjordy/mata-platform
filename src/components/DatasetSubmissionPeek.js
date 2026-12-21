@@ -8,8 +8,8 @@ const Value = ({ children }) => children || <span className="text-gray-500">Not 
 /**
  * A pop-up with everything a dataset submission says, for approvers to check before deciding (PRD AP-29). The same
  * layout as DataElementPeek. `dataset` is { title, definition, aliases, type, ownerDivision, confidentialityLevel,
- * isNew }, as Business Metadata keeps it; `isNew` is false for the proposed version of an edit. `elements` lists its
- * data elements as { name, isNew }. Opened with `open` and `onOpenChange`; `badge` sits beside the title, and
+ * technicalMetadata, isNew }, as Business Metadata keeps it; `isNew` is false for the proposed version of an edit.
+ * `elements` lists its data elements as { name, isNew }. Opened with `open` and `onOpenChange`; `badge` sits beside the title, and
  * `footer` stays in place under the details while they scroll.
  */
 const DatasetSubmissionPeek = ({ dataset, elements = [], badge = null, footer = null, open, onOpenChange }) => (
@@ -82,6 +82,12 @@ const DatasetSubmissionPeek = ({ dataset, elements = [], badge = null, footer = 
               </ul>
             </section>
           )}
+
+          <FieldGroup title="Technical Metadata">
+            <Field label="Technical Metadata Information" className="col-span-full whitespace-pre-line">
+              <Value>{dataset.technicalMetadata}</Value>
+            </Field>
+          </FieldGroup>
         </div>
       </div>
 

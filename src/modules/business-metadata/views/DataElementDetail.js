@@ -10,6 +10,7 @@ import Field, { CodeValue } from '@/components/Field';
 import FieldGroup from '@/components/FieldGroup';
 import { backToSearch, withSearch } from '../searchLink';
 import GovernanceSidebar from './GovernanceSidebar';
+import TechnicalMetadata from './TechnicalMetadata';
 import { ArrowLeft, Search, CheckCircle, XCircle } from 'lucide-react';
 
 // The operational facts, one per row, in this order.
@@ -241,7 +242,10 @@ const DataElementDetail = ({ dataElement, sourceDataset, fromSearch = null }) =>
               </div>
             </div>
 
-            {/* Section 3: Operational Metadata */}
+            {/* Section 3: Technical Metadata */}
+            <TechnicalMetadata value={dataElement.technicalMetadata} />
+
+            {/* Section 4: Operational Metadata */}
             {operationalMetadata && (
               <div className="bg-white rounded-lg border border-gray-200 p-8" data-testid="operational-metadata">
                 <h2 className="text-2xl font-semibold text-[#1A1A1A] mb-2">Operational Metadata</h2>

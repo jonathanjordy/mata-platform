@@ -113,9 +113,9 @@ Until this is enforced in full, Mata works like this: `metadata.submit` and `met
 |---|---|
 | **Dataset** | A collection of data that people use as one thing: a dashboard, table, view or report, such as Daily Transaction Log |
 | **Data element** | One piece of business information with one meaning, such as Customer Credit Score. A data element can belong to several datasets |
-| **Business name** | Datasets and data elements, and their aliases, are named in plain business words, such as Monthly Receivables Report, never with underscores. Technical names such as tables and columns live in the Data Catalog |
+| **Business name** | Datasets and data elements, and their aliases, are named in plain business words, such as Monthly Receivables Report, never with underscores. Technical names such as tables and columns live in the Data Catalog and in a record's technical metadata (6.2) |
 | **Business metadata** | What data means: definitions, owners, confidentiality, rules. Lives in the Metadata Repository |
-| **Technical metadata** | Where data lives: data sources, databases, schemas, tables and columns. Lives in the Data Catalog |
+| **Technical metadata** | Where data lives: data sources, databases, schemas, tables and columns. Lives in the Data Catalog. Until the catalog reads real systems, a dataset or data element can carry a note about it (6.2) |
 | **Owner division** | The division responsible for a dataset or data element. Its steward and owner approve it |
 | **Producer division** | The division that produces the data. A label only; it plays no part in approvals |
 | **Domain** | A business subject area, such as Customer, Finance or Product |
@@ -149,8 +149,9 @@ The business metadata, at `/repository`.
   - The tab, sort and filters are kept in the URL, so a sorted and filtered list can be shared; the search text and page are not. A line above the table says how many items are shown.
   - **Pages:** long lists are split into pages of 8 items, or 16, 24 or 50 if the person picks that.
 - A long definition is cut short in the table; clicking it shows all of it without opening the record.
-- **Dataset detail:** description, type, aliases, confidentiality, the data elements it contains, and a governance panel with who owns and stewards it and who submitted and approved it.
-- **Data element detail:** definition, aliases, example, data type and length, PII, confidentiality, domain, owner and producer division, the datasets that use it (with each one's type, data owner and confidentiality), and operational metadata: business logic, formulation, data retention, backup, restore and logs criteria, and SLA rules.
+- **Dataset detail:** description, type, aliases, confidentiality, the data elements it contains, technical metadata, and a governance panel with who owns and stewards it and who submitted and approved it.
+- **Data element detail:** definition, aliases, example, data type and length, PII, confidentiality, domain, owner and producer division, the datasets that use it (with each one's type, data owner and confidentiality), technical metadata, and operational metadata: business logic, formulation, data retention, backup, restore and logs criteria, and SLA rules.
+- **Technical Metadata** is the last block on a dataset's page, and sits before Operational Metadata on a data element's. It holds one optional field, **Technical Metadata Information**: free text on where the data is stored, such as its system, database, schema, table and column, shown with the line breaks people typed. It stands in for the Data Catalog until that reads real systems (decided 21 Dec 2026), and goes through the same forms, approval and Bulk Upload as every other field. Search doesn't look through it.
 - **Configure Metadata,** the button at the top of the page, asks whether to add or edit. **Add Metadata** opens the form in 6.3. **Edit Metadata** asks whether to change a dataset or a data element, then which one, searchable by name. One whose changes are already waiting for approval names that ticket and can't be picked (AP-44). For anyone who can't add or edit (4.1), Add Metadata or Edit Metadata is shown but locked, and says who can.
 - Records are edited only through Configure Metadata: a record's own page has no edit button.
 - Everything a record shows comes from its submission and its approval ticket (AP-28): the fields as the form filled them in, **Last Updated** from the day the ticket was approved, and the governance panel from who submitted and approved it. The repository uses the form's own field names, such as `title` and `ownerDivision` for a dataset.
@@ -171,7 +172,7 @@ An edit changes a dataset or data element already in the repository. It goes for
 
 A form in three stages that registers a new dataset with its data elements.
 
-1. **Dataset information:** name, definition, type (Dashboard, Table, View, Report), confidentiality level, aliases and the owner division.
+1. **Dataset information:** name, definition, type (Dashboard, Table, View, Report), confidentiality level, aliases, the owner division and, if wanted, technical metadata (6.2).
 2. **Data element information:** pick existing approved data elements from the repository, or create new ones with all their fields. New ones are tagged "New".
 3. **Approval information:** review who will approve, shown from each owner division's steward and owner, then submit.
 
@@ -285,7 +286,7 @@ Manual Entry for many records at once, from an Excel file. Its button is at the 
 - **The columns** are the fields of Add Metadata (6.3). A dataset names its data elements in one cell, separated by semicolons or line breaks: each is a row of the Data Elements sheet or is already in the repository. Aliases are written the same way. Capitals and extra spaces don't matter in names and list values.
 - **The preview** shows every dataset and data element in the file, each with a quick look at all its fields. Nothing is saved yet.
 - **The checks** are those of Add Metadata, unique data element names included (AP-49). Every problem is listed with its sheet, row and column. The file is added as a whole or not at all: with any problem, the page offers to upload a corrected file instead of adding.
-- A dataset with the same title as another one is pointed out but allowed, since titles aren't unique. Columns that aren't in the template are named and left out.
+- A dataset with the same title as another one is pointed out but allowed, since titles aren't unique. Columns that aren't in the template are named and left out. A file without the Technical Metadata Information column is still read, since templates downloaded before 21 Dec 2026 don't have it.
 - **Add to Repository** asks to confirm first, as Manual Entry does. The server reads and checks the file again before saving, because the repository may have changed since the preview.
 - **The tickets** are those of Manual Entry: each dataset gets its own, with a linked one for its new data elements. A new data element that several datasets list goes with the first of them. Those that no dataset lists share one ticket.
 - **The limits** for one file are 200 datasets, 1,000 data elements and 4 MB.

@@ -18,9 +18,9 @@ const Person = ({ name, division }) =>
 
 /**
  * A pop-up with the essentials of one dataset, for a quick look without leaving the page: its aliases, overview,
- * governance and data elements. The same layout as the data element's quick look (DataElementPeek). `trigger` is the
- * button that opens it; `footer` stays in place under the details while they scroll. `fromSearch`, when it is opened
- * from Search, goes along to its data element links so their Back button returns to the results.
+ * governance, data elements and technical metadata. The same layout as the data element's quick look (DataElementPeek).
+ * `trigger` is the button that opens it; `footer` stays in place under the details while they scroll. `fromSearch`,
+ * when it is opened from Search, goes along to its data element links so their Back button returns to the results.
  */
 const DatasetPeek = ({ dataset, trigger, footer = null, fromSearch = null }) => {
   const { aliases, governance, linkedElements } = dataset;
@@ -110,6 +110,12 @@ const DatasetPeek = ({ dataset, trigger, footer = null, fromSearch = null }) => 
                 <p className="text-sm text-gray-500">No data elements yet.</p>
               )}
             </section>
+
+            <FieldGroup title="Technical Metadata">
+              <Field label="Technical Metadata Information" className="col-span-full whitespace-pre-line">
+                <Value>{dataset.technicalMetadata}</Value>
+              </Field>
+            </FieldGroup>
           </div>
         </div>
 

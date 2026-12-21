@@ -123,6 +123,7 @@ const DatasetsAndElements = ({ lists }) => {
             ],
             ['Confidentiality Level', 'How carefully it must be handled, from C1 to C4', <ConfidentialityBadge key="c3" level="C3" />],
             ['Data elements', 'The data elements it contains, new or reused', 'Days Past Due, Invoice Amount'],
+            ['Technical Metadata Information', 'Where the data is stored, in your own words. Optional', <Code key="technical">finance_dwh.reporting.ar_monthly</Code>],
           ]}
         />
         <P>
@@ -192,6 +193,15 @@ const DatasetsAndElements = ({ lists }) => {
           ]}
         />
 
+        <SubHeading>Technical Metadata (optional)</SubHeading>
+        <Table
+          caption="Data element: technical metadata"
+          columns={['Field', 'What it means', 'Example']}
+          rows={[
+            ['Technical Metadata Information', 'Where the data is stored, in your own words: system, database, schema, table and column', <Code key="technical">billing.invoice.dpd</Code>],
+          ]}
+        />
+
         <SubHeading>Operational Metadata (optional)</SubHeading>
         <Table
           caption="Data element: operational metadata"
@@ -233,8 +243,8 @@ const DatasetsAndElements = ({ lists }) => {
             underscores or abbreviations only your team knows.
           </li>
           <li>
-            Technical names of tables and columns, such as <Code>invoice.dpd</Code>, belong to the Data Catalog. They are
-            shown in code style.
+            Technical names of tables and columns, such as <Code>invoice.dpd</Code>, belong to the Data Catalog, where they
+            are shown in code style. In a dataset or data element, write them only in Technical Metadata Information.
           </li>
           <li>Put other names people use, including abbreviations, in Aliases, so search finds them.</li>
           <li>

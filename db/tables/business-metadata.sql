@@ -13,6 +13,7 @@ CREATE TABLE datasets (
   owner_division_id integer NOT NULL REFERENCES divisions (id) DEFERRABLE,
   owner_id integer REFERENCES users (id) DEFERRABLE,
   steward_id integer REFERENCES users (id) DEFERRABLE,
+  technical_metadata text,   -- free text on where the data is stored, until the Data Catalog holds it (PRD 6.2)
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'archived', 'deleted')),
   -- A platform administrator archived it in the Admin Panel (PRD AP-54): when, and who. Empty while active; kept once
   -- deleted, since only an archived record can be deleted.
@@ -50,6 +51,7 @@ CREATE TABLE data_elements (
   restore_criteria text,
   logs_criteria text,
   sla_rules text,
+  technical_metadata text,                                  -- as on datasets
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'archived', 'deleted')),
   archived_at timestamptz,                                  -- as on datasets (AP-54)
   archived_by_id integer REFERENCES users (id) DEFERRABLE,
@@ -88,6 +90,7 @@ CREATE TABLE dataset_submissions (
   owner_division_id integer NOT NULL REFERENCES divisions (id) DEFERRABLE,
   owner_id integer REFERENCES users (id) DEFERRABLE,        -- from the division when submitted; empty without one (AP-48)
   steward_id integer REFERENCES users (id) DEFERRABLE,      -- the same
+  technical_metadata text,                                  -- as on datasets
   -- A platform administrator's edit in the Admin Panel, published at once with no ticket (AP-53): who made it, and the
   -- division they were in then (as AP-50). Empty on submissions that go through approval.
   edited_by_id integer REFERENCES users (id) DEFERRABLE,
@@ -121,6 +124,7 @@ CREATE TABLE data_element_submissions (
   restore_criteria text,
   logs_criteria text,
   sla_rules text,
+  technical_metadata text,                                  -- as on datasets
   edited_by_id integer REFERENCES users (id) DEFERRABLE,            -- as on dataset_submissions (AP-53)
   edited_by_division_id integer REFERENCES divisions (id) DEFERRABLE,
   created_at timestamptz NOT NULL DEFAULT now(),

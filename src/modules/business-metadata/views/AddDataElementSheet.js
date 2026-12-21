@@ -21,6 +21,7 @@ export const emptyElement = {
   formulation: '',
   dataRetention: '',
   confidentialityLevel: '',
+  technicalMetadata: '',
   backupCriteria: '',
   restoreCriteria: '',
   logsCriteria: '',
@@ -113,6 +114,16 @@ export const ElementFields = ({ bind, divisions, options }) => {
           options={options.confidentialityLevels}
         />
         <TextField {...bind('dataRetention')} label="Data Retention" className="col-span-full" />
+      </FormSection>
+
+      <FormSection title="Technical Metadata">
+        <TextAreaField
+          {...bind('technicalMetadata')}
+          label="Technical Metadata Information"
+          hint="Optional. Where the data is stored, such as its system, database, schema, table and column."
+          rows={4}
+          className="col-span-full"
+        />
       </FormSection>
 
       <details className="group mt-6 pt-6 border-t border-gray-200">

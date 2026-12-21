@@ -93,6 +93,12 @@ const DataElementPeek = ({ element, trigger, badge = null, footer = null, open, 
             <Field label="Data Retention" className="sm:col-span-2"><Value>{element.dataRetention}</Value></Field>
           </FieldGroup>
 
+          <FieldGroup title="Technical Metadata">
+            <Field label="Technical Metadata Information" className="col-span-full whitespace-pre-line">
+              <Value>{element.technicalMetadata}</Value>
+            </Field>
+          </FieldGroup>
+
           <FieldGroup title="Operational Metadata">
             <Field label="Backup Criteria" className="sm:col-span-2"><Value>{element.backupCriteria}</Value></Field>
             <Field label="Restore Criteria" className="sm:col-span-2"><Value>{element.restoreCriteria}</Value></Field>

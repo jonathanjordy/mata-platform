@@ -85,6 +85,14 @@ export const DatasetFields = ({ bind, divisions, options }) => (
       testId="dataset-alias-input"
       tagTestId="alias-pill"
     />
+    <TextAreaField
+      {...bind('technicalMetadata')}
+      label="Technical Metadata Information"
+      hint="Optional. Where the data is stored, such as its system, database, schema and table."
+      rows={4}
+      className="col-span-full"
+      testId="dataset-technical-metadata-input"
+    />
   </div>
 );
 

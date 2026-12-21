@@ -10,6 +10,7 @@ import Field from '@/components/Field';
 import FieldGroup from '@/components/FieldGroup';
 import { backToSearch, withSearch } from '../searchLink';
 import GovernanceSidebar from './GovernanceSidebar';
+import TechnicalMetadata from './TechnicalMetadata';
 import { ArrowLeft, Search } from 'lucide-react';
 
 /** A dataset's page. `fromSearch` is the search it was opened from, if any: Back then returns to those results. */
@@ -188,6 +189,9 @@ const DatasetDetail = ({ dataset, fromSearch = null }) => {
                 </div>
               </div>
             </div>
+
+            {/* Section 3: Technical Metadata */}
+            <TechnicalMetadata value={dataset.technicalMetadata} />
           </div>
 
           {/* Right Column - Governance Sidebar */}
