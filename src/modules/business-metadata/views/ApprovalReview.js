@@ -290,6 +290,9 @@ const ApprovalReview = ({ form, divisions, editButton, changes = null, states = 
               'None'
             )}
           </Field>
+          <Field label="Technical Metadata Information" className="sm:col-span-2 lg:col-span-3 whitespace-pre-line">
+            {form.technicalMetadata}
+          </Field>
         </dl>
       </Section>
 

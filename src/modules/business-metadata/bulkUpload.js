@@ -248,7 +248,7 @@ const readSheet = (workbook, key) => {
     if (column && !columns.has(column)) columns.set(column, number);
     else if (header) extraColumns.push(header);
   });
-  const missing = COLUMNS[key].filter((column) => !columns.has(column)).map(({ label }) => label);
+  const missing = COLUMNS[key].filter((column) => !columns.has(column) && !column.mayBeMissing).map(({ label }) => label);
   if (missing.length) {
     throw new Error(
       `The first row of the ${SHEETS[key]} sheet has no ${missing.length > 3 ? `${missing.slice(0, 3).join(', ')} and ${missing.length - 3} more` : missing.join(', ')} ${missing.length === 1 ? 'column' : 'columns'}. Download the template again and copy your rows into it.`,
@@ -303,7 +303,7 @@ const formOf = (key, cells, lists) => {
   const form = {};
   const errors = {};
   for (const { field, list, many } of COLUMNS[key]) {
-    const text = cells[field];
+    const text = cells[field] ?? ''; // A column the file leaves out has no cell
     if (list === 'yesNo') {
       const answer = nameKey(text);
       form[field] = ['yes', 'true'].includes(answer) ? true : ['no', 'false'].includes(answer) ? false : null;

@@ -26,6 +26,7 @@
     "restore_criteria": "Recovery Time Objective (RTO): 4 hours. Recovery Point Objective (RPO): 1 hour. Restore from nearest backup location based on data center availability.",
     "logs_criteria": "All access and modifications logged with timestamp, user ID, and action type. Logs retained for 5 years. Suspicious access patterns trigger automated alerts.",
     "sla_rules": "Availability: 99.95%. Read latency: <50ms (p95). Write latency: <100ms (p95). Data consistency: Strong consistency required across all replicas.",
+    "technical_metadata": "System: core-banking-db\nTable: production.public.customer_account\nColumn: customer_id",
     "created_at": "2025-01-03T09:00:00+07:00",
     "updated_at": "2025-01-03T09:00:00+07:00",
     "published_at": "2025-01-05T11:00:00+07:00"
@@ -57,6 +58,7 @@
     "restore_criteria": "RTO: 2 hours for critical financial data. RPO: 5 minutes. Requires dual approval from Data Custodian and Risk Manager for restoration.",
     "logs_criteria": "All balance changes logged with complete audit trail including before/after values, transaction reference, and approver details. Retained for 10 years.",
     "sla_rules": "Availability: 99.99%. Balance calculation accuracy: 100%. Real-time sync latency: <1 second. Data validation checks run every hour.",
+    "technical_metadata": "System: core-banking-db\nTable: production.public.customer_account\nColumn: balance",
     "created_at": "2025-01-04T09:00:00+07:00",
     "updated_at": "2025-01-04T09:00:00+07:00",
     "published_at": "2025-01-06T11:00:00+07:00"
@@ -716,6 +718,7 @@
     "restore_criteria": "Restore within 4 hours from the latest backup",
     "logs_criteria": "Every change logged with user and timestamp, kept for 1 year",
     "sla_rules": "Available by 07:00 WIB every business day",
+    "technical_metadata": "System: loan-system-db\nTable: production.loan.loan_portfolio\nColumn: outstanding_balance",
     "created_at": "2026-12-11T11:30:00+07:00",
     "updated_at": "2026-12-11T11:30:00+07:00",
     "published_at": null

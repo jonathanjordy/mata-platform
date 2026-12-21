@@ -266,6 +266,7 @@ erDiagram
         integer owner_division_id FK
         integer owner_id FK "from the division, when submitted; empty when it has none (AP-48)"
         integer steward_id FK "from the division, when submitted; empty when it has none (AP-48)"
+        text technical_metadata "optional: free text on where the data is stored"
         integer edited_by_id FK "optional: the platform administrator who edited the record directly (AP-53)"
         integer edited_by_division_id FK "optional: their division then"
         timestamptz created_at
@@ -295,6 +296,7 @@ erDiagram
         text restore_criteria "optional"
         text logs_criteria "optional"
         text sla_rules "optional"
+        text technical_metadata "optional: free text on where the data is stored"
         integer edited_by_id FK "optional: the platform administrator who edited the record directly (AP-53)"
         integer edited_by_division_id FK "optional: their division then"
         timestamptz created_at
@@ -365,6 +367,7 @@ erDiagram
         integer owner_division_id FK
         integer owner_id FK
         integer steward_id FK
+        text technical_metadata "optional: free text on where the data is stored"
         text status "active, archived, deleted (PRD AP-54)"
         timestamptz archived_at "optional: when it was archived; set exactly when status isn't active"
         integer archived_by_id FK "optional: users, the platform administrator who archived it"
@@ -395,6 +398,7 @@ erDiagram
         text restore_criteria "optional"
         text logs_criteria "optional"
         text sla_rules "optional"
+        text technical_metadata "optional: free text on where the data is stored"
         text status "active, archived, deleted (PRD AP-54)"
         timestamptz archived_at "optional: as on datasets"
         integer archived_by_id FK "optional: as on datasets"
@@ -413,6 +417,7 @@ erDiagram
 - Every row here has been approved. An archived row (PRD AP-54) stays, with its links, but every list, search, form and picker reads only `active` rows; a record's own page reads both, and marks an archived one. A dataset keeps its `dataset_data_elements` rows to archived data elements.
 - Deleting a record for good (AP-54) is a soft delete: its row stays, with status `deleted`, `deleted_at` and `deleted_by_id`, so its tickets and submissions still name it. Nothing else reads it: lists, search, forms, pickers, counts and its own page all leave it out, and a deleted data element's name is free for a new one (AP-49). Only archived records are deleted. Deleting a data element removes its `dataset_data_elements` rows, so no dataset lists it; a deleted dataset keeps its own, which nothing shows. Either way, the catalog's links to it are dropped. A deleted record still names its list values, so a value used only by deleted records can still only be hidden (AD-5).
 - The columns are the submission's, minus what only a submission has, plus `status`. A record's id never changes: an approved edit overwrites the row, so links from the catalog, the marketplace and dataset pages stay.
+- `technical_metadata` is a note in people's own words, line breaks included, for as long as the Data Catalog runs on sample data (PRD 6.2). Nothing reads it to find a table or column: the links to the catalog are `catalog_assets.dataset_id` and `catalog_columns.data_element_id`.
 - The governance panel isn't stored here. It reads the record's published submissions: who first submitted it and when from the oldest, and who approved each step and when from the newest that has a ticket. A direct edit (AP-53) changes only the submitter (see Calculated or not stored).
 - The published submissions of a record are its change history, newest first, for the edit history on the to-do list.
 

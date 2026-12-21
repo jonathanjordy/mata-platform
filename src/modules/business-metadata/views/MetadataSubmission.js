@@ -43,6 +43,7 @@ const emptyForm = {
   type: '',
   ownerDivision: '',
   confidentialityLevel: '',
+  technicalMetadata: '',
   elements: [],
   newElement: emptyElement, // Typed in the side panel but not added yet
 };
@@ -69,7 +70,7 @@ const recheckDraft = (draftForm, { existingElements, divisions, options }) => {
   const keepOffered = (record, keys) =>
     Object.fromEntries(keys.map((key) => [key, isOffered(key, record[key]) ? record[key] : '']));
   const elementKeys = ['dataDomain', 'dataOwner', 'dataProducer', 'dataType', 'confidentialityLevel'];
-  const recheckElement = (element) => ({ ...element, ...keepOffered(element, elementKeys) });
+  const recheckElement = (element) => ({ ...emptyElement, ...element, ...keepOffered(element, elementKeys) });
 
   const form = { ...emptyForm, ...draftForm };
   return {

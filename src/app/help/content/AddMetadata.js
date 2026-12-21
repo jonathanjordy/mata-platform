@@ -108,8 +108,9 @@ const AddMetadata = () => (
       <SubHeading>1. Dataset Information</SubHeading>
       <P>
         Fill in <Ui>Dataset Title</Ui>, <Ui>Dataset Type</Ui>, <Ui>Data Owner</Ui> (the owner division),{' '}
-        <Ui>Confidentiality Level</Ui>, <Ui>Dataset Definition</Ui> and any <Ui>Dataset Aliases</Ui>. Required fields have a red asterisk. What each field
-        means is in <DocLink href={topicHref('datasets-and-data-elements') + '#dataset-fields'}>What a dataset records</DocLink>.
+        <Ui>Confidentiality Level</Ui>, <Ui>Dataset Definition</Ui> and any <Ui>Dataset Aliases</Ui>. You can also note
+        where the data is stored, in <Ui>Technical Metadata Information</Ui>. Required fields have a red asterisk. What each
+        field means is in <DocLink href={topicHref('datasets-and-data-elements') + '#dataset-fields'}>What a dataset records</DocLink>.
       </P>
 
       <SubHeading>2. Data Element Information</SubHeading>
@@ -122,7 +123,8 @@ const AddMetadata = () => (
         </li>
         <li>
           <Ui>Create New</Ui>: fill in a new data element, grouped as Data Element Info, Business Context, Data Format,
-          Business Rules, and Privacy and Retention. Operational Metadata, at the end, is optional. See{' '}
+          Business Rules, and Privacy and Retention. Technical Metadata and Operational Metadata, at the end, are optional.
+          See{' '}
           <DocLink href={topicHref('datasets-and-data-elements') + '#element-fields'}>What a data element records</DocLink>.
         </li>
       </List>

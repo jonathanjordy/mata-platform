@@ -122,11 +122,11 @@ const EditChanges = ({ changes, status }) => {
               <p className="text-sm font-medium text-[#1A1A1A]">{label}</p>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-gray-500">{words.before}</p>
-                <p className="mt-0.5 text-sm text-gray-600 [overflow-wrap:anywhere]">{before || 'Empty'}</p>
+                <p className="mt-0.5 text-sm text-gray-600 whitespace-pre-line [overflow-wrap:anywhere]">{before || 'Empty'}</p>
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-gray-500">{words.after}</p>
-                <p className="mt-0.5 text-sm font-medium text-[#1A1A1A] [overflow-wrap:anywhere]">{after || 'Empty'}</p>
+                <p className="mt-0.5 text-sm font-medium text-[#1A1A1A] whitespace-pre-line [overflow-wrap:anywhere]">{after || 'Empty'}</p>
               </div>
             </li>
           ))}

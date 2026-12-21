@@ -120,6 +120,7 @@
     "owner_division_id": "@division:digital-banking-division",
     "owner_id": "@user:linda.halim",
     "steward_id": "@user:hendra.gunawan",
+    "technical_metadata": "System: core-banking-db\nDatabase: production\nSchema: public\nTable: transaction_history",
     "status": "active",
     "created_at": "2025-01-06T11:00:00+07:00",
     "updated_at": "2025-01-06T11:00:00+07:00"
@@ -192,6 +193,7 @@
     "owner_division_id": "@division:compliance-division",
     "owner_id": "@user:teguh.santosa",
     "steward_id": "@user:kartika.sari",
+    "technical_metadata": "System: kyc-platform\nDatabase: compliance\nSchema: screening\nTable: customer_due_diligence",
     "status": "active",
     "created_at": "2025-01-06T11:00:00+07:00",
     "updated_at": "2025-01-06T11:00:00+07:00"
@@ -210,6 +212,7 @@
     "owner_division_id": "@division:treasury-division",
     "owner_id": "@user:diana.sutanto",
     "steward_id": "@user:budi.santoso",
+    "technical_metadata": "System: dw-enterprise\nDatabase: warehouse\nSchema: finance\nTable: daily_treasury_position",
     "status": "active",
     "created_at": "2025-01-07T11:00:00+07:00",
     "updated_at": "2025-01-07T11:00:00+07:00"

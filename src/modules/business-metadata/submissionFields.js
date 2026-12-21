@@ -2,13 +2,13 @@
 // Shared by the module's functions and its views.
 
 /** Step 1: the dataset. */
-export const DATASET_FIELDS = ['title', 'definition', 'aliases', 'type', 'ownerDivision', 'confidentialityLevel'];
+export const DATASET_FIELDS = ['title', 'definition', 'aliases', 'type', 'ownerDivision', 'confidentialityLevel', 'technicalMetadata'];
 
 /** A new data element, as the Create New side panel fills it in. */
 export const ELEMENT_FIELDS = [
   'name', 'definition', 'aliases', 'example', 'dataType', 'length', 'isPII', 'dataDomain', 'confidentialityLevel',
-  'dataOwner', 'dataProducer', 'businessLogic', 'formulation', 'dataRetention', 'backupCriteria', 'restoreCriteria',
-  'logsCriteria', 'slaRules',
+  'dataOwner', 'dataProducer', 'businessLogic', 'formulation', 'dataRetention', 'technicalMetadata',
+  'backupCriteria', 'restoreCriteria', 'logsCriteria', 'slaRules',
 ];
 
 /** The data element fields the repository keeps apart, as its operational metadata. */
@@ -88,6 +88,7 @@ export const FIELD_LABELS = {
   businessLogic: 'Business Logic',
   formulation: 'Formulation',
   dataRetention: 'Data Retention',
+  technicalMetadata: 'Technical Metadata Information',
   backupCriteria: 'Backup Criteria',
   restoreCriteria: 'Restore Criteria',
   logsCriteria: 'Logs Criteria',

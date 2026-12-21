@@ -39,7 +39,7 @@ const KeyTerms = () => (
           ],
           ['Metadata', 'Data about data: what it means, where it lives, who owns it and how carefully it must be handled.'],
           ['Business metadata', 'What data means: definitions, owners, confidentiality and rules. It lives in the Metadata Repository.'],
-          ['Technical metadata', 'Where data lives: data sources, databases, schemas, tables and columns. It lives in the Data Catalog.'],
+          ['Technical metadata', 'Where data lives: data sources, databases, schemas, tables and columns. It lives in the Data Catalog, and a dataset or data element can carry a short note about it.'],
           [
             'Business name',
             'The name of a dataset or data element, in plain words, such as Monthly Receivables Report. Never with underscores.',
@@ -48,7 +48,7 @@ const KeyTerms = () => (
             'Technical name',
             <>
               The name of a table or column in a database, such as <Code>txn_daily_log.customer_id</Code>. Written in code
-              style, and kept in the Data Catalog.
+              style, and kept in the Data Catalog. A dataset or data element can mention it in its technical metadata.
             </>,
           ],
           ['Alias', 'Another name people know a dataset or data element by. Search finds aliases too.'],

@@ -19,6 +19,7 @@ const emptyDataset = {
   type: '',
   ownerDivision: '',
   confidentialityLevel: '',
+  technicalMetadata: '',
   elements: [],
   newElement: emptyElement, // Typed in the side panel but not added yet
 };
